@@ -1,7 +1,7 @@
 import curses
 import time  # Import time for FPS control
 from core.tiles import Tile
-from core.level import import_map_from_index
+from core.level import import_map_from_index, Level_template
 from core.utils_types import *
 from core.splash_text import get_splash_text
 from enum import Enum, auto
@@ -18,11 +18,12 @@ class GAME_STATES(Enum):
 TARGET_FPS = 30
 FRAME_TIME = 1.0 / TARGET_FPS  # Time per frame in seconds
 
-SCREEN_WIDTH = 50
-SCREEN_HEIGHT = 20
+SCREEN_WIDTH = X_MAX + 30
+SCREEN_HEIGHT = Y_MAX + 10
 
 TITLE_TEXT = "DUUUUDE"
 START_GAME_TEXT = "Enter to start the game"
+SELECT_TEXT = "Press Enter to select this level"
 
 
 def display_tile(stdscr: curses.window, p: Pos, tile: Tile) -> None:
@@ -34,6 +35,20 @@ def display_grid(grid: list[list[Tile]], stdscr: curses.window, origin: Pos) -> 
     for i, row in enumerate(grid):
         for j, tile in enumerate(row):
             display_tile(stdscr, Pos(i, j)+origin, tile)
+
+def display_level_select(stdscr: curses.window, level: Level_template) -> None:
+    """Display level selection information."""
+    stdscr.addstr(SCREEN_HEIGHT//2, 1, "<")
+    stdscr.addstr(SCREEN_HEIGHT//2, X_MAX+4, ">")
+    display_grid(level.grid, stdscr, Pos(3, 3))
+
+    wave_text = "Number of waves: " + str(len(level.waves))
+
+
+    stdscr.addstr(Y_MAX+4, 2+(X_MAX-len(wave_text))//2, wave_text)
+    stdscr.addstr(Y_MAX+6, 2+(X_MAX-len(SELECT_TEXT))//2, SELECT_TEXT)
+    stdscr.addstr(2, 2+(X_MAX-len(level.name))//2, level.name)
+    
 
 def init_curses(stdscr) -> curses.window:
     """Initialize the curses application and return the main window."""
@@ -80,7 +95,8 @@ def main(stdscr: curses.window) -> None:
     
     end = False
     last_time = time.time()
-    selection_index = 0
+    selection_index = -1
+    selected_level = None
     game_state = GAME_STATES.MENU
     splash = get_splash_text()
     
@@ -110,27 +126,32 @@ def main(stdscr: curses.window) -> None:
                 case GAME_STATES.MENU:
                     render_menu(stdscr, splash)
                     if key == ord('\n'): 
+                        selection_index = 0
+                        level = import_map_from_index("../data/maps", selection_index)
                         game_state = GAME_STATES.LEVEL_SELECTION
 
 
-
                 case GAME_STATES.LEVEL_SELECTION:
+                    flag = False
                     if key == curses.KEY_RIGHT:
                         selection_index += 1
+                        flag = True
                     elif key == curses.KEY_LEFT:
                         selection_index -= 1
+                        flag = True
 
-                    level = import_map_from_index("../data/maps", selection_index)
-                    
-                    stdscr.addstr(SCREEN_HEIGHT//2, 1, "<")
-                    stdscr.addstr(SCREEN_HEIGHT//2, X_MAX+2, ">")
-                    display_grid(level.grid, stdscr, Pos(3, 3))
-                    stdscr.addstr(2, 2+(X_MAX-len(level.name))//2, level.name)
+                    if flag:
+                        level = import_map_from_index("../data/maps", selection_index)
 
+                    display_level_select(stdscr, level)
+
+                    if key == ord('\n'):
+                        selected_level = level
+                        game_state = GAME_STATES.RUNNING
 
 
                 case GAME_STATES.RUNNING:
-                    display_grid(map, stdscr, Pos(1, 1))
+                    display_grid(level.grid, stdscr, Pos(2, 2))
                     
 
 
