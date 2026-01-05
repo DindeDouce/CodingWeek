@@ -1,0 +1,20 @@
+from enum import Enum, auto
+from utils_types import Pos
+
+
+class STRATS(Enum):
+    BASIC_AI = auto()
+    SMART_AI = auto()
+
+
+class Entity():
+    def __init__(self, p: Pos, ally: bool, maxhp: int, speed: int, strength: int):
+        self.position = p
+        self.is_ally = ally
+        self.maxhp = maxhp
+        self.hp = maxhp
+        self.speed = speed
+        self.strength = strength
+
+    def action(self):
+        pass
