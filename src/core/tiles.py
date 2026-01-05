@@ -9,7 +9,19 @@ class TILES_TYPES(Enum):
 
 
 class Tile():
-    def __init__(self, type: TILES_TYPES, walkable: bool, build: bool):
+    def __init__(self, type: TILES_TYPES, walkable: bool, build: bool, ascii: str):
         self.type = type
         self.walkable = walkable
         self.buildable = build
+        self.ascii = ascii
+
+    def __repr__(self):
+        return str(self.type)
+
+
+ALL_TILES = [
+    Tile(TILES_TYPES.VOID, False, False, " "),
+    Tile(TILES_TYPES.BASIC_BUILDING, True, True, "O"),
+    Tile(TILES_TYPES.BASIC_FLOOR, True, False, "."),
+    Tile(TILES_TYPES.BASIC_WALL, False, False, "#"),
+]

@@ -1,4 +1,4 @@
-from tiles import Tile, TILES_TYPES
+from tiles import Tile, TILES_TYPES, ALL_TILES
 
 
 class Wave():
@@ -15,8 +15,17 @@ class Level_template():
 
 def import_map(filename):
     f = open(filename, "r").read()
-    x = [lis for lis in f.split("\n")]
-    print(x)
+    x = [list(lis) for lis in f.split("\n")[:-1]]
+    res = []
+    for li in x:
+        res_tmp = []
+        for c in li:
+            for t in ALL_TILES:
+                if c == t.ascii:
+                    res_tmp.append(t)
+                    break
+        res.append(res_tmp)
+    print(res)
 
 
 import_map("assets/map1.map")
