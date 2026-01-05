@@ -9,4 +9,3 @@ class Level():
         self.grid = grid
         self.waves = waves
         self.wave_count = len(waves)
-
