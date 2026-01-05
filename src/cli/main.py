@@ -1,12 +1,29 @@
 import curses
 import time  # Import time for FPS control
 from core.tiles import Tile
-from core.level import import_map
+from core.level import import_map_from_index
 from core.utils_types import *
+from core.splash_text import get_splash_text
+from enum import Enum, auto
+from cli.cli_logging import *
+from core.consts import *
+import sys
+
+class GAME_STATES(Enum):
+    MENU = auto()
+    LEVEL_SELECTION = auto()
+    RUNNING = auto()
 
 # Define the target FPS
 TARGET_FPS = 30
 FRAME_TIME = 1.0 / TARGET_FPS  # Time per frame in seconds
+
+SCREEN_WIDTH = 50
+SCREEN_HEIGHT = 20
+
+TITLE_TEXT = "DUUUUDE"
+START_GAME_TEXT = "Enter to start the game"
+
 
 def display_tile(stdscr: curses.window, p: Pos, tile: Tile) -> None:
     """Display tile information on the screen."""
@@ -35,17 +52,39 @@ def terminate_curses(stdscr: curses.window) -> None:
     curses.curs_set(1)  # Show the cursor
     curses.endwin()
 
+def render_menu(stdscr: curses.window, splash: str) -> None:
+    """Render the main menu."""
+    
+    # Screen borders
+    for x in range(SCREEN_WIDTH):
+        stdscr.addstr(0, x, "-")
+        stdscr.addstr(SCREEN_HEIGHT - 1, x, "-")
+
+    for y in range(SCREEN_HEIGHT):
+        stdscr.addstr(y, 0, "|")
+        stdscr.addstr(y, SCREEN_WIDTH - 1, "|")
+
+    stdscr.addstr(1, 1, splash)
+
+    stdscr.addstr(SCREEN_HEIGHT//3, (SCREEN_WIDTH - len(TITLE_TEXT)) // 2, TITLE_TEXT)
+    stdscr.addstr(SCREEN_HEIGHT//2, (SCREEN_WIDTH - len(START_GAME_TEXT)) // 2, START_GAME_TEXT)
+
 def main(stdscr: curses.window) -> None:
     """Main function to run the CLI application."""
+    clear_log()
+
     init_curses(stdscr)
 
-    map = import_map("../assets/map1.map")
     stdscr.clear()
+
     
     end = False
     last_time = time.time()
-    frame_count = 0
-    sec = 0
+    selection_index = 0
+    game_state = GAME_STATES.MENU
+    splash = get_splash_text()
+    
+    max_y, max_x = stdscr.getmaxyx()
 
     while not end:
         current_time = time.time()
@@ -60,13 +99,42 @@ def main(stdscr: curses.window) -> None:
         if elapsed_time >= FRAME_TIME or elapsed_time < 0:
             last_time = current_time
 
-            frame_count += 1
-            if frame_count % TARGET_FPS == 0:
-                frame_count = 0
-
             stdscr.clear()
+
+            if max_y < SCREEN_HEIGHT or max_x < SCREEN_WIDTH:
+                stdscr.addstr(0, 0, "Terminal too small")
+                continue
+
             
-            display_grid(map, stdscr, Pos(1, 1))
+            match game_state:
+                case GAME_STATES.MENU:
+                    render_menu(stdscr, splash)
+                    if key == ord('\n'): 
+                        game_state = GAME_STATES.LEVEL_SELECTION
+
+
+
+                case GAME_STATES.LEVEL_SELECTION:
+                    if key == curses.KEY_RIGHT:
+                        selection_index += 1
+                    elif key == curses.KEY_LEFT:
+                        selection_index -= 1
+
+                    level = import_map_from_index("../data/maps", selection_index)
+                    
+                    stdscr.addstr(SCREEN_HEIGHT//2, 1, "<")
+                    stdscr.addstr(SCREEN_HEIGHT//2, X_MAX+2, ">")
+                    display_grid(level.grid, stdscr, Pos(3, 3))
+                    stdscr.addstr(2, 2+(X_MAX-len(level.name))//2, level.name)
+
+
+
+                case GAME_STATES.RUNNING:
+                    display_grid(map, stdscr, Pos(1, 1))
+                    
+
+
+            
             
             stdscr.refresh()
         else:

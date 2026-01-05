@@ -47,9 +47,7 @@ def import_map(filename):
 
 def import_map_from_index(mypath: str, index: int) -> Level_template:
     onlyfiles = [f for f in listdir(mypath) if isfile(join(mypath, f))]
-    if index < 0 or index >= len(onlyfiles):
-        raise IndexError("Map index out of range")
-    map_file = onlyfiles[index]
+    map_file = onlyfiles[index%len(onlyfiles)]
     log_message(f"Importing map: {map_file}")
     level = import_map(join(mypath, map_file))
     return level
