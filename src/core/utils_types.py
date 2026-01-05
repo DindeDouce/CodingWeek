@@ -14,4 +14,12 @@ class Pos():
         return not self.__eq__(value)
 
     def __hash__(self):
-        (str(self.x)+","+str(self.y)).__hash__()
+        return (str(self.x)+","+str(self.y)).__hash__()
+    def __lt__(self, other):
+        if self.x == other.x:
+            return self.y < other.y
+        return self.x < other.x
+    def __gt__(self, other):
+        if self.x == other.x:
+            return self.y > other.y
+        return self.x > other.x

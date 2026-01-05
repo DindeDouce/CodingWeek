@@ -40,7 +40,7 @@ def Astar(grid: list[list[Tile]], start: Pos, end: Pos) -> list[Pos]:
     dists[start] = 0
     pq.put((h(start, end), start))
     while not pq.empty():
-        node = pq.get()
+        node = pq.get()[1]
         if node == end:
             return path(prevs, node, start)
         seen.append(node)

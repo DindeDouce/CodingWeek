@@ -2,10 +2,12 @@ import curses
 import time  # Import time for FPS control
 from core.tiles import Tile
 from core.level import import_map_from_index, Level_template
+from core.game_instance import Game_instance
 from core.utils_types import *
 from core.splash_text import get_splash_text
 from enum import Enum, auto
 from cli.cli_logging import *
+from core.pathfinding import Astar
 from core.consts import *
 import sys
 
@@ -21,10 +23,15 @@ FRAME_TIME = 1.0 / TARGET_FPS  # Time per frame in seconds
 SCREEN_WIDTH = X_MAX + 30
 SCREEN_HEIGHT = Y_MAX + 10
 
+GAME_ORIGIN = Pos(2, 2)
+
 TITLE_TEXT = "DUUUUDE"
 START_GAME_TEXT = "Enter to start the game"
 SELECT_TEXT = "Press Enter to select this level"
 
+def display_char(stdscr: curses.window, p: Pos, char: str, origin: Pos) -> None:
+    """Display a single character on the screen."""
+    stdscr.addstr(p.x + origin.x, p.y + origin.y, char)
 
 def display_tile(stdscr: curses.window, p: Pos, tile: Tile) -> None:
     """Display tile information on the screen."""
@@ -96,7 +103,9 @@ def main(stdscr: curses.window) -> None:
     end = False
     last_time = time.time()
     selection_index = -1
+    cursor = Pos(0, 0)
     selected_level = None
+    game_instance = None
     game_state = GAME_STATES.MENU
     splash = get_splash_text()
     
@@ -142,20 +151,24 @@ def main(stdscr: curses.window) -> None:
 
                     if flag:
                         level = import_map_from_index("../data/maps", selection_index)
+                        selected_level = level
 
                     display_level_select(stdscr, level)
 
                     if key == ord('\n'):
-                        selected_level = level
+                        game_instance = Game_instance(selected_level)
                         game_state = GAME_STATES.RUNNING
 
 
+
                 case GAME_STATES.RUNNING:
-                    display_grid(level.grid, stdscr, Pos(2, 2))
+                    display_grid(game_instance.grid, stdscr, GAME_ORIGIN)
                     
+                    path = Astar(game_instance.grid, Pos(1, 1), Pos(X_MAX-2, Y_MAX-2))
 
-
-            
+                    for p in path:
+                        display_char(stdscr, p, "*", GAME_ORIGIN)
+                
             
             stdscr.refresh()
         else:
