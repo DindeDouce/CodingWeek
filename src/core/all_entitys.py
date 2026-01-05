@@ -1,5 +1,5 @@
-from entity import Entity
-from utils_types import Pos
+from core.entity import Entity
+from core.utils_types import Pos
 
 
 class Paladin(Entity):

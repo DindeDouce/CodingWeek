@@ -1,4 +1,4 @@
-from tiles import Tile, TILES_TYPES, ALL_TILES
+from core.tiles import Tile, TILES_TYPES, ALL_TILES
 
 
 class Wave():
@@ -25,7 +25,7 @@ def import_map(filename):
                     res_tmp.append(t)
                     break
         res.append(res_tmp)
-    print(res)
+    return res
 
 
 import_map("assets/map1.map")
