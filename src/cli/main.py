@@ -9,6 +9,7 @@ from core.consts import MAPS_PATH, X_MAX, Y_MAX
 
 from cli.cli_logging import clear_log
 from cli.cli_display import *
+from cli.cli_colors import init_colors
 from core.game_instance import Game_instance
 
 

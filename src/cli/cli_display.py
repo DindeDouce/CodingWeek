@@ -4,7 +4,7 @@ from core.level import Level_template
 from core.game_instance import Game_instance
 from core.utils_types import Pos
 from core.consts import *
-
+from cli.cli_colors import *
 
 # Define constants for display
 SCREEN_WIDTH = X_MAX + 30  # Overall screen width
@@ -12,25 +12,12 @@ SCREEN_HEIGHT = Y_MAX + 10  # Overall screen height
 SELECTION_MENU_HEIGHT = 12  # Height of the selection menu
 GAME_ORIGIN = Pos(2, 2)  # Origin point for the game grid display
 
-# Define color pairs
-DEFAULT_COLOR = 0
-CURSOR_COLOR = 1
-
 # String constants
 TITLE_TEXT = "DUUUUDE"
 START_GAME_TEXT = "Enter to start the game"
 SELECT_TEXT = "Press Enter to select this level"
 CLOSE_TEXT = "Press 'c' to close"
 TERMINAL_TOO_SMALL_TEXT = "Terminal too small"
-
-def init_colors() -> None:
-    """Initialize color pairs for curses."""
-
-    if not curses.has_colors():
-        raise Exception("Terminal does not support colors.")
-
-    curses.start_color()
-    curses.init_pair(CURSOR_COLOR, curses.COLOR_RED, curses.COLOR_BLACK)
 
 def display_char(stdscr: curses.window, p: Pos, char: str, color: int = DEFAULT_COLOR, origin: Pos = GAME_ORIGIN) -> None:
     """Display a single character on the screen."""
