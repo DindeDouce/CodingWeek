@@ -4,5 +4,11 @@ class Pos():
         self.x = x
         self.y = y
 
-        def __add__(self, p: Pos) -> Pos:
-            return Pos(self.x + p.x, self.y + p.y)
+    def __add__(self, p):
+        return Pos(self.x + p.x, self.y + p.y)
+
+    def __eq__(self, value):
+        return self.x == value.x and self.y == value.y
+
+    def __ne__(self, value):
+        return not self.__eq__(value)
