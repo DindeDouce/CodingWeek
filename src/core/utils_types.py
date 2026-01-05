@@ -12,3 +12,6 @@ class Pos():
 
     def __ne__(self, value):
         return not self.__eq__(value)
+
+    def __hash__(self):
+        (str(self.x)+","+str(self.y)).__hash__()
