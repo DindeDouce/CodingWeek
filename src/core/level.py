@@ -1,21 +1,18 @@
-from core.tiles import Tile, TILES_TYPES, ALL_TILES
-
-
-class Wave():
-    def __init__(self):
-        self.a = 1
+from core.tiles import Tile, ALL_TILES
+from core.entity import Entity
+from core.all_entities import ALL_ENTITYS
 
 
 class Level_template():
-    def __init__(self, grid: list[list[Tile]], waves: list[Wave]):
+    def __init__(self, grid: list[list[Tile]], waves: list[dict[Entity, int]]):
         self.grid = grid
         self.waves = waves
-        self.wave_count = len(waves)
 
 
 def import_map(filename):
-    f = open(filename, "r").read()
-    x = [list(lis) for lis in f.split("\n")[:-1]]
+    f = open(filename, "r").read().split("\n\n")
+    grid = f[0]
+    x = [list(lis) for lis in grid.split("\n")]
     res = []
     for li in x:
         res_tmp = []
@@ -25,7 +22,20 @@ def import_map(filename):
                     res_tmp.append(t)
                     break
         res.append(res_tmp)
-    return res
 
-
-import_map("assets/map1.map")
+    waves = f[1].split("\n")[:-1]
+    print(waves)
+    res_wave = []
+    for w in waves:
+        res_wave_tmp = {}
+        monsts = w.split(",")
+        for m in monsts:
+            tmp = m.split("-")
+            monst_ascii = tmp[0]
+            num_monst = tmp[1]
+            for M in ALL_ENTITYS:
+                if M.ascii == monst_ascii:
+                    res_wave_tmp[M] = int(num_monst)
+                    break
+        res_wave.append(res_wave_tmp)
+    return Level_template(res, res_wave)

@@ -8,6 +8,9 @@ class STRATS(Enum):
 
 
 class Entity():
+
+    ascii = " "
+
     def __init__(self, p: Pos, ally: bool, maxhp: int, speed: int, strength: int):
         self.position = p
         self.is_ally = ally
