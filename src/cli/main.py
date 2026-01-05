@@ -153,7 +153,7 @@ def main(stdscr: curses.window) -> None:
         if elapsed_time >= FRAME_TIME or elapsed_time < 0:
             last_time = current_time
 
-            stdscr.clear()
+            stdscr.erase()
 
 
             # Check terminal size
