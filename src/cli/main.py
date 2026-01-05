@@ -8,12 +8,7 @@ from core.splash_text import get_random_splash_text
 from core.consts import MAPS_PATH, X_MAX, Y_MAX
 
 from cli.cli_logging import clear_log
-from cli.cli_display import (
-    display_char, display_grid, display_level_select,
-    display_selection_menu, display_money, render_menu,
-    init_curses, terminate_curses,
-    SCREEN_WIDTH, SCREEN_HEIGHT, TERMINAL_TOO_SMALL_TEXT
-)
+from cli.cli_display import *
 from core.game_instance import Game_instance
 
 
@@ -32,6 +27,7 @@ def main(stdscr: curses.window) -> None:
     clear_log()
 
     init_curses(stdscr)
+    init_colors()
     stdscr.clear()
 
     
@@ -131,7 +127,7 @@ def main(stdscr: curses.window) -> None:
 
                         if key == ord('c'):
                             selection = False
-                    display_char(stdscr, cursor, "X")
+                    display_tile(stdscr, cursor, game_instance.grid[cursor.x][cursor.y], CURSOR_COLOR, GAME_ORIGIN)
                     display_money(stdscr, game_instance.gold)
                     
 
