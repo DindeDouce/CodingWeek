@@ -7,14 +7,15 @@ from cli.cli_logging import log_message
 
 
 class Level_template():
-    def __init__(self, grid: list[list[Tile]], waves: list[dict[Entity, int]]):
+    def __init__(self, name: str, grid: list[list[Tile]], waves: list[dict[Entity, int]]):
+        self.name = name
         self.grid = grid
         self.waves = waves
 
 
 def import_map(filename):
     f = open(filename, "r").read().split("\n\n")
-    grid = f[0]
+    grid = f[1]
     x = [list(lis) for lis in grid.split("\n")]
     res = []
     for li in x:
@@ -26,7 +27,7 @@ def import_map(filename):
                     break
         res.append(res_tmp)
 
-    waves = f[1].split("\n")[:-1]
+    waves = f[2].split("\n")[:-1]
     print(waves)
     res_wave = []
     for w in waves:
@@ -41,7 +42,7 @@ def import_map(filename):
                     res_wave_tmp[M] = int(num_monst)
                     break
         res_wave.append(res_wave_tmp)
-    return Level_template(res, res_wave)
+    return Level_template(f[0], res, res_wave)
 
 
 def import_map_from_index(mypath: str, index: int) -> Level_template:
