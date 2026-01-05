@@ -1,6 +1,9 @@
 from core.tiles import Tile, ALL_TILES
 from core.entity import Entity
 from core.all_entities import ALL_ENTITYS
+from os import listdir
+from os.path import isfile, join
+from cli.cli_logging import log_message
 
 
 class Level_template():
@@ -28,6 +31,7 @@ def import_map(filename):
     print(waves)
     res_wave = []
     for w in waves:
+        log_message(waves)
         res_wave_tmp = {}
         monsts = w.split(",")
         for m in monsts:
@@ -40,3 +44,10 @@ def import_map(filename):
                     break
         res_wave.append(res_wave_tmp)
     return Level_template(f[0], res, res_wave)
+
+
+def import_map_from_index(mypath: str, index: int) -> Level_template:
+    onlyfiles = [f for f in listdir(mypath) if isfile(join(mypath, f))]
+    map_file = onlyfiles[index%len(onlyfiles)]
+    level = import_map(join(mypath, map_file))
+    return level
