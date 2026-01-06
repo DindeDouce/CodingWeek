@@ -66,7 +66,6 @@ class Game_instance():
 
         return info
     
-<<<<<<< HEAD
     def update(self):
         x = self.Fileaton.pop()
         # /!\ self.action(x) ou équivalent, car il faut que la tour ou le bonhonne joue
@@ -85,7 +84,6 @@ class Game_instance():
     
     def get_placeable_buildings(self, pos) -> list[str]:
         pass
-=======
         
     def get_placeable_buildings(self, pos: Pos) -> list[Building]:
 
@@ -96,4 +94,3 @@ class Game_instance():
                 res.append(building)
         
         return res
->>>>>>> origin/main
