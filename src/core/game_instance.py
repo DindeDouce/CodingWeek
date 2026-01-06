@@ -29,6 +29,7 @@ class Game_instance():
         placable = True
         if building.get_construction_cost() > self.gold:
             placable = False
+            
         if "building" in building.building_restriction:
             for nbuilding in self.buildings:
                 if nbuilding.pos == pos:
@@ -36,7 +37,7 @@ class Game_instance():
                     break
 
         tile = self.grid[pos.x][pos.y]
-        if tile.type not in building.building_restriction:
+        if tile.type in building.building_restriction:
             placable = False
 
         return placable

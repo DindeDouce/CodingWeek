@@ -1,10 +1,11 @@
 from core.buildings.tower import Tower
 from core.entity import Entity
+from core.tiles import TILES_TYPES
 
 class ArcherTower(Tower):
     def __init__(self, p):
         cost = [100, 100, 200, 300, 500]
-        building_restriction = ["VOID","BASIC_WALL", "BASIC_FLOOR"]
+        building_restriction = [TILES_TYPES.BASIC_WALL, TILES_TYPES.VOID, TILES_TYPES.BASIC_FLOOR]
         name = "Archer Tower"
         speed = "5"
         clock = speed
