@@ -1,6 +1,13 @@
 from enum import Enum, auto
 from core.level import Level_template
 from core.utils_types import TasMin
+<<<<<<< HEAD
+=======
+from core.building import Building
+from core.treasure import Treasure
+from core.utils_types import Pos
+
+>>>>>>> origin/main
 
 class GAME_PHASE(Enum):
     BUILDING_PHASE = auto()
@@ -17,9 +24,17 @@ class Game_instance():
         self.towers = []
         self.state = GAME_PHASE.BUILDING_PHASE
         self.score = 0
+<<<<<<< HEAD
         self.filemin = TasMin()
     def place(self, trap: building,position:Pos):
         if trap.get_construction_cost() <= self.gold:
+=======
+        self.Fileaton = TasMin()
+        self.treasure = Treasure(template.treasure)
+    
+    def place(self, building: Building, position: Pos):
+        if building.get_construction_cost() <= self.gold:
+>>>>>>> origin/main
             placable == True
             if "Tower" in Trap.building_restriction:
                 for trap in self.towers:

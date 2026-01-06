@@ -1,6 +1,6 @@
-from utils_types import Pos
-from entity import Entity
-from consts import NB_JEWELS
+from core.utils_types import Pos
+from core.entity import Entity
+from core.consts import NB_JEWELS
 
 
 class Jewel():
@@ -26,10 +26,10 @@ class Jewel():
         self.present = False
 
 
-class Tresor():
+class Treasure():
     def __init__(self, pos: Pos):
-        self.pos
-        self.jewels: list[Jewel] = [NB_JEWELS * Jewel(pos)]
+        self.pos = pos
+        self.jewels: list[Jewel] = NB_JEWELS * [Jewel(pos)]
 
     def update(self):
         for j in self.jewels:

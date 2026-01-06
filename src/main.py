@@ -3,4 +3,4 @@ from core.level import import_map
 
 
 t = import_map("assets/map1.map")
-print(t.tresor.x, t.tresor.y)
+print(t.treasure.x, t.treasure.y)
