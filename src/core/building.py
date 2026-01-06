@@ -2,7 +2,7 @@ from utils_types import Pos
 from tiles import TILES_TYPES
 from entity import Entity
 
-class Trap():
+class Building():
     def __init__(self, p:Pos, c: list[int], b: list[str], n: str):
         self.pos = p
         self.cost = c
