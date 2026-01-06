@@ -4,7 +4,7 @@ from core.utils_types import TasMin
 from core.building import Building
 from core.treasure import Treasure
 from core.utils_types import Pos
-
+from core.all_building import all_buildings
 
 class GAME_PHASE(Enum):
     BUILDING_PHASE = auto()
@@ -24,16 +24,24 @@ class Game_instance():
         self.Fileaton = TasMin()
         self.treasure = Treasure(template.treasure)
     
-    def place(self, building: Building, position: Pos):
-        if building.get_construction_cost() <= self.gold:
-            placable == True
-            if "building" in building.building_restriction:
-                for nbuilding in self.buildings:
-                    if nbuilding.pos == position:
-                        placable = False
-                        break
-            #Additionnal logic
-            if placable:
+    def can_place(self, building: Building, pos: Pos) -> bool:
+        placable = True
+        if building.get_construction_cost() > self.gold:
+            placable = False
+        if "building" in building.building_restriction:
+            for nbuilding in self.buildings:
+                if nbuilding.pos == pos:
+                    placable = False
+                    break
+
+        tile = self.grid[pos.x][pos.y]
+        if tile.type not in building.building_restriction:
+            placable = False
+
+        return placable
+
+    def place(self, building: Building, pos: Pos):
+            if self.can_place(building, pos):
                 self.buildings.append(building)
                 self.gold -= building.get_construction_cost()
                 self.score += building.get_construction_cost()
@@ -46,7 +54,7 @@ class Game_instance():
                 self.score += int(building.cos[building.level] * building.level * 0.75) # Mise à jour du score pour bonifier l'upgrade
 
     
-    def get_tile_info(self, pos) -> dict:
+    def get_tile_info(self, pos: Pos) -> dict:
 
         info = {}
 
@@ -67,5 +75,12 @@ class Game_instance():
         return info
     
         
-    def get_placeable_buildings(self, pos) -> list[str]:
-        pass
+    def get_placeable_buildings(self, pos: Pos) -> list[Building]:
+
+        res = list()
+
+        for building in all_buildings:
+            if self.can_place(building, pos):
+                res.append(building)
+        
+        return res
