@@ -82,7 +82,7 @@ class Game_instance():
 
         for building in ALL_BUILDINGS:
             if self.can_place(building, pos):
-                res.append(building.name)
+                res.append(building)
 
         return res
 
