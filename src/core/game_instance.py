@@ -4,7 +4,7 @@ from core.utils_types import TasMin
 from core.building import Building
 from core.treasure import Treasure
 from core.utils_types import Pos
-
+from core.all_building import all_buildings
 
 class GAME_PHASE(Enum):
     BUILDING_PHASE = auto()
@@ -46,7 +46,7 @@ class Game_instance():
                 self.score += int(building.cos[building.level] * building.level * 0.75) # Mise à jour du score pour bonifier l'upgrade
 
     
-    def get_tile_info(self, pos) -> dict:
+    def get_tile_info(self, pos: Pos) -> dict:
 
         info = {}
 
@@ -66,6 +66,7 @@ class Game_instance():
 
         return info
     
+<<<<<<< HEAD
     def update(self):
         x = self.Fileaton.pop()
         # /!\ self.action(x) ou équivalent, car il faut que la tour ou le bonhonne joue
@@ -84,3 +85,15 @@ class Game_instance():
     
     def get_placeable_buildings(self, pos) -> list[str]:
         pass
+=======
+        
+    def get_placeable_buildings(self, pos: Pos) -> list[Building]:
+
+        res = list()
+
+        for building in all_buildings:
+            if self.can_place(building, pos):
+                res.append(building)
+        
+        return res
+>>>>>>> origin/main
