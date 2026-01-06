@@ -26,6 +26,9 @@ class Pos():
             return self.y > other.y
         return self.x > other.x
 
+    def dist(self, p):
+        return abs(self.x - p.x) + abs(self.y - p.y)
+
 
 class TasMin():
     def __init__(self):

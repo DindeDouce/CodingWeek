@@ -1,7 +1,7 @@
-from core.building import Building
+from core.buildings.building import Building
 
 class Trap(Building):
-    def __init__(p, self, c, b, n, noa: int):
+    def __init__(self, p, c, b, n, noa: int):
         super().__init__(self, c, b, n)
         self.number_of_activation = noa
 

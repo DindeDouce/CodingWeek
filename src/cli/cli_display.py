@@ -1,6 +1,6 @@
 import curses
 from core.tiles import Tile
-from core.building import Building
+from core.buildings.building import Building
 from core.level import Level_template
 from core.game_instance import Game_instance
 from core.utils_types import Pos
