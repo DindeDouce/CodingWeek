@@ -14,7 +14,7 @@ class Game_instance():
         self.grid = [[x for x in y] for y in template.grid]
         self.monsters = []
         self.heros = []
-        self.towers = []
+        self.buildings = []
         self.state = GAME_PHASE.BUILDING_PHASE
         self.score = 0
     
@@ -48,9 +48,9 @@ class Game_instance():
             if monsters.pos == pos:
                 info["monster"] = monsters
         
-        for tower in self.towers:
-            if tower.pos == pos:
-                info["tower"] = tower
+        for buildings in self.buildings:
+            if buildings.pos == pos:
+                info["tower"] = buildings
         
         for hero in self.heros:
             if hero.pos == pos:
@@ -59,3 +59,14 @@ class Game_instance():
         info["tile"] = self.grid[pos.x][pos.y]
 
         return info
+    
+        
+    def get_placeable_buildings(self, pos) -> list[str]:
+        tile = self.grid[pos.x][pos.y]
+        placeable_buildings = []
+
+        for building_name, building_template in self.template.buildings.items():
+            if tile_type in building_template.building_restriction:
+                placeable_buildings.append(building_name)
+        
+        return placeable_buildings
