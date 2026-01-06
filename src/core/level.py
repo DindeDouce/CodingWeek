@@ -4,13 +4,15 @@ from core.all_entities import ALL_ENTITYS
 from os import listdir
 from os.path import isfile, join
 from cli.cli_logging import log_message
+from core.utils_types import Pos
 
 
 class Level_template():
-    def __init__(self, name: str, grid: list[list[Tile]], waves: list[dict[Entity, int]]):
+    def __init__(self, name: str, grid: list[list[Tile]], waves: list[dict[Entity, int]], tres_pos: Pos):
         self.name = name
         self.grid = grid
         self.waves = waves
+        self.tresor = tres_pos
 
 
 def import_map(filename):
@@ -18,9 +20,18 @@ def import_map(filename):
     grid = f[1]
     x = [list(lis) for lis in grid.split("\n")]
     res = []
+    tres_pos = Pos(0, 0)
+    i = 0
+    j = 0
     for li in x:
+        i += 1
+        j = 0
         res_tmp = []
         for c in li:
+            j += 1
+            if c == 'T':
+                tres_pos = Pos(i, j)
+                continue
             for t in ALL_TILES:
                 if c == t.ascii:
                     res_tmp.append(t)
@@ -41,7 +52,7 @@ def import_map(filename):
                     res_wave_tmp[M] = int(num_monst)
                     break
         res_wave.append(res_wave_tmp)
-    return Level_template(f[0], res, res_wave)
+    return Level_template(f[0], res, res_wave, tres_pos)
 
 
 def import_map_from_index(mypath: str, index: int) -> Level_template:
@@ -50,7 +61,7 @@ def import_map_from_index(mypath: str, index: int) -> Level_template:
     if len(onlyfiles) == 0:
         raise Exception("No map files found in the specified directory.")
 
-    map_file = onlyfiles[index%len(onlyfiles)]
+    map_file = onlyfiles[index % len(onlyfiles)]
 
     level = import_map(join(mypath, map_file))
     return level
