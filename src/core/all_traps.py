@@ -1,13 +1,17 @@
 from core.building import Building
+from core.trap import Trap
 from entity import Entity
 
-class ExplosiveTrap(Building):
+class ExplosiveTrap(Trap):
     """
     A trap with huge AOE damages but few utilisations
     """
     def __init__(self, p):
-        super().__init__(p, c = [100, 1000, 2500], b = ["BASIC_FLOOR"], n = "Explosive Trap")
-        self.number_of_activation = 2
+        cost = [100, 1000, 2500]
+        building_restriction = ["BASIC_WALL", "VOID"]
+        name = "Explosive Trap"
+        number_of_activation = 2
+        super().__init__(p, cost, building_restriction, name, number_of_activation)
 
     def get_range(self) -> int:
         return 3 + self.level

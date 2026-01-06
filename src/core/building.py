@@ -2,14 +2,18 @@ from utils_types import Pos
 from tiles import TILES_TYPES
 from entity import Entity
 from data.building_description import *
+import all_traps as trap
+import all_towers as tower
+
+
+ALL_BUILDINGS = [trap.ExplosiveTrap(Pos(-1,-1))]
 
 class Building():
-    def __init__(self, p:Pos, c: list[int], b: list[str], n: str):
+    def __init__(p: Pos, self, c: list[int], b: list[str], n: str):
         self.pos = p
         self.cost = c
         self.building_restriction = b
         self.level = 1
-        self.number_of_activation = 1
         self.name = n
 
     def get_range(self) -> int:
