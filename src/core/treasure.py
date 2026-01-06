@@ -13,9 +13,11 @@ class Jewel():
     def take(self, carrier):
         self.carried = True
         self.carrier = carrier
+        self.carrier.has_jewel = True
 
     def drop(self):
         self.carried = False
+        self.carrier.has_jewel = False
         self.carrier = None
 
     def update(self):

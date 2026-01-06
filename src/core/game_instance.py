@@ -16,12 +16,12 @@ class Game_instance():
         self.template = template
         self.gold = 0
         self.grid = [[x for x in y] for y in template.grid]
-        self.monsters = []
-        self.heros = []
-        self.buildings = []
+        self.monsters: list[Entity] = []
+        self.heros: list[Entity] = []
+        self.buildings: list[Tower] = []
         self.state = GAME_PHASE.BUILDING_PHASE
         self.score = 0
-        self.Fileaton = TasMin()
+        self.fileaction = TasMin()
         self.treasure = Treasure(template.treasure)
     
     def can_place(self, building: Building, pos: Pos) -> bool:
@@ -45,7 +45,7 @@ class Game_instance():
                 self.buildings.append(building)
                 self.gold -= building.get_construction_cost()
                 self.score += building.get_construction_cost()
-    
+
     def upgrade(self, building: Building):
         if building.isUpgradable():
             if building.get_upgrade_cost <= self.gold:
@@ -61,11 +61,11 @@ class Game_instance():
         for monsters in self.monsters:
             if monsters.pos == pos:
                 info["monster"] = monsters
-        
+
         for buildings in self.buildings:
             if buildings.pos == pos:
                 info["tower"] = buildings
-        
+
         for hero in self.heros:
             if hero.pos == pos:
                 info["hero"] = hero

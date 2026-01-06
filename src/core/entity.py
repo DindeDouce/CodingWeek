@@ -11,7 +11,7 @@ class Entity():
 
     ascii = " "
 
-    def __init__(self, p: Pos, ally: bool, maxhp: int, speed: int, strength: int):
+    def __init__(self, p: Pos, ally: bool, maxhp: int, speed: int, strength: int, home: Pos):
         self.dead = False
         self.position = p
         self.is_ally = ally
@@ -20,6 +20,8 @@ class Entity():
         self.speed = speed
         self.strength = strength
         self.clock = speed
+        self.has_jewel = False
+        self.home = home
 
     def action(self):
         pass
