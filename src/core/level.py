@@ -24,11 +24,9 @@ def import_map(filename):
     i = 0
     j = 0
     for li in x:
-        i += 1
         j = 0
         res_tmp = []
         for c in li:
-            j += 1
             if c == 'T':
                 tres_pos = Pos(i, j)
                 continue
@@ -36,6 +34,8 @@ def import_map(filename):
                 if c == t.ascii:
                     res_tmp.append(t)
                     break
+            j += 1
+        i += 1
         res.append(res_tmp)
 
     waves = f[2].split("\n")[:-1]

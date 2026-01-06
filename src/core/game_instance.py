@@ -21,5 +21,3 @@ class Game_instance():
         self.score = 0
         self.Fileaton = TasMin()
         self.tresor = Tresor(template.tresor)
-
-    def
