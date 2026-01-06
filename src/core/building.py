@@ -1,7 +1,7 @@
 from core.utils_types import Pos
 from core.tiles import TILES_TYPES
 from core.entity import Entity
-from data.building_description import *
+from core.building_description import *
 
 class Building():
     def __init__(self, p:Pos, c: list[int], b: list[str], n: str):
