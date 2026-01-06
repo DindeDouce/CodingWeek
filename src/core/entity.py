@@ -23,6 +23,9 @@ class Entity():
 
     def action(self):
         pass
+    
+    def attack(self,other):
+        other.hp -= self.strength()
 
     def __lt__(self, other):
         return self.clock < other.clock
