@@ -1,6 +1,6 @@
 from core.utils_types import Pos
 from core.entity import Entity
-from core.building_descriptions import *
+from core.buildings.building_descriptions import *
 
 
 class Building():

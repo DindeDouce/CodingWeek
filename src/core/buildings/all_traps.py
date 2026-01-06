@@ -1,4 +1,4 @@
-from core.trap import Trap
+from core.buildings.trap import Trap
 from core.entity import Entity
 
 class ExplosiveTrap(Trap):
