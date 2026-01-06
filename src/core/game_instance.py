@@ -1,10 +1,10 @@
 from enum import Enum, auto
 from core.level import Level_template
 from core.utils_types import TasMin
-from core.building import Building
+from core.buildings.building import Building
 from core.treasure import Treasure
 from core.utils_types import Pos
-from core.all_buildings import all_buildings
+from core.buildings.all_buildings import all_buildings
 from core.entity import Entity
 
 class GAME_PHASE(Enum):

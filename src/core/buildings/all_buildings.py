@@ -1,5 +1,5 @@
-import core.all_traps as trap
-import core.all_towers as tower
+import core.buildings.all_traps as trap
+import core.buildings.all_towers as tower
 from core.utils_types import Pos
 
 
