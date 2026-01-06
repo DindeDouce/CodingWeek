@@ -1,7 +1,7 @@
-from traps import Trap
+from core.building import Building
 from entity import Entity
 
-class ExplosiveTrap(Trap):
+class ExplosiveTrap(Building):
     def __init__(self, p):
         super().__init__(p, c = [100, 1000, 2500], b = ["BASIC_FLOOR"], n = "explosive trap")
         self.number_of_activation = 2
