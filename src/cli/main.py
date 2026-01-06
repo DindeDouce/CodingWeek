@@ -128,6 +128,7 @@ def main(stdscr: curses.window) -> None:
 
                             
                     else:
+                        # Upgrade menu
                         if selected_building is not None:
                             display_upgrade_menu(stdscr, cursor, game_instance, selected_building)
 
@@ -142,6 +143,7 @@ def main(stdscr: curses.window) -> None:
                                 game_instance.buildings.remove(selected_building)
                                 selection = False
                         
+                        # Building creation menu
                         else:
                             placeable_buildings = game_instance.get_placeable_buildings(cursor)
 

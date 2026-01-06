@@ -17,6 +17,8 @@ GAME_ORIGIN = Pos(2, 2)  # Origin point for the game grid display
 SELECTION_MENU_HEIGHT = 12  # Height of the selection menu
 SELECTION_MENU_ORIGIN = Pos(2, X_MAX + 5) # Origin point for the selection menu
 
+CURSOR_CHAR = "*"  # Character to represent the cursor
+BUILDING_CHAR = "#"  # Character to represent buildings
 
 # String constants
 TITLE_TEXT = "DUUUUDE"
@@ -24,6 +26,7 @@ START_GAME_TEXT = "Enter to start the game"
 SELECT_TEXT = "Press Enter to select this level"
 CLOSE_TEXT = "Press 'c' to close"
 TERMINAL_TOO_SMALL_TEXT = "Terminal too small"
+RESIZE_TERMINAL_HINT = "Make your terminal as big as the frame!"
 DELETE_TEXT = "Press 'd' to delete this building"
 BUILD_TITLE_TEXT = "* Build *"
 
@@ -32,21 +35,20 @@ def display_char(stdscr: curses.window, p: Pos, char: str, color: int = DEFAULT_
     stdscr.addstr(p.x + origin.x, p.y + origin.y, char, curses.color_pair(color))
 
 
-def display_tile(stdscr: curses.window, p: Pos, tile: Tile, color: int = DEFAULT_COLOR, origin: Pos = GAME_ORIGIN) -> None:
+def display_tile(stdscr: curses.window, p: Pos, tile: Tile, origin: Pos = GAME_ORIGIN, char: str = ' ') -> None:
     """Display tile information on the screen."""
     np = p + origin
-    stdscr.addstr(np.x, np.y, tile.ascii, curses.color_pair(color))
-
-def display_tower(stdscr: curses.window, p: Pos, building: Building, color: int = DEFAULT_COLOR, origin: Pos = GAME_ORIGIN) -> None:
-    """Display building information on the screen."""
-    np = p + origin
-    stdscr.addstr(np.x, np.y, 'T', curses.color_pair(color))
+    if tile.type == TILES_TYPES.TREASURE:
+        stdscr.addstr(np.x, np.y, 'X', curses.color_pair(TYPE_TO_COLOR[tile.type]))
+    else:
+        stdscr.addstr(np.x, np.y, char, curses.color_pair(TYPE_TO_COLOR[tile.type]))
 
 def display_game_instance(game_instance: Game_instance, stdscr: curses.window) -> None:
     """Display the entire game instance on the screen."""
     display_grid(game_instance.grid, stdscr, origin=GAME_ORIGIN)
     for building in game_instance.buildings:
-        display_tower(stdscr, building.pos, building, origin=GAME_ORIGIN)
+        tile = game_instance.grid[building.pos.x][building.pos.y]
+        display_tile(stdscr, building.pos, tile, origin=GAME_ORIGIN, char=BUILDING_CHAR)
     display_money(stdscr, game_instance.gold)
 
 
@@ -76,7 +78,6 @@ def display_selection_info(stdscr: curses.window, cursor: Pos, game_instance: Ga
     tile_info = game_instance.get_tile_info(cursor)
 
     info_text = str()
-    cursor_color = int()
     open_menu = False
     selected = None
     placeable_buildings = game_instance.get_placeable_buildings(cursor)
@@ -84,11 +85,9 @@ def display_selection_info(stdscr: curses.window, cursor: Pos, game_instance: Ga
 
     if "monsters" in tile_info or "hero" in tile_info:
         info_text = "Cannot build here!"
-        cursor_color = CURSOR_INVALID_COLOR
 
     elif not placeable_buildings:
         info_text = "No buildings available to build here!"
-        cursor_color = CURSOR_INVALID_COLOR
 
     elif "building" in tile_info:
         building = tile_info["building"]
@@ -107,7 +106,6 @@ def display_selection_info(stdscr: curses.window, cursor: Pos, game_instance: Ga
         action = "Press enter to modify!"
         stdscr.addstr(info_origin.x + 6, info_origin.y, action)
         selected = building
-        cursor_color = CURSOR_UPGRADE_COLOR
 
         return selected, open_menu
 
@@ -115,9 +113,8 @@ def display_selection_info(stdscr: curses.window, cursor: Pos, game_instance: Ga
         info_text = "Press enter to build here!"
         open_menu = True
         # TODO: add info on what can be built here
-        cursor_color = CURSOR_VALID_COLOR
 
-    display_tile(stdscr, cursor, game_instance.grid[cursor.x][cursor.y], cursor_color, GAME_ORIGIN)
+    display_tile(stdscr, cursor, game_instance.grid[cursor.x][cursor.y], GAME_ORIGIN, CURSOR_CHAR)
     stdscr.addstr(info_origin.x, info_origin.y, info_text)
     return selected, open_menu
 
@@ -137,18 +134,12 @@ def display_upgrade_menu(stdscr: curses.window, cursor: Pos, game_instance: Game
 
     stdscr.addstr(SELECTION_MENU_ORIGIN.x + 1, SELECTION_MENU_ORIGIN.y + (SCREEN_WIDTH - SELECTION_MENU_ORIGIN.y - 2 - len(BUILD_TITLE_TEXT)) // 2, BUILD_TITLE_TEXT)
 
-    display_tile(stdscr, cursor, game_instance.grid[cursor.x][cursor.y], CURSOR_VALID_COLOR, GAME_ORIGIN)
+    display_tile(stdscr, cursor, game_instance.grid[cursor.x][cursor.y], GAME_ORIGIN, CURSOR_CHAR)
     stdscr.addstr(SELECTION_MENU_ORIGIN.x + SELECTION_MENU_HEIGHT - 2, SCREEN_WIDTH - 2 - len(CLOSE_TEXT) - 1, CLOSE_TEXT)
 
     
     # Selection menu border
-    for x in range(SELECTION_MENU_ORIGIN.y, SCREEN_WIDTH - 2):
-        stdscr.addstr(SELECTION_MENU_ORIGIN.x, x, "-")
-        stdscr.addstr(SELECTION_MENU_ORIGIN.x + SELECTION_MENU_HEIGHT - 1, x, "-")
-
-    for y in range(SELECTION_MENU_ORIGIN.x, SELECTION_MENU_ORIGIN.x + SELECTION_MENU_HEIGHT):
-        stdscr.addstr(y, SELECTION_MENU_ORIGIN.y, "|")
-        stdscr.addstr(y, SCREEN_WIDTH - 2, "|")
+    display_borders(stdscr, SELECTION_MENU_ORIGIN, SCREEN_WIDTH - SELECTION_MENU_ORIGIN.y - 2, SELECTION_MENU_HEIGHT)
 
 def display_building_menu(stdscr: curses.window, cursor: Pos, game_instance: Game_instance, placeable_buildings: list[str], index: int) -> None:
     """Display the selection menu for building entities."""
@@ -162,30 +153,36 @@ def display_building_menu(stdscr: curses.window, cursor: Pos, game_instance: Gam
 
     stdscr.addstr(SELECTION_MENU_ORIGIN.x + 1, SELECTION_MENU_ORIGIN.y + (SCREEN_WIDTH - SELECTION_MENU_ORIGIN.y - 2 - len(BUILD_TITLE_TEXT)) // 2, BUILD_TITLE_TEXT)
 
-    stdscr.addstr(SELECTION_MENU_ORIGIN.x + 2, SELECTION_MENU_ORIGIN.y + (SCREEN_WIDTH - SELECTION_MENU_ORIGIN.y - 2 - len(name)) // 2, name)
-    stdscr.addstr(SELECTION_MENU_ORIGIN.x + 3, SELECTION_MENU_ORIGIN.y + (SCREEN_WIDTH - SELECTION_MENU_ORIGIN.y - 2 - len(desc)) // 2, desc)
+    stdscr.addstr(SELECTION_MENU_ORIGIN.x + 3, SELECTION_MENU_ORIGIN.y + (SCREEN_WIDTH - SELECTION_MENU_ORIGIN.y - 2 - len(name)) // 2, name)
+    stdscr.addstr(SELECTION_MENU_ORIGIN.x + 4, SELECTION_MENU_ORIGIN.y + (SCREEN_WIDTH - SELECTION_MENU_ORIGIN.y - 2 - len(desc)) // 2, desc)
     
     color = DEFAULT_COLOR
     if game_instance.gold < building.get_construction_cost():
         color = RED_TEXT_COLOR
 
-    stdscr.addstr(SELECTION_MENU_ORIGIN.x + 4, SELECTION_MENU_ORIGIN.y + (SCREEN_WIDTH - SELECTION_MENU_ORIGIN.y - 2 - len(cost)) // 2, cost, curses.color_pair(color))
+    stdscr.addstr(SELECTION_MENU_ORIGIN.x + 6, SELECTION_MENU_ORIGIN.y + (SCREEN_WIDTH - SELECTION_MENU_ORIGIN.y - 2 - len(cost)) // 2, cost, curses.color_pair(color))
 
     arrows = "< >"
     stdscr.addstr(SELECTION_MENU_ORIGIN.x + SELECTION_MENU_HEIGHT - 4, SELECTION_MENU_ORIGIN.y + (SCREEN_WIDTH - SELECTION_MENU_ORIGIN.y - 2 - len(arrows)) // 2, arrows)
 
-    display_tile(stdscr, cursor, game_instance.grid[cursor.x][cursor.y], CURSOR_VALID_COLOR, GAME_ORIGIN)
+    display_tile(stdscr, cursor, game_instance.grid[cursor.x][cursor.y], GAME_ORIGIN, CURSOR_CHAR)
     stdscr.addstr(SELECTION_MENU_ORIGIN.x + SELECTION_MENU_HEIGHT - 2, SCREEN_WIDTH - 2 - len(CLOSE_TEXT) - 1, CLOSE_TEXT)
 
     # Selection menu border
-    for x in range(SELECTION_MENU_ORIGIN.y, SCREEN_WIDTH - 2):
-        stdscr.addstr(SELECTION_MENU_ORIGIN.x, x, "-")
-        stdscr.addstr(SELECTION_MENU_ORIGIN.x + SELECTION_MENU_HEIGHT - 1, x, "-")
+    display_borders(stdscr, SELECTION_MENU_ORIGIN, SCREEN_WIDTH - SELECTION_MENU_ORIGIN.y - 2, SELECTION_MENU_HEIGHT)
 
-    for y in range(SELECTION_MENU_ORIGIN.x, SELECTION_MENU_ORIGIN.x + SELECTION_MENU_HEIGHT):
-        stdscr.addstr(y, SELECTION_MENU_ORIGIN.y, "|")
-        stdscr.addstr(y, SCREEN_WIDTH - 2, "|")
+def display_borders(stdscr: curses.window, origin: Pos, width: int, height: int, stars: bool=False) -> None:
+    """Display borders around a specified area."""
 
+    char = "* " if stars else "-"
+    for x in range(origin.y, origin.y + width):
+        stdscr.addstr(origin.x, x, char)
+        stdscr.addstr(origin.x + height - 1, x, char)
+
+    char = "* " if stars else "|"
+    for y in range(origin.x, origin.x + height):
+        stdscr.addstr(y, origin.y, char)
+        stdscr.addstr(y, origin.y + width - 1, char)
 
 def display_money(stdscr: curses.window, gold: int) -> None:
     """Display the player's current gold."""
@@ -196,18 +193,14 @@ def display_money(stdscr: curses.window, gold: int) -> None:
 def render_menu(stdscr: curses.window, splash: str) -> None:
     """Render the main menu."""
     # Screen borders
-    for x in range(SCREEN_WIDTH):
-        stdscr.addstr(0, x, "-")
-        stdscr.addstr(SCREEN_HEIGHT - 1, x, "-")
-
-    for y in range(SCREEN_HEIGHT):
-        stdscr.addstr(y, 0, "|")
-        stdscr.addstr(y, SCREEN_WIDTH - 1, "|")
-
+    display_borders(stdscr, Pos(0, 0), SCREEN_WIDTH, SCREEN_HEIGHT)
+    
     stdscr.addstr(1, 1, splash)
 
     stdscr.addstr(SCREEN_HEIGHT // 3, (SCREEN_WIDTH - len(TITLE_TEXT)) // 2, TITLE_TEXT)
     stdscr.addstr(SCREEN_HEIGHT // 2, (SCREEN_WIDTH - len(START_GAME_TEXT)) // 2, START_GAME_TEXT)
+
+    stdscr.addstr(SCREEN_HEIGHT - 2, SCREEN_WIDTH - len(RESIZE_TERMINAL_HINT) - 2, RESIZE_TERMINAL_HINT)
 
 
 def init_curses(stdscr) -> curses.window:
