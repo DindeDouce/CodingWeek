@@ -10,6 +10,7 @@ class Building():
         self.building_restriction = b
         self.level = 1
         self.name = n
+        self.dead = False
 
     def get_range_of_effect(self) -> int:
         """

@@ -1,0 +1,42 @@
+from core.utils_types import Pos
+from core.entity import Entity
+from core.consts import NB_JEWELS
+
+
+class Jewel():
+    def __init__(self, pos: Pos):
+        self.pos = pos
+        self.carried = False
+        self.carrier: Entity = None
+        self.present = True
+
+    def take(self, carrier):
+        self.carried = True
+        self.carrier = carrier
+
+    def drop(self):
+        self.carried = False
+        self.carrier = None
+
+    def update(self):
+        if self.carried:
+            self.pos = self.carrier.position
+
+    def stolen_to_base(self):
+        self.present = False
+
+
+class Treasure():
+    def __init__(self, pos: Pos):
+        self.pos = pos
+        self.jewels: list[Jewel] = NB_JEWELS * [Jewel(pos)]
+
+    def update(self):
+        for j in self.jewels:
+            j.update()
+
+    def game_lost(self):
+        for j in self.jewels:
+            if j.present:
+                return False
+        return True

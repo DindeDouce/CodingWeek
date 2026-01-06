@@ -1,22 +1,67 @@
-from tiles import Tile, TILES_TYPES
-
-
-class Wave():
-    def __init__(self):
-        self.a = 1
+from core.tiles import Tile, ALL_TILES
+from core.entity import Entity
+from core.all_entities import ALL_ENTITYS
+from os import listdir
+from os.path import isfile, join
+from cli.cli_logging import log_message
+from core.utils_types import Pos
 
 
 class Level_template():
-    def __init__(self, grid: list[list[Tile]], waves: list[Wave]):
+    def __init__(self, name: str, grid: list[list[Tile]], waves: list[dict[Entity, int]], tres_pos: Pos):
+        self.name = name
         self.grid = grid
         self.waves = waves
-        self.wave_count = len(waves)
+        self.treasure = tres_pos
 
 
 def import_map(filename):
-    f = open(filename, "r").read()
-    x = [lis for lis in f.split("\n")]
-    print(x)
+    f = open(filename, "r").read().split("\n\n")
+    grid = f[1]
+    x = [list(lis) for lis in grid.split("\n")]
+    res = []
+    tres_pos = Pos(0, 0)
+    i = 0
+    j = 0
+    for li in x:
+        j = 0
+        res_tmp = []
+        for c in li:
+            if c == 'T':
+                tres_pos = Pos(i, j)
+                continue
+            for t in ALL_TILES:
+                if c == t.ascii:
+                    res_tmp.append(t)
+                    break
+            j += 1
+        i += 1
+        res.append(res_tmp)
+
+    waves = f[2].split("\n")[:-1]
+    res_wave = []
+    for w in waves:
+        res_wave_tmp = {}
+        monsts = w.split(",")
+        for m in monsts:
+            tmp = m.split("-")
+            monst_ascii = tmp[0]
+            num_monst = tmp[1]
+            for M in ALL_ENTITYS:
+                if M.ascii == monst_ascii:
+                    res_wave_tmp[M] = int(num_monst)
+                    break
+        res_wave.append(res_wave_tmp)
+    return Level_template(f[0], res, res_wave, tres_pos)
 
 
-import_map("assets/map1.map")
+def import_map_from_index(mypath: str, index: int) -> Level_template:
+    onlyfiles = [f for f in listdir(mypath) if isfile(join(mypath, f))]
+
+    if len(onlyfiles) == 0:
+        raise Exception("No map files found in the specified directory.")
+
+    map_file = onlyfiles[index % len(onlyfiles)]
+
+    level = import_map(join(mypath, map_file))
+    return level
