@@ -4,7 +4,7 @@ from core.utils_types import TasMin
 from core.building import Building
 from core.treasure import Treasure
 from core.utils_types import Pos
-from core.all_building import all_buildings
+from core.all_buildings import all_buildings
 
 class GAME_PHASE(Enum):
     BUILDING_PHASE = auto()
