@@ -1,5 +1,15 @@
+image: python:3.11
+
 stages:
+  - test
   - build
+
+test_job:
+  stage: test
+  script:
+    - pip install -r requirements.txt
+    - pip install pytest
+    - pytest -v
 
 build_job:
   stage: build

@@ -28,10 +28,8 @@ def import_map(filename):
         res.append(res_tmp)
 
     waves = f[2].split("\n")[:-1]
-    print(waves)
     res_wave = []
     for w in waves:
-        log_message(waves)
         res_wave_tmp = {}
         monsts = w.split(",")
         for m in monsts:
@@ -48,6 +46,11 @@ def import_map(filename):
 
 def import_map_from_index(mypath: str, index: int) -> Level_template:
     onlyfiles = [f for f in listdir(mypath) if isfile(join(mypath, f))]
+
+    if len(onlyfiles) == 0:
+        raise Exception("No map files found in the specified directory.")
+
     map_file = onlyfiles[index%len(onlyfiles)]
+
     level = import_map(join(mypath, map_file))
     return level
