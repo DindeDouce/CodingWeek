@@ -31,7 +31,7 @@ class Game_instance():
         placable = True
         if building.get_construction_cost() > self.gold:
             placable = False
-            
+
         if "building" in building.building_restriction:
             for nbuilding in self.buildings:
                 if nbuilding.pos == pos:
@@ -85,7 +85,7 @@ class Game_instance():
         for building in ALL_BUILDINGS:
             if self.can_place(building, pos):
                 res.append(building.name)
-        
+
         return res
 
     def move_entity(self, ent: Entity, p: Pos):
@@ -137,28 +137,30 @@ class Game_instance():
             return None
         self.move_entity(ent, p[1])
 
+        for j in self.treasure.jewels:
+            if not j.carried:
+                if j.pos == ent.position:
+                    j.take(ent)
+
     def update(self):
         x = self.Fileaton.pop()
         # /!\ self.action(x) ou équivalent, car il faut que la tour ou le bonhonne joue
+        if x in self.monsters or x in self.heros:
+            self.update_entity(x)
         for element in self.tas.tas():
             element.clock -= x.clock
         if x.dead:
             if x in self.monsters:
                 self.monsters.remove(x)
             if x in self.heros:
+                if x.has_jewel:
+                    for j in self.treasure.jewels:
+                        if j.carrier == x:
+                            j.drop()
+                            break
                 self.heros.remove(x)
             if x in self.towers:
                 self.towers.remove(x)
         else:
             x.clock = x.speed
             self.Fileaton.add(x)
-
-    def get_placeable_buildings(self, pos: Pos) -> list[Building]:
-
-        res = list()
-
-        for building in ALL_BUILDINGS:
-            if self.can_place(building, pos):
-                res.append(building)
-
-        return res
