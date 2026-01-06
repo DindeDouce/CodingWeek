@@ -1,5 +1,9 @@
 from enum import Enum, auto
 from core.level import Level_template
+from core.utils_types import TasMin
+from core.building import Building
+from core.tresor import Tresor
+from core.utils_types import Pos
 
 
 class GAME_PHASE(Enum):
@@ -17,27 +21,29 @@ class Game_instance():
         self.buildings = []
         self.state = GAME_PHASE.BUILDING_PHASE
         self.score = 0
+        self.Fileaton = TasMin()
+        self.tresor = Tresor(template.tresor)
     
-    def place(self, trap: building,position:Pos):
-        if Trap.get_construction_cost() <= self.gold:
+    def place(self, building: Building, position: Pos):
+        if building.get_construction_cost() <= self.gold:
             placable == True
-            if "Tower" in Trap.building_restriction:
-                for trap in self.towers:
-                    if trap.pos == position:
+            if "building" in building.building_restriction:
+                for nbuilding in self.buildings:
+                    if nbuilding.pos == position:
                         placable = False
                         break
             #Additionnal logic
             if placable:
-                towers.append(Trap)
-                self.gold -=Trap.cost[0]
-                self.score += Trap.cost[0]
+                self.buildings.append(building)
+                self.gold -= building.get_construction_cost()
+                self.score += building.get_construction_cost()
     
-    def upgrade(self,trap: building):
-        if trap.isUpgradable():
-            if trap.get_upgrade_cost <= self.gold:
-                self.gold -= trap.get_upgrade_cost()
-                trap.upgrade()
-                self.score += int(Trap.cos[trap.level] * trap.level * 0.75) # Mise à jour du score pour bonifier l'upgrade
+    def upgrade(self, building: Building):
+        if building.isUpgradable():
+            if building.get_upgrade_cost <= self.gold:
+                self.gold -= building.get_upgrade_cost()
+                building.upgrade()
+                self.score += int(building.cos[building.level] * building.level * 0.75) # Mise à jour du score pour bonifier l'upgrade
 
     
     def get_tile_info(self, pos) -> dict:
