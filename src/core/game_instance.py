@@ -17,7 +17,7 @@ class GAME_PHASE(Enum):
 class Game_instance():
     def __init__(self, template: Level_template):
         self.template = template
-        self.gold = 0
+        self.gold = 100000
         self.grid = [[x for x in y] for y in template.grid]
         self.monsters: list[Entity] = []
         self.heros: list[Entity] = []
@@ -29,9 +29,7 @@ class Game_instance():
 
     def can_place(self, building: Building, pos: Pos) -> bool:
         placable = True
-        if building.get_construction_cost() > self.gold:
-            placable = False
-
+            
         if "building" in building.building_restriction:
             for nbuilding in self.buildings:
                 if nbuilding.pos == pos:
