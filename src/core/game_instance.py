@@ -1,0 +1,19 @@
+from enum import Enum, auto
+from core.level import Level_template
+
+
+class GAME_PHASE(Enum):
+    BUILDING_PHASE = auto()
+    FIGHT_PHASE = auto()
+
+
+class Game_instance():
+    def __init__(self, template: Level_template):
+        self.template = template
+        self.gold = 0
+        self.grid = [[x for x in y] for y in template.grid]
+        self.monsters = []
+        self.heros = []
+        self.towers = []
+        self.state = GAME_PHASE.BUILDING_PHASE
+        self.score = 0
