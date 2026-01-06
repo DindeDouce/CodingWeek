@@ -25,9 +25,13 @@ class Entity():
 
     def action(self):
         pass
-    
+
     def attack(self,other):
         other.hp -= self.strength()
+        if other.hp <=0:
+            other.mort == True
+        if other in [i.carrier for i in treasure.jewels]:
+            i.carrier = self
 
     def __lt__(self, other):
         return self.clock < other.clock
