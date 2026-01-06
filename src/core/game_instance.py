@@ -4,6 +4,9 @@ from core.utils_types import TasMin
 from core.building import Building
 from core.treasure import Treasure
 from core.utils_types import Pos
+from core.entity import Entity
+from core.pathfinding import Astar
+from core.towers import Tower
 
 
 class GAME_PHASE(Enum):
@@ -16,14 +19,15 @@ class Game_instance():
         self.template = template
         self.gold = 0
         self.grid = [[x for x in y] for y in template.grid]
-        self.monsters = []
-        self.heros = []
-        self.buildings = []
+        self.monsters: list[Entity] = []
+        self.heros: list[Entity] = []
+        self.buildings: list[Tower] = []
         self.state = GAME_PHASE.BUILDING_PHASE
         self.score = 0
-        self.Fileaton = TasMin()
+        self.fileaction = TasMin()
         self.treasure = Treasure(template.treasure)
-    
+        self.bases = 4 * [Pos(3, 3)]
+
     def place(self, building: Building, position: Pos):
         if building.get_construction_cost() <= self.gold:
             placable == True
@@ -32,20 +36,21 @@ class Game_instance():
                     if nbuilding.pos == position:
                         placable = False
                         break
-            #Additionnal logic
+            # Additionnal logic
             if placable:
                 self.buildings.append(building)
                 self.gold -= building.get_construction_cost()
                 self.score += building.get_construction_cost()
-    
+
     def upgrade(self, building: Building):
         if building.isUpgradable():
             if building.get_upgrade_cost <= self.gold:
                 self.gold -= building.get_upgrade_cost()
                 building.upgrade()
-                self.score += int(building.cos[building.level] * building.level * 0.75) # Mise à jour du score pour bonifier l'upgrade
+                # Mise à jour du score pour bonifier l'upgrade
+                self.score += int(building.cos[building.level]
+                                  * building.level * 0.75)
 
-    
     def get_tile_info(self, pos) -> dict:
 
         info = {}
@@ -53,11 +58,11 @@ class Game_instance():
         for monsters in self.monsters:
             if monsters.pos == pos:
                 info["monster"] = monsters
-        
+
         for buildings in self.buildings:
             if buildings.pos == pos:
                 info["tower"] = buildings
-        
+
         for hero in self.heros:
             if hero.pos == pos:
                 info["hero"] = hero
@@ -65,7 +70,27 @@ class Game_instance():
         info["tile"] = self.grid[pos.x][pos.y]
 
         return info
-    
-        
+
     def get_placeable_buildings(self, pos) -> list[str]:
         pass
+
+    def move_entity(self, ent: Entity, p: Pos):
+        if self.grid[p.x][p.y].walkable:
+            for m in self.monsters:
+                if m.position == p:
+                    # TODO: ATTACK
+                    return
+
+            for h in self.heros:
+                if h.position == p:
+                    # TODO: ATTACK
+                    return
+            ent.position = p
+
+    def update_entity(self, ent: Entity):
+        blocked = []
+        blocked += [x.position for x in self.buildings]
+        if ent.is_ally:
+
+        if ent.has_jewel:
+            p = Astar

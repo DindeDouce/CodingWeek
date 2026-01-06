@@ -3,7 +3,9 @@ from core.utils_types import Pos
 from queue import PriorityQueue
 
 
-def weight(t: Tile) -> int:
+def weight(t: Tile, p: Pos, blocked: list[Pos] = None) -> int:
+    if p in blocked:
+        return 50
     return 1
 
 
@@ -32,7 +34,7 @@ DIRS = [
 ]
 
 
-def Astar(grid: list[list[Tile]], start: Pos, end: Pos, weight_fun=None) -> list[Pos]:
+def Astar(grid: list[list[Tile]], start: Pos, end: Pos, weight_fun=None, blocked: list[Pos] = None) -> list[Pos]:
     pq = PriorityQueue()
     if weight_fun is None:
         weight_fun = weight
@@ -64,5 +66,7 @@ def Astar(grid: list[list[Tile]], start: Pos, end: Pos, weight_fun=None) -> list
                 else:
                     if dists[node] + weight_fun(tile) < dists[new]:
                         prevs[new] = node
-                        dists[new] = dists[node] + weight_fun(tile)
+                        dists[new] = dists[node] + \
+                            weight_fun(tile, new, blocked)
                 pq.put((dists[new] + h(new, end), new))
+    return None
