@@ -36,6 +36,7 @@ def main(stdscr: curses.window) -> None:
     last_time = time.time()
     selection_index = int()
     cursor = Pos(0, 0)
+    selected_building = None
     level = None
     game_instance = None
     game_state = GAME_STATES.MENU
@@ -120,22 +121,46 @@ def main(stdscr: curses.window) -> None:
                         elif key == curses.KEY_RIGHT and cursor.y < Y_MAX-1:  
                             cursor = cursor + Pos(0, 1)
 
+                        selected_building = display_selection_info(stdscr, cursor, game_instance)
+                        
                         if key == ord('\n'):
                             selection = True
 
+                            
                     else:
-                        display_selection_menu(stdscr, cursor, game_instance)
+                        if selected_building is not None:
+                            display_upgrade_menu(stdscr, cursor, game_instance, selected_building)
+
+
+                            if key == ord('u') and selected_building.is_upgradable():
+                                cost = selected_building.get_upgrade_cost()
+                                if game_instance.gold >= cost:
+                                    selected_building.upgrade()
+                                    selection = False
+
+                            elif key == ord('d'):
+                                game_instance.buildings.remove(selected_building)
+                                selection = False
+                        
+                        else:
+                            placeable_buildings = game_instance.get_placeable_buildings(cursor)
+
+
+                            if key == curses.KEY_RIGHT:
+                                selection_index += 1
+                            elif key == curses.KEY_LEFT:
+                                selection_index -= 1
+
+                            display_building_menu(stdscr, cursor, game_instance, placeable_buildings, selection_index)
+                                
+                            if key == ord('\n'):
+                                selection = False
+
 
                         if key == ord('c'):
                             selection = False
-                    display_tile(stdscr, cursor, game_instance.grid[cursor.x][cursor.y], CURSOR_COLOR, GAME_ORIGIN)
-                    display_money(stdscr, game_instance.gold)
-                    
 
-                    
-                    # path = Astar(game_instance.grid, Pos(1, 1), Pos(X_MAX-2, Y_MAX-2))
-                    # for p in path:
-                    #         display_char(stdscr, p, "*")
+                    display_money(stdscr, game_instance.gold)
                     
             
             stdscr.refresh()
