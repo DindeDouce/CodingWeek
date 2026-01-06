@@ -1,6 +1,5 @@
-from core.building import Building
 from core.trap import Trap
-from entity import Entity
+from core.entity import Entity
 
 class ExplosiveTrap(Trap):
     """

@@ -1,7 +1,22 @@
 from core.building import Building
 
 class Tower(Building):
-    def __init__(p, self, c, b, n, speed: int, clock: int):
+    def __init__(self, p, c, b, n, speed: int, clock: int, r: int):
         super().__init__(self, c, b, n)
         self.speed = speed #attack speed
         self.clock = clock
+        self.base_range = r
+        
+    def get_range(self) ->int:
+        """
+        returns the range of attack of the tower
+        
+        :param self: Description
+        :return: Description
+        :rtype: int
+        """
+        pass
+
+    def get_speed(self) -> int:
+        return self.speed
+    
