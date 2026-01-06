@@ -4,7 +4,7 @@ from core.utils_types import TasMin
 from core.building import Building
 from core.treasure import Treasure
 from core.utils_types import Pos
-from core.all_buildings import all_buildings
+from core.all_buildings import ALL_BUILDINGS
 from core.entity import Entity
 
 class GAME_PHASE(Enum):
@@ -79,7 +79,13 @@ class Game_instance():
         return info
 
     def get_placeable_buildings(self, pos: Pos) -> list[str]:
-        pass
+        res = list()
+
+        for building in ALL_BUILDINGS:
+            if self.can_place(building, pos):
+                res.append(building.name)
+        
+        return res
 
     def move_entity(self, ent: Entity, p: Pos):
         if self.grid[p.x][p.y].walkable:
@@ -123,7 +129,7 @@ class Game_instance():
 
         res = list()
 
-        for building in all_buildings:
+        for building in ALL_BUILDINGS:
             if self.can_place(building, pos):
                 res.append(building)
         
