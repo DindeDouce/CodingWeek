@@ -19,7 +19,7 @@ class Game_instance():
         self.score = 0
     
     def place(self, trap: building,position:Pos):
-        if Trap.cost[0] <= self.gold:
+        if Trap.get_construction_cost() <= self.gold:
             placable == True
             if "Tower" in Trap.building_restriction:
                 for trap in self.towers:
@@ -34,8 +34,8 @@ class Game_instance():
     
     def upgrade(self,trap: building):
         if trap.isUpgradable():
-            if trap.cost[trap.level] <= self.gold:
-                self.gold -= Trap.cost[trap.level]
+            if trap.get_upgrade_cost <= self.gold:
+                self.gold -= trap.get_upgrade_cost()
                 trap.upgrade()
                 self.score += int(Trap.cos[trap.level] * trap.level * 0.75) # Mise à jour du score pour bonifier l'upgrade
 

@@ -11,6 +11,7 @@ class Building():
         self.level = 1
         self.number_of_activation = 1
         self.name = n
+        self.dead = False
 
     def get_range(self) -> int:
         """
