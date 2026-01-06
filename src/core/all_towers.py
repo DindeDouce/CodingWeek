@@ -9,7 +9,8 @@ class ArcherTower(Tower):
         speed = "5"
         clock = speed
         base_range = 4
-        super().__init__(p, cost, building_restriction, name, speed, clock, base_range)
+        hp = 300
+        super().__init__(p, cost, building_restriction, name, speed, clock, base_range, hp)
 
     def get_range(self) -> int:
         return self.base_range + self.level - 1
@@ -19,5 +20,10 @@ class ArcherTower(Tower):
     
     def damage(self, e: Entity):
         e.hp -= 5 + self.level
+
+    def get_hp(self) -> int:
+        return self.hp + self.level * 100
+    
+    
 
     
