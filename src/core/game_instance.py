@@ -4,7 +4,7 @@ from core.utils_types import TasMin
 from core.buildings.building import Building
 from core.treasure import Treasure
 from core.utils_types import Pos
-from core.buildings.all_buildings import all_buildings
+from core.buildings.all_buildings import ALL_BUILDINGS
 from core.entity import Entity
 
 class GAME_PHASE(Enum):
