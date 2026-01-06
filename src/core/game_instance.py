@@ -39,4 +39,23 @@ class Game_instance():
                 trap.upgrade()
                 self.score += int(Trap.cos[trap.level] * trap.level * 0.75) # Mise à jour du score pour bonifier l'upgrade
 
-                
+    
+    def get_tile_info(self, pos) -> dict:
+
+        info = {}
+
+        for monsters in self.monsters:
+            if monsters.pos == pos:
+                info["monster"] = monsters
+        
+        for tower in self.towers:
+            if tower.pos == pos:
+                info["tower"] = tower
+        
+        for hero in self.heros:
+            if hero.pos == pos:
+                info["hero"] = hero
+
+        info["tile"] = self.grid[pos.x][pos.y]
+
+        return info
