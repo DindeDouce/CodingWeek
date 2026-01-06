@@ -6,6 +6,8 @@ class TILES_TYPES(Enum):
     BASIC_WALL = auto()
     BASIC_FLOOR = auto()
     BASIC_BUILDING = auto()
+    TREASURE = auto()
+    ENTRANCE = auto()
 
 
 class Tile():
@@ -24,4 +26,6 @@ ALL_TILES = [
     Tile(TILES_TYPES.BASIC_BUILDING, True, True, "O"),
     Tile(TILES_TYPES.BASIC_FLOOR, True, False, "."),
     Tile(TILES_TYPES.BASIC_WALL, False, False, "#"),
+    Tile(TILES_TYPES.TREASURE, True, False,"T"),
+    Tile(TILES_TYPES.ENTRANCE, True, False,"E")
 ]
