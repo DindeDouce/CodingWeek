@@ -68,11 +68,4 @@ class Game_instance():
     
         
     def get_placeable_buildings(self, pos) -> list[str]:
-        tile = self.grid[pos.x][pos.y]
-        placeable_buildings = []
-
-        for building_name, building_template in self.template.buildings.items():
-            if tile_type in building_template.building_restriction:
-                placeable_buildings.append(building_name)
-        
-        return placeable_buildings
+        pass
