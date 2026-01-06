@@ -2,6 +2,8 @@ from core.utils_types import Pos
 from core.tiles import TILES_TYPES
 from core.entity import Entity
 from core.building_description import *
+from core.all_towers import ALL_TOWERS
+from core.all_traps import ALL_TRAPS
 
 class Building():
     def __init__(p: Pos, self, c: list[int], b: list[str], n: str):
