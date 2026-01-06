@@ -1,5 +1,6 @@
 from enum import Enum, auto
 from core.level import Level_template
+from core.utils_types import TasMin
 
 
 class GAME_PHASE(Enum):
@@ -17,3 +18,4 @@ class Game_instance():
         self.towers = []
         self.state = GAME_PHASE.BUILDING_PHASE
         self.score = 0
+        self.Fileacton = TasMin()

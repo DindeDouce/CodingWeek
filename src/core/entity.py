@@ -18,6 +18,13 @@ class Entity():
         self.hp = maxhp
         self.speed = speed
         self.strength = strength
+        self.clock = speed
 
     def action(self):
         pass
+
+    def __lt__(self, other):
+        return self.clock < other.clock
+
+    def __gt__(self, other):
+        return self.clock > other.clock
