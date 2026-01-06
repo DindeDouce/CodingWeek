@@ -17,3 +17,26 @@ class Game_instance():
         self.towers = []
         self.state = GAME_PHASE.BUILDING_PHASE
         self.score = 0
+    
+    def place(self, trap: Trap,position:Pos):
+        if Trap.cost[0] <= self.gold:
+            placable == True
+            if "Tower" in Trap.building_restriction:
+                for trap in self.towers:
+                    if trap.pos == position:
+                        placable = False
+                        break
+            #Additionnal logic
+            if placable:
+                towers.append(Trap)
+                self.gold -=Trap.cost[0]
+                self.score += Trap.cost[0]
+    
+    def upgrade(self,trap: Trap):
+        if trap.isUpgradable():
+            if trap.cost[trap.level] <= self.gold:
+                self.gold -= Trap.cost[trap.level]
+                trap.upgrade()
+                self.score += int(Trap.cos[trap.level] * trap.level * 0.75) # Mise à jour du score pour bonifier l'upgrade
+
+                
