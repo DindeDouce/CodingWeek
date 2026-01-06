@@ -6,6 +6,8 @@ from core.treasure import Treasure
 from core.utils_types import Pos
 from core.buildings.all_buildings import ALL_BUILDINGS
 from core.entity import Entity
+from core.pathfinding import Astar
+
 
 class GAME_PHASE(Enum):
     BUILDING_PHASE = auto()
@@ -24,7 +26,7 @@ class Game_instance():
         self.score = 0
         self.fileaction = TasMin()
         self.treasure = Treasure(template.treasure)
-    
+
     def can_place(self, building: Building, pos: Pos) -> bool:
         placable = True
             
@@ -41,20 +43,20 @@ class Game_instance():
         return placable
 
     def place(self, building: Building, pos: Pos):
-            if self.can_place(building, pos):
-                self.buildings.append(building)
-                self.gold -= building.get_construction_cost()
-                self.score += building.get_construction_cost()
-
+        if self.can_place(building, pos):
+            self.buildings.append(building)
+            self.gold -= building.get_construction_cost()
+            self.score += building.get_construction_cost()
 
     def upgrade(self, building: Building):
         if building.isUpgradable():
             if building.get_upgrade_cost <= self.gold:
                 self.gold -= building.get_upgrade_cost()
                 building.upgrade()
-                self.score += int(building.cos[building.level] * building.level * 0.75) # Mise à jour du score pour bonifier l'upgrade
+                # Mise à jour du score pour bonifier l'upgrade
+                self.score += int(building.cos[building.level]
+                                  * building.level * 0.75)
 
-    
     def get_tile_info(self, pos: Pos) -> dict:
 
         info = {}
@@ -63,11 +65,9 @@ class Game_instance():
             if monsters.pos == pos:
                 info["monster"] = monsters
 
-
         for buildings in self.buildings:
             if buildings.pos == pos:
                 info["building"] = buildings
-
 
         for hero in self.heros:
             if hero.pos == pos:
@@ -83,53 +83,82 @@ class Game_instance():
         for building in ALL_BUILDINGS:
             if self.can_place(building, pos):
                 res.append(building.name)
-        
+
         return res
 
     def move_entity(self, ent: Entity, p: Pos):
         if self.grid[p.x][p.y].walkable:
             for m in self.monsters:
                 if m.position == p:
-                    # TODO: ATTACK
+                    ent.attack(m)
                     return
 
             for h in self.heros:
                 if h.position == p:
-                    # TODO: ATTACK
+                    ent.attack(h)
                     return
             ent.position = p
 
     def update_entity(self, ent: Entity):
         blocked = []
-        blocked += [x.position for x in self.buildings]
+        blocked += [x.pos for x in self.buildings]
         if ent.is_ally:
-            pass
-        if ent.has_jewel:
-            pass
+            blocked += [x.position for x in self.monsters]
+        else:
+            blocked += [x.position for x in self.heros]
+        p = None
+        if ent.is_ally:
+            min_p = ent.position
+            min_d = 9999
+            for j in self.heros:
+                if min_d < ent.position.dist(j.pos):
+                    min_p = j.pos
+                    min_d = ent.position.dist(j.pos)
+            p = Astar(self.grid, ent.position, min_p, blocked=blocked)
+        else:
+            if ent.has_jewel:
+                p = Astar(self.grid, ent.position, ent.home, blocked=blocked)
+            else:
+                min_p = self.treasure.pos
+                min_d = 9999
+                for j in self.treasure.jewels:
+                    if j.present:
+                        if min_d < ent.position.dist(j.pos):
+                            min_p = j.pos
+                            min_d = ent.position.dist(j.pos)
 
-    
+                p = Astar(self.grid, ent.position,
+                          min_p, blocked=blocked)
+            if p is None:
+                return
+        if len(p) <= 1:
+            return None
+        self.move_entity(ent, p[1])
+
+        for j in self.treasure.jewels:
+            if not j.carried:
+                if j.pos == ent.position:
+                    j.take(ent)
+
     def update(self):
         x = self.Fileaton.pop()
         # /!\ self.action(x) ou équivalent, car il faut que la tour ou le bonhonne joue
+        if x in self.monsters or x in self.heros:
+            self.update_entity(x)
         for element in self.tas.tas():
             element.clock -= x.clock
-        if x.dead :
+        if x.dead:
             if x in self.monsters:
                 self.monsters.remove(x)
             if x in self.heros:
+                if x.has_jewel:
+                    for j in self.treasure.jewels:
+                        if j.carrier == x:
+                            j.drop()
+                            break
                 self.heros.remove(x)
             if x in self.towers:
                 self.towers.remove(x)
         else:
             x.clock = x.speed
             self.Fileaton.add(x)
-    
-    def get_placeable_buildings(self, pos: Pos) -> list[Building]:
-
-        res = list()
-
-        for building in ALL_BUILDINGS:
-            if self.can_place(building, pos):
-                res.append(building)
-        
-        return res
