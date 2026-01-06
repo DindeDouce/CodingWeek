@@ -5,6 +5,7 @@ from core.building import Building
 from core.treasure import Treasure
 from core.utils_types import Pos
 from core.all_buildings import all_buildings
+from core.entity import Entity
 
 class GAME_PHASE(Enum):
     BUILDING_PHASE = auto()
@@ -18,13 +19,9 @@ class Game_instance():
         self.grid = [[x for x in y] for y in template.grid]
         self.monsters: list[Entity] = []
         self.heros: list[Entity] = []
-        self.buildings: list[Tower] = []
-        self.monsters: list[Entity] = []
-        self.heros: list[Entity] = []
-        self.buildings: list[Tower] = []
+        self.buildings: list[Building] = []
         self.state = GAME_PHASE.BUILDING_PHASE
         self.score = 0
-        self.fileaction = TasMin()
         self.fileaction = TasMin()
         self.treasure = Treasure(template.treasure)
     
@@ -70,7 +67,7 @@ class Game_instance():
 
         for buildings in self.buildings:
             if buildings.pos == pos:
-                info["tower"] = buildings
+                info["building"] = buildings
 
 
         for hero in self.heros:
@@ -81,7 +78,7 @@ class Game_instance():
 
         return info
 
-    def get_placeable_buildings(self, pos) -> list[str]:
+    def get_placeable_buildings(self, pos: Pos) -> list[str]:
         pass
 
     def move_entity(self, ent: Entity, p: Pos):
@@ -101,9 +98,9 @@ class Game_instance():
         blocked = []
         blocked += [x.position for x in self.buildings]
         if ent.is_ally:
-
+            pass
         if ent.has_jewel:
-            p = Astar
+            pass
 
     
     def update(self):
@@ -117,7 +114,7 @@ class Game_instance():
             if x in self.heros:
                 self.heros.remove(x)
             if x in self.towers:
-                slef.towers.remove(x)
+                self.towers.remove(x)
         else:
             x.clock = x.speed
             self.Fileaton.add(x)
