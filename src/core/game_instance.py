@@ -74,7 +74,22 @@ class Game_instance():
 
         return info
     
-        
+    def update(self):
+        x = self.Fileaton.pop()
+        # /!\ self.action(x) ou équivalent, car il faut que la tour ou le bonhonne joue
+        for element in self.tas.tas():
+            element.clock -= x.clock
+        if x.dead :
+            if x in self.monsters:
+                self.monsters.remove(x)
+            if x in self.heros:
+                self.heros.remove(x)
+            if x in self.towers:
+                slef.towers.remove(x)
+        else:
+            x.clock = x.speed
+            self.Fileaton.add(x)
+    
     def get_placeable_buildings(self, pos: Pos) -> list[Building]:
 
         res = list()
