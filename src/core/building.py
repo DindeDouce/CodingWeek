@@ -16,19 +16,12 @@ class Building():
         self.level = 1
         self.name = n
 
-    def get_range(self) -> int:
+    def get_range_of_effect(self) -> int:
         """
-        returns the the area of the trap effect, 0 if single target
+        returns the the area of the building effect, 0 if single target
         
         :return: range of the effect
         :rtype: int
-        """
-        pass
-
-    def activate(self):
-        """
-        Notifiy the trap is has been activated, a trap is activated when walked on
-        
         """
         pass
 

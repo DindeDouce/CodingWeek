@@ -13,7 +13,7 @@ class ExplosiveTrap(Trap):
         number_of_activation = 2
         super().__init__(p, cost, building_restriction, name, number_of_activation)
 
-    def get_range(self) -> int:
+    def get_range_of_effect(self) -> int:
         return 3 + self.level
     
     def activate(self):
