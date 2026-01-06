@@ -1,10 +1,10 @@
 from enum import Enum, auto
 from core.level import Level_template
 from core.utils_types import TasMin
-from core.building import Building
+from core.buildings.building import Building
 from core.treasure import Treasure
 from core.utils_types import Pos
-from core.all_buildings import all_buildings
+from core.buildings.all_buildings import ALL_BUILDINGS
 from core.entity import Entity
 from core.pathfinding import Astar
 
@@ -31,6 +31,7 @@ class Game_instance():
         placable = True
         if building.get_construction_cost() > self.gold:
             placable = False
+            
         if "building" in building.building_restriction:
             for nbuilding in self.buildings:
                 if nbuilding.pos == pos:
@@ -38,7 +39,7 @@ class Game_instance():
                     break
 
         tile = self.grid[pos.x][pos.y]
-        if tile.type not in building.building_restriction:
+        if tile.type in building.building_restriction:
             placable = False
 
         return placable
@@ -79,7 +80,13 @@ class Game_instance():
         return info
 
     def get_placeable_buildings(self, pos: Pos) -> list[str]:
-        pass
+        res = list()
+
+        for building in ALL_BUILDINGS:
+            if self.can_place(building, pos):
+                res.append(building.name)
+        
+        return res
 
     def move_entity(self, ent: Entity, p: Pos):
         if self.grid[p.x][p.y].walkable:
@@ -150,7 +157,7 @@ class Game_instance():
 
         res = list()
 
-        for building in all_buildings:
+        for building in ALL_BUILDINGS:
             if self.can_place(building, pos):
                 res.append(building)
 
