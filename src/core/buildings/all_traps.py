@@ -2,14 +2,13 @@ from core.buildings.trap import Trap
 from core.entity import Entity
 from core.tiles import TILES_TYPES
 
-
 class ExplosiveTrap(Trap):
     """
     A trap with huge AOE damages but few utilisations
     """
     def __init__(self, p):
         cost = [100, 1000, 2500]
-        building_restriction = [TILES_TYPES.BASIC_WALL, TILES_TYPES.BASIC_WALL]
+        building_restriction = [TILES_TYPES.BASIC_WALL, TILES_TYPES.VOID]
         name = "Explosive Trap"
         number_of_activation = 2
         super().__init__(p, cost, building_restriction, name, number_of_activation)
