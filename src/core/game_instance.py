@@ -2,7 +2,7 @@ from enum import Enum, auto
 from core.level import Level_template
 from core.utils_types import TasMin
 from core.building import Building
-from core.tresor import Tresor
+from core.treasure import Tresor
 from core.utils_types import Pos
 
 
