@@ -2,8 +2,11 @@ from core.building import Building
 from entity import Entity
 
 class ExplosiveTrap(Building):
+    """
+    A trap with huge AOE damages but few utilisations
+    """
     def __init__(self, p):
-        super().__init__(p, c = [100, 1000, 2500], b = ["BASIC_FLOOR"], n = "explosive trap")
+        super().__init__(p, c = [100, 1000, 2500], b = ["BASIC_FLOOR"], n = "Explosive Trap")
         self.number_of_activation = 2
 
     def get_range(self) -> int:

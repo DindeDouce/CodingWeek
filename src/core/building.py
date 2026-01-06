@@ -1,6 +1,7 @@
 from utils_types import Pos
 from tiles import TILES_TYPES
 from entity import Entity
+from data.building_description import *
 
 class Building():
     def __init__(self, p:Pos, c: list[int], b: list[str], n: str):
@@ -51,4 +52,10 @@ class Building():
             return self.cost[self.level]
         else: 
             return 0
+        
+    def get_short_desc(self) -> str:
+        return short_dic[self.name]
+    
+    def get_long_desc(self) -> str:
+        return long_dic[self.name]
 
