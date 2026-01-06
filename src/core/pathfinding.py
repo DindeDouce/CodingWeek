@@ -8,7 +8,7 @@ def weight(t: Tile) -> int:
 
 
 def h(p1: Pos, p2: Pos):
-    return abs(p1.x - p2.x) + abs(p1.y-p2.y)
+    return max(abs(p1.x - p2.x), abs(p1.y-p2.y))
 
 
 def path(prevs: dict[Pos, Pos], end: Pos, beg: Pos):
@@ -32,8 +32,10 @@ DIRS = [
 ]
 
 
-def Astar(grid: list[list[Tile]], start: Pos, end: Pos) -> list[Pos]:
+def Astar(grid: list[list[Tile]], start: Pos, end: Pos, weight_fun=None) -> list[Pos]:
     pq = PriorityQueue()
+    if weight_fun is None:
+        weight_fun = weight
     seen = []
     prevs: dict[Pos, Pos] = {}
     dists: dict[Pos, int] = {}
@@ -41,6 +43,8 @@ def Astar(grid: list[list[Tile]], start: Pos, end: Pos) -> list[Pos]:
     pq.put((h(start, end), start))
     while not pq.empty():
         node = pq.get()[1]
+        if node in seen:
+            continue
         if node == end:
             return path(prevs, node, start)
         seen.append(node)
@@ -55,10 +59,10 @@ def Astar(grid: list[list[Tile]], start: Pos, end: Pos) -> list[Pos]:
                 continue
             if new not in seen:
                 if new not in dists:
-                    dists[new] = dists[node] + weight(tile)
+                    dists[new] = dists[node] + weight_fun(tile)
                     prevs[new] = node
                 else:
-                    if dists[node] + weight(tile) < dists[new]:
+                    if dists[node] + weight_fun(tile) < dists[new]:
                         prevs[new] = node
-                        dists[new] = dists[node] + weight(tile)
+                        dists[new] = dists[node] + weight_fun(tile)
                 pq.put((dists[new] + h(new, end), new))
