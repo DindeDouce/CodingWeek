@@ -1,6 +1,6 @@
-from utils_types import Pos
-from tiles import TILES_TYPES
-from entity import Entity
+from core.utils_types import Pos
+from core.tiles import TILES_TYPES
+from core.entity import Entity
 from data.building_description import *
 
 class Building():
