@@ -1,2 +1,23 @@
 from core.tower import Tower
 from core.entity import Entity
+
+class ArcherTower(Tower):
+    def __init__(self, p):
+        cost = [100, 100, 200, 300, 500]
+        building_restriction = ["VOID","BASIC_WALL", "BASIC_FLOOR"]
+        name = "Archer Tower"
+        speed = "5"
+        clock = speed
+        base_range = 4
+        super().__init__(p, cost, building_restriction, name, speed, clock, base_range)
+
+    def get_range(self) -> int:
+        return self.base_range + self.level - 1
+    
+    def get_range_of_effect(self) -> int:
+        return 0
+    
+    def damage(self, e: Entity):
+        e.hp -= 5 + self.level
+
+    

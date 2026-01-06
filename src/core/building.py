@@ -1,10 +1,9 @@
 from core.utils_types import Pos
-from core.tiles import TILES_TYPES
 from core.entity import Entity
-from core.building_description import *
+from core.building_descriptions import *
 
 class Building():
-    def __init__(p: Pos, self, c: list[int], b: list[str], n: str):
+    def __init__(self, p: Pos, c: list[int], b: list[str], n: str):
         self.pos = p
         self.cost = c
         self.building_restriction = b
@@ -47,8 +46,12 @@ class Building():
             return 0
         
     def get_short_desc(self) -> str:
+        if self.name not in short_dic:
+            return "-w-"
         return short_dic[self.name]
     
     def get_long_desc(self) -> str:
+        if self.name not in long_dic:
+            return ">:3 \n OwO"
         return long_dic[self.name]
 
