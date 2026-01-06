@@ -8,11 +8,12 @@ from core.utils_types import Pos
 
 
 class Level_template():
-    def __init__(self, name: str, grid: list[list[Tile]], waves: list[dict[Entity, int]], tres_pos: Pos):
+    def __init__(self, name: str, grid: list[list[Tile]], waves: list[dict[Entity, int]], entrance_pos, tres_pos: Pos):
         self.name = name
         self.grid = grid
         self.waves = waves
         self.treasure = tres_pos
+        self.entrance = entrance_pos
 
 
 def import_map(filename):
@@ -29,7 +30,8 @@ def import_map(filename):
         for c in li:
             if c == 'T':
                 tres_pos = Pos(i, j)
-                continue
+            if c == 'E':
+                entrance_pos = Pos(i, j)
             for t in ALL_TILES:
                 if c == t.ascii:
                     res_tmp.append(t)
@@ -52,7 +54,8 @@ def import_map(filename):
                     res_wave_tmp[M] = int(num_monst)
                     break
         res_wave.append(res_wave_tmp)
-    return Level_template(f[0], res, res_wave, tres_pos)
+        
+    return Level_template(f[0], res, res_wave, entrance_pos, tres_pos)
 
 
 def import_map_from_index(mypath: str, index: int) -> Level_template:

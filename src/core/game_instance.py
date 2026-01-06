@@ -6,6 +6,7 @@ from core.treasure import Treasure
 from core.utils_types import Pos
 from core.buildings.all_buildings import ALL_BUILDINGS
 from core.entity import Entity
+from core.tiles import TILES_TYPES
 from core.pathfinding import Astar
 
 
@@ -38,6 +39,9 @@ class Game_instance():
 
         tile = self.grid[pos.x][pos.y]
         if tile.type in building.building_restriction:
+            placable = False
+        
+        if tile.type == TILES_TYPES.TREASURE or tile.type == TILES_TYPES.ENTRANCE:
             placable = False
 
         return placable
