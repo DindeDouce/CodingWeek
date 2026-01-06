@@ -2,7 +2,7 @@ from enum import Enum, auto
 from core.level import Level_template
 from core.utils_types import TasMin
 from core.building import Building
-from core.treasure import Tresor
+from core.treasure import Treasure
 from core.utils_types import Pos
 
 
@@ -22,7 +22,7 @@ class Game_instance():
         self.state = GAME_PHASE.BUILDING_PHASE
         self.score = 0
         self.Fileaton = TasMin()
-        self.tresor = Tresor(template.tresor)
+        self.treasure = Treasure(template.treasure)
     
     def place(self, building: Building, position: Pos):
         if building.get_construction_cost() <= self.gold:

@@ -12,7 +12,7 @@ class Level_template():
         self.name = name
         self.grid = grid
         self.waves = waves
-        self.tresor = tres_pos
+        self.treasure = tres_pos
 
 
 def import_map(filename):
