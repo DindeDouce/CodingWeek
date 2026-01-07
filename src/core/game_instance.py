@@ -182,10 +182,12 @@ class Game_instance():
         self.heros.append(hero)
         hero.home = self.template.entrance
 
-    def update_building(self, building: Building):
-        building.attack(self.heros)
+    def update_building(self, building: Building) -> bool:
+        return building.attack(self.heros)
 
-    def update(self):
+    def update(self) -> list[Building]:
+        activated_buildings = list()
+
         match self.state:
             case GAME_PHASE.BUILDING_PHASE:
                 if self.time_until_next_wave <= 0:
@@ -240,8 +242,10 @@ class Game_instance():
                     self.heros.remove(h)
 
                 deads = []
+
                 for b in self.buildings:
-                    self.update_obj(b)
+                    if self.update_obj(b):
+                        activated_buildings.append(b)
                     if b.dead:
                         deads.append(b)
                 for b in deads:
@@ -250,11 +254,11 @@ class Game_instance():
                 
                 
                 self.treasure.update()
-
+        return activated_buildings
     
         
-    def update_obj(self,x):
+    def update_obj(self,x) -> bool | None:
         if isinstance(x, Entity):
             self.update_entity(x)
         if isinstance(x, Building):
-            self.update_building(x)
+            return self.update_building(x)
