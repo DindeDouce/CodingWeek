@@ -36,7 +36,7 @@ class Game_instance():
         self.heros_left_to_spawn = list()
 
         self.finished = False
-        self.fileaction = TasMin()
+        self.fileaction = []
         self.treasure = Treasure(template.treasure)
 
     def can_place(self, building: Building, pos: Pos) -> bool:
@@ -176,7 +176,7 @@ class Game_instance():
         hero.position = self.template.entrance
         self.heros.append(hero)
         hero.home = self.template.entrance
-        self.fileaction.add(hero)
+        self.fileaction.append(hero)
 
     def update_building(self, building: Building):
         building.attack(self.heros)
@@ -214,45 +214,41 @@ class Game_instance():
                     else:
                         self.wave_clock -= 1
 
-                x = self.fileaction.pop()
-
-                if isinstance(x, Entity):
-                    self.update_entity(x)
-                if isinstance(x, Building):
-                    self.update_building(x)
-                # /!\ self.action(x) ou équivalent, car il faut que la tour ou le bonhonne joue
-                if x in self.monsters or x in self.heros:
-                    self.update_entity(x)
-                for element in self.fileaction.tas:
-                    element.clock -= x.clock
-                if x.dead:
-                    if x in self.monsters:
-                        self.monsters.remove(x)
-                    if x in self.heros:
-                        if x.has_jewel:
-                            for j in self.treasure.jewels:
-                                if j.carrier == x:
-                                    j.drop()
-                                    break
-                        self.heros.remove(x)
-                    if x in self.buildings:
-                        self.buildings.remove(x)
-                else:
-                    x.clock = x.speed
-                    self.fileaction.add(x)
-            
+                deads = []
+                if len(self.fileaction) != 0:
+                    min_speed = min([x.clock for x in self.fileaction])
+                    for obj in self.fileaction:
+                        obj.clock -= min_speed
+                        if obj.clock <= 0:
+                            self.update_obj(obj)
+                            if obj.dead:
+                                deads.append(obj)
+                            else:
+                                obj.clock = obj.speed
+                
+                for o in deads:
+                    self.fileaction.remove(o)
                 self.treasure.update()
+
     
         
-
-    def update_all(self,n:int):
-        while True:
-            if len(self.fileaction.tas) == 0:
-                return
-            if self.fileaction.tas[0].clock > n:
-                for e in self.fileaction.tas:
-                    e.clock -= n
-                return
-            else:
-                n -= self.fileaction[0].clock
-                self.update()
+    def update_obj(self,x):
+        if isinstance(x, Entity):
+            self.update_entity(x)
+        if isinstance(x, Building):
+            self.update_building(x)
+        # /!\ self.action(x) ou équivalent, car il faut que la tour ou le bonhonne joue
+        if x in self.monsters or x in self.heros:
+            self.update_entity(x)
+        if x.dead:
+            if x in self.monsters:
+                self.monsters.remove(x)
+            if x in self.heros:
+                if x.has_jewel:
+                    for j in self.treasure.jewels:
+                        if j.carrier == x:
+                            j.drop()
+                            break
+                self.heros.remove(x)
+            if x in self.buildings:
+                self.buildings.remove(x)
