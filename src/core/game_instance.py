@@ -212,9 +212,24 @@ class Game_instance():
                 deads = []
                 for h in self.heros:
                     self.update_obj(h)
-                
+                    if h.dead:
+                        deads.append(h)
+                for h in deads:
+                    if h.has_jewel:
+                        for j in self.treasure.jewels:
+                            if j.carried and j.carrier == h:
+                                j.drop()
+                    self.heros.remove(h)
+
+                deads = []
                 for b in self.buildings:
                     self.update_obj(b)
+                    if b.dead:
+                        deads.append(b)
+                for b in deads:
+                    self.buildings.remove(b)
+
+                
                 
                 self.treasure.update()
 
@@ -225,18 +240,3 @@ class Game_instance():
             self.update_entity(x)
         if isinstance(x, Building):
             self.update_building(x)
-        # /!\ self.action(x) ou équivalent, car il faut que la tour ou le bonhonne joue
-        if x in self.monsters or x in self.heros:
-            self.update_entity(x)
-        if x.dead:
-            if x in self.monsters:
-                self.monsters.remove(x)
-            if x in self.heros:
-                if x.has_jewel:
-                    for j in self.treasure.jewels:
-                        if j.carrier == x:
-                            j.drop()
-                            break
-                self.heros.remove(x)
-            if x in self.buildings:
-                self.buildings.remove(x)
