@@ -29,10 +29,7 @@ class Building():
         :param e: the entity which is recieving the damage
         :type e: Entity
         """
-
-        if e.hp <= 0:
-            e.dead = True
-
+        
     def place_to(self, p: Pos):
         """
         Create a clone of the original building and place it at the pos entered in parameters
