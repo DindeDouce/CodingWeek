@@ -49,6 +49,7 @@ def to_dict(game :Game_instance):
         }
 def entity_to_dict(entity):
   return {
+    "name" : entity.name,
     "dead" : entity.dead,
     "position" : (entity.position.x,entity.position.y),
     "ally" : entity.is_ally,
