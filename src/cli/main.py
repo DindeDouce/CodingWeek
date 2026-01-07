@@ -22,7 +22,7 @@ class GAME_STATES(Enum):
 
 # Define the target FPS
 TARGET_FPS = 30
-GAME_UPDATE_INTERVAL = 1  # Update game logic every 8 frames
+GAME_UPDATE_INTERVAL = 4  # Update game logic every 8 frames
 FRAME_TIME = 1.0 / TARGET_FPS  # Time per frame in seconds
 
 
