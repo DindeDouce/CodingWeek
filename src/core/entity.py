@@ -11,7 +11,8 @@ class Entity():
 
     ascii = " "
 
-    def __init__(self, p: Pos, ally: bool, maxhp: int, speed: int, strength: int):
+    def __init__(self, p: Pos, ally: bool, maxhp: int, speed: int, strength: int, name: str):
+        self.name = name
         self.dead = False
         self.position = p
         self.is_ally = ally
@@ -27,9 +28,14 @@ class Entity():
         pass
 
     def attack(self, other):
-        other.hp -= self.strength
-        if other.hp <= 0:
-            other.dead = True
+        other.take_damage(self.strength)
+
+    def take_damage(self,n:int):
+        self.hp -= n
+        if self.hp <= 0:
+            self.dead = True
+    def get_hp(self):
+        return self.hp
 
     def get_speed(self) -> int:
         return self.speed

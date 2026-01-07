@@ -9,7 +9,7 @@ class ArcherTower(Tower):
         building_restriction = [TILES_TYPES.BASIC_WALL, TILES_TYPES.BASIC_FLOOR, TILES_TYPES.VOID]
         name = "Archer Tower"
         base_range = 4
-        hp = 200
+        hp = 300
         super().__init__(p, cost, building_restriction, name, base_range, hp)
 
     def get_range(self) -> int:
@@ -19,20 +19,29 @@ class ArcherTower(Tower):
         return 0
     
     def damage(self, e: Entity):
-        e.hp -= 5 + self.level
-        super().damage(e)
+        inflicted_damage = 5 + self.level
+        e.take_damage(inflicted_damage)
 
+    def upgrade(self):
+        self.hp += 100
+        self.maxhp += 100
+        super().upgrade()
+    
     def get_hp(self) -> int:
-        return self.hp + self.level * 100
+        return self.hp 
     
     def get_maxhp(self) -> int:
-        return self.maxhp + self.level * 100
+        return self.maxhp
     
     def place_to(self, p) -> Tower:
         cloned = ArcherTower(p)
         return cloned
     
-    def attack(self, enemies):
+    def upgrade(self):
+        self.maxhp += 100
+        return super().upgrade()
+    
+    def attack(self, enemies) -> bool:
         in_range : list[Entity] = []
         center = self.pos
 
