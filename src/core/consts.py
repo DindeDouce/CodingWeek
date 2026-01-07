@@ -8,4 +8,4 @@ MAPS_PATH = "../data/maps"
 NB_JEWELS = 5
 
 BUILDING_TIME = 5  # in seconds
-WAVE_CLOCK = 50 # in amount of updates
+WAVE_CLOCK = 5 # in amount of updates
