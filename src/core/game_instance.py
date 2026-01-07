@@ -36,7 +36,6 @@ class Game_instance():
         self.heros_left_to_spawn = list()
 
         self.finished = False
-        self.fileaction = []
         self.treasure = Treasure(template.treasure)
 
     def can_place(self, building: Building, pos: Pos) -> bool:
@@ -64,7 +63,6 @@ class Game_instance():
             nbuilding.pos = pos
             self.gold -= building.get_construction_cost()
             self.score += building.get_construction_cost()
-            self.fileaction.append(nbuilding)
 
     def upgrade(self, building: Building):
         if building.isUpgradable():
@@ -154,7 +152,9 @@ class Game_instance():
  
 
     def update_entity(self, ent: Entity):
+        log_message("Theorie1")
         p = self.get_path_ent(ent)
+        log_message("Theorie2")
         if p is None:
             return
         if len(p) <= 1:
@@ -176,7 +176,6 @@ class Game_instance():
         hero.position = self.template.entrance
         self.heros.append(hero)
         hero.home = self.template.entrance
-        self.fileaction.append(hero)
 
     def update_building(self, building: Building):
         building.attack(self.heros)
@@ -215,19 +214,12 @@ class Game_instance():
                         self.wave_clock -= 1
 
                 deads = []
-                if len(self.fileaction) != 0:
-                    min_speed = min([x.clock for x in self.fileaction])
-                    for obj in self.fileaction:
-                        obj.clock -= min_speed
-                        if obj.clock <= 0:
-                            self.update_obj(obj)
-                            if obj.dead:
-                                deads.append(obj)
-                            else:
-                                obj.clock = obj.speed
+                for h in self.heros:
+                    self.update_obj(h)
                 
-                for o in deads:
-                    self.fileaction.remove(o)
+                for b in self.buildings:
+                    self.update_obj(b)
+                
                 self.treasure.update()
 
     
