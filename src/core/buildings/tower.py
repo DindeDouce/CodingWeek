@@ -23,3 +23,6 @@ class Tower(Building):
     
     def get_maxhp(self) -> int:
         return self.maxhp
+    
+    def take_damage(self, i:int):
+        self.hp -= i
