@@ -19,11 +19,19 @@ class ArcherTower(Tower):
         return 0
     
     def damage(self, e: Entity):
-        e.hp -= 5 + self.level
-        super().damage(e)
+        inflicted_damage = 5 + self.level
+        e.take_damage(inflicted_damage)
 
+    def upgrade(self):
+        self.hp += 100
+        self.maxhp += 100
+        super().upgrade()
+    
     def get_hp(self) -> int:
-        return self.hp + self.level * 100
+        return self.hp 
+    
+    def get_maxhp(self) -> int:
+        return self.maxhp
     
     def place_to(self, p) -> Tower:
         cloned = ArcherTower(p)
