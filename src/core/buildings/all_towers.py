@@ -2,6 +2,7 @@ from core.buildings.tower import Tower
 from core.entity import Entity
 from core.tiles import TILES_TYPES
 from core.tiles import TILES_TYPES
+from cli.cli_logging import log_message
 
 class ArcherTower(Tower):
     def __init__(self, p):
@@ -22,6 +23,7 @@ class ArcherTower(Tower):
     
     def damage(self, e: Entity):
         e.hp -= 5 + self.level
+        log_message(f"L'entité a {e.hp}")
 
     def get_hp(self) -> int:
         return self.hp + self.level * 100
