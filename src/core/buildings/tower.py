@@ -20,3 +20,6 @@ class Tower(Building):
 
     def get_hp(self) -> int:
         return self.hp
+    
+    def get_maxhp(self) -> int:
+        return self.maxhp
