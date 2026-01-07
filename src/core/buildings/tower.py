@@ -2,8 +2,8 @@ from core.buildings.building import Building
 
 
 class Tower(Building):
-    def __init__(self, p, c, b, n, speed: int, clock: int, r: int, hp: int):
-        super().__init__(p, c, b, n, speed, clock)
+    def __init__(self, p, c, b, n, r: int, hp: int):
+        super().__init__(p, c, b, n,)
         self.base_range = r
         self.maxhp = hp
         self.hp = hp
@@ -20,9 +20,3 @@ class Tower(Building):
 
     def get_hp(self) -> int:
         return self.hp
-
-    def __lt__(self, other):
-        return self.clock < other.clock
-
-    def __gt__(self, other):
-        return self.clock > other.clock

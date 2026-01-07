@@ -8,11 +8,9 @@ class ArcherTower(Tower):
         cost = [100, 100, 200, 300, 500]
         building_restriction = [TILES_TYPES.BASIC_WALL, TILES_TYPES.BASIC_FLOOR, TILES_TYPES.VOID]
         name = "Archer Tower"
-        speed = 5
-        clock = speed
         base_range = 4
         hp = 300
-        super().__init__(p, cost, building_restriction, name, speed, clock, base_range, hp)
+        super().__init__(p, cost, building_restriction, name, base_range, hp)
 
     def get_range(self) -> int:
         return self.base_range + self.level - 1
