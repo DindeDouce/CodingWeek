@@ -8,7 +8,7 @@ class ArcherTower(Tower):
         cost = [100, 100, 200, 300, 500]
         building_restriction = [TILES_TYPES.BASIC_WALL, TILES_TYPES.BASIC_FLOOR, TILES_TYPES.VOID]
         name = "Archer Tower"
-        speed = "5"
+        speed = 5
         clock = speed
         base_range = 4
         hp = 300

@@ -5,12 +5,14 @@ from core.tiles import TILES_TYPES
 
 
 class Building():
-    def __init__(self, p: Pos, c: list[int], b: list[TILES_TYPES], n: str):
+    def __init__(self, p: Pos, c: list[int], b: list[TILES_TYPES], n: str, speed: int, clock: int):
         self.pos = p
         self.cost = c
         self.building_restriction = b
         self.level = 1
         self.name = n
+        self.speed = speed  # attack speed
+        self.clock = clock
         self.dead = False
 
     def get_range_of_effect(self) -> int:
@@ -46,10 +48,14 @@ class Building():
     def attack(self, enemies: list[Entity]):
         """
         Attacks nearby entities and inflicts them damage
-            
+
         :param enemies: The list of all enemies in the map
         :type enemies: list[Entity]
         """
+
+    def get_speed(self) -> int:
+        return self.speed
+        
     def upgrade(self):
         self.level += 1
 
@@ -74,4 +80,3 @@ class Building():
         if self.name not in long_dic:
             return ">:3 \n OwO"
         return long_dic[self.name]
-
