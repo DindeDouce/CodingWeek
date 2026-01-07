@@ -57,9 +57,13 @@ def dict_to_entity(dict: dict[str][int|bool|str]) -> Entity:
 
     return new_entity
 
-def dict_to_jewel(dict: dict[str][int]) -> Jewel:
+def dict_to_jewel(dict: dict[str][int], entity_list: list[Entity]) -> Jewel:
     jewel_pose = Pos(dict["position"][0], dict["position"][1])
     new_jewel = Jewel(jewel_pose)
+    for entity in entity_list:
+        if entity.position == jewel_pose:
+            new_jewel.carried = True
+            new_jewel.carrier = entity
     return new_jewel
 
 def num_to_tile(num):
