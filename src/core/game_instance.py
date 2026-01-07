@@ -119,8 +119,9 @@ class Game_instance():
                     return
             for b in self.buildings:
                 if isinstance(b,Tower):
-                    ent.attack(b)
-                    return
+                    if b.pos == p:
+                        ent.attack(b)
+                        return
 
             ent.position = p
 
