@@ -31,7 +31,7 @@ class Jewel():
 class Treasure():
     def __init__(self, pos: Pos):
         self.pos = pos
-        self.jewels: list[Jewel] = NB_JEWELS * [Jewel(pos)]
+        self.jewels: list[Jewel] = [Jewel(pos) for _ in range(NB_JEWELS)]
 
     def update(self):
         for j in self.jewels:
