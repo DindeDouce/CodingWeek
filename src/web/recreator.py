@@ -7,6 +7,8 @@ from core.buildings.trap import Trap
 from core.all_entities import *
 from core.entity import Entity
 
+from core.treasure import Jewel
+
 from core.utils_types import Pos
 
 def dict_to_building(dict: dict[str][int|bool|str]) -> Building:
@@ -48,3 +50,8 @@ def dict_to_entity(dict: dict[str][int|bool|str]) -> Entity:
     new_entity.home = dict["home"]
 
     return new_entity
+
+def dict_to_jewel(dict: dict[str][int]) -> Jewel:
+    jewel_pose = Pos(dict["position"][0], dict["position"][1])
+    new_jewel = Jewel(jewel_pose)
+    return new_jewel
