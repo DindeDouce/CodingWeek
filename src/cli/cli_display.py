@@ -56,19 +56,27 @@ def display_buildings(stdscr: curses.window, buildings: list[Building], game_ins
     for b in buildings:
         tile = game_instance.grid[b.pos.x][b.pos.y]
         display_tile(stdscr, b.pos, tile, origin=GAME_ORIGIN, char=BUILDING_CHAR)
+
+
+def display_area_effects(stdscr: curses.window, area_displays: list[list], game_instance: Game_instance) -> None:
+    """Display area effects on the screen."""
+    for area in area_displays:
+        center = area[0]
+        radius = area[1]
+        for x in range(center.x - radius, center.x + radius + 1):
+            for y in range(center.y - radius, center.y + radius + 1):
+                pos = Pos(x, y)
+                if pos.x < 0 or pos.x >= X_MAX or pos.y < 0 or pos.y >= Y_MAX:
+                    continue
+                if pos.dist(center) <= radius:
+                    if game_instance.grid[pos.x][pos.y].type == TILES_TYPES.BASIC_FLOOR:
+                        display_tile(stdscr, pos, None, origin=GAME_ORIGIN, color=EXPLOSION_COLOR)
         
-        if isinstance(b, Trap):
-            radius = b.get_range_of_effect()
-            for dx in range(-radius, radius + 1):
-                for dy in range(-radius, radius + 1):
-                    if abs(dx) + abs(dy) <= radius:
-                        at_pos = Pos(b.pos.x + dx, b.pos.y + dy)
-                        if 0 <= at_pos.x < len(game_instance.grid) and 0 <= at_pos.y < len(game_instance.grid[0]):
-                            if game_instance.grid[at_pos.x][at_pos.y].type == TILES_TYPES.BASIC_FLOOR:
-                                display_tile(stdscr, at_pos, game_instance.grid[at_pos.x][at_pos.y], origin=GAME_ORIGIN, char='.')
-            
 
+        area[2] -= 1
 
+    # Remove expired effects
+    area_displays[:] = [area for area in area_displays if area[2] > 0]
 
 def display_game_instance(game_instance: Game_instance, stdscr: curses.window) -> None:
     """Display the entire game instance on the screen."""

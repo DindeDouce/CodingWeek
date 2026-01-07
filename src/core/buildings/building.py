@@ -45,12 +45,15 @@ class Building():
         """
         pass
 
-    def attack(self, enemies: list[Entity]):
+    def attack(self, enemies: list[Entity]) -> bool:
         """
         Attacks nearby entities and inflicts them damage
 
         :param enemies: The list of all enemies in the map
         :type enemies: list[Entity]
+
+        :return: whether an attack was made
+        :rtype: bool
         """
 
     def get_speed(self) -> int:

@@ -126,7 +126,7 @@ class Game_instance():
 
     def get_path_ent(self,ent:Entity):
         blocked = []
-        blocked += [x.pos for x in self.buildings if isinstance(x,Building)]
+        blocked += [x.pos for x in self.buildings if isinstance(x, Tower)]
         if ent.is_ally:
             blocked += [x.position for x in self.monsters]
         else:

@@ -36,6 +36,7 @@ def main(stdscr: curses.window) -> None:
     end = False
     last_time = time.time()
     selection_index = int()
+    area_displays = list()
     cursor = Pos(0, 0)
     selected_building = None
     level = None
@@ -117,9 +118,13 @@ def main(stdscr: curses.window) -> None:
 
                 case GAME_STATES.RUNNING:
                     if time_active % (GAME_UPDATE_INTERVAL) == 0:
-                        game_instance.update()
+                        activated_traps = game_instance.update()
+                        for trap in activated_traps:
+                            area_displays.append([trap.pos, trap.get_range_of_effect(), 10])
+
                     display_game_instance(game_instance, stdscr)
-                    
+                    display_area_effects(stdscr, area_displays, game_instance)
+
                     if not selection:
                         if key == curses.KEY_UP and cursor.x > 0:
                             cursor = cursor + Pos(-1, 0)
