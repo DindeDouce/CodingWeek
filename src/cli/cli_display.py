@@ -9,6 +9,8 @@ from core.consts import *
 from cli.cli_colors import *
 from core.entity import Entity
 from cli.cli_logging import log_message
+from core.buildings.trap import Trap
+from core.buildings.tower import Tower
 
 # Define constants for display
 SCREEN_WIDTH = X_MAX + 100  # Overall screen width
@@ -49,14 +51,38 @@ def display_tile(stdscr: curses.window, p: Pos, tile: Tile, origin: Pos = GAME_O
 
     stdscr.addstr(np.x, np.y, char, curses.color_pair(color))
 
+def display_buildings(stdscr: curses.window, buildings: list[Building], game_instance: Game_instance) -> None:
+    """Display all buildings on the screen."""
+    for b in buildings:
+        tile = game_instance.grid[b.pos.x][b.pos.y]
+        display_tile(stdscr, b.pos, tile, origin=GAME_ORIGIN, char=BUILDING_CHAR)
+
+
+def display_area_effects(stdscr: curses.window, area_displays: list[list], game_instance: Game_instance) -> None:
+    """Display area effects on the screen."""
+    for area in area_displays:
+        center = area[0]
+        radius = area[1]
+        for x in range(center.x - radius, center.x + radius + 1):
+            for y in range(center.y - radius, center.y + radius + 1):
+                pos = Pos(x, y)
+                if pos.x < 0 or pos.x >= X_MAX or pos.y < 0 or pos.y >= Y_MAX:
+                    continue
+                if pos.dist(center) <= radius:
+                    if game_instance.grid[pos.x][pos.y].type == TILES_TYPES.BASIC_FLOOR:
+                        display_tile(stdscr, pos, None, origin=GAME_ORIGIN, color=EXPLOSION_COLOR)
+        
+
+        area[2] -= 1
+
+    # Remove expired effects
+    area_displays[:] = [area for area in area_displays if area[2] > 0]
 
 def display_game_instance(game_instance: Game_instance, stdscr: curses.window) -> None:
     """Display the entire game instance on the screen."""
     display_grid(game_instance.grid, stdscr, origin=GAME_ORIGIN)
 
-    for building in game_instance.buildings:
-        tile = game_instance.grid[building.pos.x][building.pos.y]
-        display_tile(stdscr, building.pos, tile, origin=GAME_ORIGIN, char=BUILDING_CHAR)
+    display_buildings(stdscr, game_instance.buildings, game_instance)
 
     display_money(stdscr, game_instance.gold)
     display_heroes(stdscr, game_instance.heros, game_instance)
@@ -78,14 +104,6 @@ def display_heroes(stdscr: curses.window, heroes: list[Entity], game_instance: G
     for h in heroes:
         tile = game_instance.grid[h.position.x][h.position.y]
         char = "G" if h.has_jewel else " "
-        path = game_instance.get_path_ent(h)
-
-        for pos in path:
-            display_tile(stdscr, pos, game_instance.grid[pos.x][pos.y], origin=GAME_ORIGIN, char='q')
-
-        # message = "with gem" if h.has_jewel else "without gem"
-        # message += f" at position {h.position.x}, {h.position.y}"
-        # log_message(f"Displaying hero {message}")
 
         display_tile(stdscr, h.position, tile, origin=GAME_ORIGIN, char=char, color=ENEMY_COLOR)
 
@@ -148,14 +166,22 @@ def display_selection_info(stdscr: curses.window, cursor: Pos, game_instance: Ga
         open_menu = True
         if building.is_upgradable():
             info_text = f"Upgrade cost: {building.get_upgrade_cost()}$"
-            
+                
         else:
             info_text = "Max level reached!"
-
+        
         stdscr.addstr(info_origin.x + 4, info_origin.y, info_text)
 
+        additionnal_info = str()
+        if isinstance(building, Trap):
+            additionnal_info = f"{building.number_of_activations} activations left"
+        elif isinstance(building, Tower):
+            additionnal_info = f"HP: {building.hp}/{building.maxhp}"
+
+        stdscr.addstr(info_origin.x + 5, info_origin.y, additionnal_info)
+
         action = "Press enter to modify!"
-        stdscr.addstr(info_origin.x + 6, info_origin.y, action)
+        stdscr.addstr(info_origin.x + 8, info_origin.y, action)
         selected = building
 
         return selected, open_menu
@@ -239,6 +265,16 @@ def display_money(stdscr: curses.window, gold: int) -> None:
     """Display the player's current gold."""
     money_text = f"{gold}$"
     stdscr.addstr(1, SCREEN_WIDTH - len(money_text) - 2, money_text)
+
+def display_game_over(stdscr: curses.window, game_instance: Game_instance) -> None:
+
+    match game_instance.won:
+        case True:
+            over_text = "YOU WIN!"
+        case False:
+            over_text = "GAME OVER!"
+
+    stdscr.addstr(SCREEN_HEIGHT // 2 - 2, (SCREEN_WIDTH - len(over_text)) // 2, over_text)
 
 
 def render_menu(stdscr: curses.window, splash: str) -> None:

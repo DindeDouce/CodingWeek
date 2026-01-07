@@ -25,7 +25,7 @@ class ExplosiveTrap(Trap):
         cloned = ExplosiveTrap(p)
         return cloned
     
-    def attack(self, enemies):
+    def attack(self, enemies) -> bool:
         in_range = []
         center = self.pos
         explose_flag = False
@@ -41,5 +41,7 @@ class ExplosiveTrap(Trap):
             for enemy in in_range:
                 self.damage(enemy)
                 self.activate()
+        
+        return explose_flag
 
 
