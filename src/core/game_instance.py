@@ -10,11 +10,12 @@ from core.tiles import TILES_TYPES
 from core.pathfinding import Astar
 from core.consts import *
 from cli.cli_logging import log_message
+from core.buildings.trap import Trap
+from core.buildings.tower import Tower
 
 class GAME_PHASE(Enum):
     BUILDING_PHASE = auto()
     FIGHT_PHASE = auto()
-
 
 class Game_instance():
     def __init__(self, template: Level_template):
@@ -35,6 +36,7 @@ class Game_instance():
         self.heros_left_to_spawn = list()
 
         self.finished = False
+        self.won = False
         self.treasure = Treasure(template.treasure)
 
     def can_place(self, building: Building, pos: Pos) -> bool:
@@ -115,6 +117,11 @@ class Game_instance():
                 if h.position == p:
                     ent.attack(h)
                     return
+            for b in self.buildings:
+                if isinstance(b,Tower):
+                    ent.attack(b)
+                    return
+
             ent.position = p
 
     def get_path_ent(self,ent:Entity):
@@ -191,9 +198,16 @@ class Game_instance():
                 if len(self.heros) == 0 and not self.heros_left_to_spawn:
                     if self.current_wave == len(self.template.waves):
                         self.finished = True
+                        self.won = True
+                        return
                     else:
                         self.state = GAME_PHASE.BUILDING_PHASE
                         self.time_until_next_wave = BUILDING_TIME
+
+                if self.treasure.game_lost():
+                    self.finished = True
+                    self.won = False
+                    return
 
                 # Hero spawning
                 if self.heros_left_to_spawn:
