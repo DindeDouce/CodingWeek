@@ -5,14 +5,12 @@ from core.tiles import TILES_TYPES
 
 
 class Building():
-    def __init__(self, p: Pos, c: list[int], b: list[TILES_TYPES], n: str, speed: int, clock: int):
+    def __init__(self, p: Pos, c: list[int], b: list[TILES_TYPES], n: str):
         self.pos = p
         self.cost = c
         self.building_restriction = b
         self.level = 1
         self.name = n
-        self.speed = speed  # attack speed
-        self.clock = clock
         self.dead = False
 
     def get_range_of_effect(self) -> int:
