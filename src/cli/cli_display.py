@@ -266,6 +266,16 @@ def display_money(stdscr: curses.window, gold: int) -> None:
     money_text = f"{gold}$"
     stdscr.addstr(1, SCREEN_WIDTH - len(money_text) - 2, money_text)
 
+def display_game_over(stdscr: curses.window, game_instance: Game_instance) -> None:
+
+    match game_instance.won:
+        case True:
+            over_text = "YOU WIN!"
+        case False:
+            over_text = "GAME OVER!"
+
+    stdscr.addstr(SCREEN_HEIGHT // 2 - 2, (SCREEN_WIDTH - len(over_text)) // 2, over_text)
+
 
 def render_menu(stdscr: curses.window, splash: str) -> None:
     """Render the main menu."""

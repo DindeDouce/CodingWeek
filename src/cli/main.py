@@ -1,6 +1,7 @@
 import curses
 import time
 from enum import Enum, auto
+from unittest import case
 
 from core.level import import_map_from_index
 from core.utils_types import Pos
@@ -17,10 +18,11 @@ class GAME_STATES(Enum):
     MENU = auto()
     LEVEL_SELECTION = auto()
     RUNNING = auto()
+    GAME_OVER = auto()
 
 # Define the target FPS
 TARGET_FPS = 30
-GAME_UPDATE_INTERVAL = 8  # Update game logic every 8 frames
+GAME_UPDATE_INTERVAL = 1  # Update game logic every 8 frames
 FRAME_TIME = 1.0 / TARGET_FPS  # Time per frame in seconds
 
 
@@ -74,7 +76,7 @@ def main(stdscr: curses.window) -> None:
             if max_y < SCREEN_HEIGHT or max_x < SCREEN_WIDTH:
                 stdscr.addstr(0, 0, TERMINAL_TOO_SMALL_TEXT)
                 continue
-
+        
             
             match game_state:
                 case GAME_STATES.MENU:
@@ -121,6 +123,9 @@ def main(stdscr: curses.window) -> None:
                         activated_traps = game_instance.update()
                         for trap in activated_traps:
                             area_displays.append([trap.pos, trap.get_range_of_effect(), 10])
+
+                    if game_instance.finished:
+                        game_state = GAME_STATES.GAME_OVER
 
                     display_game_instance(game_instance, stdscr)
                     display_area_effects(stdscr, area_displays, game_instance)
@@ -178,7 +183,17 @@ def main(stdscr: curses.window) -> None:
 
                         if key == ord('c'):
                             selection = False
+            
+                case GAME_STATES.GAME_OVER:
+                    display_game_instance(game_instance, stdscr)
+                    display_area_effects(stdscr, area_displays, game_instance)
+                    display_game_over(stdscr, game_instance)
                     
+
+                    if key == ord('\n'):
+                        game_state = GAME_STATES.MENU
+                        splash = get_random_splash_text()
+                        
             
             stdscr.refresh()
         else:

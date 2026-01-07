@@ -201,7 +201,7 @@ class Game_instance():
                     if self.current_wave == len(self.template.waves):
                         self.finished = True
                         self.won = True
-                        return
+                        return activated_buildings
                     else:
                         self.state = GAME_PHASE.BUILDING_PHASE
                         self.time_until_next_wave = BUILDING_TIME
@@ -209,7 +209,7 @@ class Game_instance():
                 if self.treasure.game_lost():
                     self.finished = True
                     self.won = False
-                    return
+                    return activated_buildings
 
                 # Hero spawning
                 if self.heros_left_to_spawn:
