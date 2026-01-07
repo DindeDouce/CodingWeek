@@ -117,7 +117,7 @@ class Game_instance():
                     return
             ent.position = p
 
-    def update_entity(self, ent: Entity):
+    def get_path_ent(self,ent:Entity):
         blocked = []
         blocked += [x.pos for x in self.buildings]
         if ent.is_ally:
@@ -132,10 +132,10 @@ class Game_instance():
                 if min_d < ent.position.dist(j.pos):
                     min_p = j.pos
                     min_d = ent.position.dist(j.pos)
-            p = Astar(self.grid, ent.position, min_p, blocked=blocked)
+            return Astar(self.grid, ent.position, min_p, blocked=blocked)
         else:
             if ent.has_jewel:
-                p = Astar(self.grid, ent.position, ent.home, blocked=blocked)
+                return Astar(self.grid, ent.position, ent.home, blocked=blocked)
             else:
                 min_p = self.treasure.pos
                 min_d = 9999
@@ -145,10 +145,15 @@ class Game_instance():
                             min_p = j.pos
                             min_d = ent.position.dist(j.pos)
 
-                p = Astar(self.grid, ent.position,
+                return Astar(self.grid, ent.position,
                           min_p, blocked=blocked)
-            if p is None:
-                return
+        return None
+ 
+
+    def update_entity(self, ent: Entity):
+        p = self.get_path_ent(ent)
+        if p is None:
+            return
         if len(p) <= 1:
             return None
         self.move_entity(ent, p[1])
