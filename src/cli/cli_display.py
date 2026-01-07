@@ -9,6 +9,8 @@ from core.consts import *
 from cli.cli_colors import *
 from core.entity import Entity
 from cli.cli_logging import log_message
+from core.buildings.trap import Trap
+from core.buildings.tower import Tower
 
 # Define constants for display
 SCREEN_WIDTH = X_MAX + 100  # Overall screen width
@@ -49,14 +51,30 @@ def display_tile(stdscr: curses.window, p: Pos, tile: Tile, origin: Pos = GAME_O
 
     stdscr.addstr(np.x, np.y, char, curses.color_pair(color))
 
+def display_buildings(stdscr: curses.window, buildings: list[Building], game_instance: Game_instance) -> None:
+    """Display all buildings on the screen."""
+    for b in buildings:
+        tile = game_instance.grid[b.pos.x][b.pos.y]
+        display_tile(stdscr, b.pos, tile, origin=GAME_ORIGIN, char=BUILDING_CHAR)
+        
+        if isinstance(b, Trap):
+            radius = b.get_range_of_effect()
+            for dx in range(-radius, radius + 1):
+                for dy in range(-radius, radius + 1):
+                    if abs(dx) + abs(dy) <= radius:
+                        at_pos = Pos(b.pos.x + dx, b.pos.y + dy)
+                        if 0 <= at_pos.x < len(game_instance.grid) and 0 <= at_pos.y < len(game_instance.grid[0]):
+                            if game_instance.grid[at_pos.x][at_pos.y].type == TILES_TYPES.BASIC_FLOOR:
+                                display_tile(stdscr, at_pos, game_instance.grid[at_pos.x][at_pos.y], origin=GAME_ORIGIN, char='.')
+            
+
+
 
 def display_game_instance(game_instance: Game_instance, stdscr: curses.window) -> None:
     """Display the entire game instance on the screen."""
     display_grid(game_instance.grid, stdscr, origin=GAME_ORIGIN)
 
-    for building in game_instance.buildings:
-        tile = game_instance.grid[building.pos.x][building.pos.y]
-        display_tile(stdscr, building.pos, tile, origin=GAME_ORIGIN, char=BUILDING_CHAR)
+    display_buildings(stdscr, game_instance.buildings, game_instance)
 
     display_money(stdscr, game_instance.gold)
     display_heroes(stdscr, game_instance.heros, game_instance)
@@ -78,14 +96,6 @@ def display_heroes(stdscr: curses.window, heroes: list[Entity], game_instance: G
     for h in heroes:
         tile = game_instance.grid[h.position.x][h.position.y]
         char = "G" if h.has_jewel else " "
-        path = game_instance.get_path_ent(h)
-
-        for pos in path:
-            display_tile(stdscr, pos, game_instance.grid[pos.x][pos.y], origin=GAME_ORIGIN, char='q')
-
-        # message = "with gem" if h.has_jewel else "without gem"
-        # message += f" at position {h.position.x}, {h.position.y}"
-        # log_message(f"Displaying hero {message}")
 
         display_tile(stdscr, h.position, tile, origin=GAME_ORIGIN, char=char, color=ENEMY_COLOR)
 
@@ -148,14 +158,22 @@ def display_selection_info(stdscr: curses.window, cursor: Pos, game_instance: Ga
         open_menu = True
         if building.is_upgradable():
             info_text = f"Upgrade cost: {building.get_upgrade_cost()}$"
-            
+                
         else:
             info_text = "Max level reached!"
-
+        
         stdscr.addstr(info_origin.x + 4, info_origin.y, info_text)
 
+        additionnal_info = str()
+        if isinstance(building, Trap):
+            additionnal_info = f"{building.number_of_activations} activations left"
+        elif isinstance(building, Tower):
+            additionnal_info = f"HP: {building.hp}/{building.maxhp}"
+
+        stdscr.addstr(info_origin.x + 5, info_origin.y, additionnal_info)
+
         action = "Press enter to modify!"
-        stdscr.addstr(info_origin.x + 6, info_origin.y, action)
+        stdscr.addstr(info_origin.x + 8, info_origin.y, action)
         selected = building
 
         return selected, open_menu

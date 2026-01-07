@@ -19,7 +19,8 @@ class GAME_STATES(Enum):
     RUNNING = auto()
 
 # Define the target FPS
-TARGET_FPS = 8
+TARGET_FPS = 30
+GAME_UPDATE_INTERVAL = 8  # Update game logic every 8 frames
 FRAME_TIME = 1.0 / TARGET_FPS  # Time per frame in seconds
 
 
@@ -43,6 +44,8 @@ def main(stdscr: curses.window) -> None:
     splash = get_random_splash_text()
     selection = False
     
+    time_active = 0
+
     max_y, max_x = stdscr.getmaxyx()
 
     while not end:
@@ -60,6 +63,7 @@ def main(stdscr: curses.window) -> None:
         
         # Update and render at fixed FPS
         if elapsed_time >= FRAME_TIME or elapsed_time < 0:
+            time_active += 1
             last_time = current_time
 
             stdscr.erase()
@@ -112,7 +116,8 @@ def main(stdscr: curses.window) -> None:
 
 
                 case GAME_STATES.RUNNING:
-                    game_instance.update()
+                    if time_active % (GAME_UPDATE_INTERVAL) == 0:
+                        game_instance.update()
                     display_game_instance(game_instance, stdscr)
                     
                     if not selection:
