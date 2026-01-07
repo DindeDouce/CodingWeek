@@ -34,7 +34,7 @@ class Game_instance():
 
         self.wave_clock = 0
         self.heros_left_to_spawn = list()
-        
+
         self.finished = False
         self.fileaction = TasMin()
         self.treasure = Treasure(template.treasure)
@@ -140,7 +140,7 @@ class Game_instance():
                 min_p = self.treasure.pos
                 min_d = 9999
                 for j in self.treasure.jewels:
-                    if j.present:
+                    if j.present and not j.carried:
                         if min_d < ent.position.dist(j.pos):
                             min_p = j.pos
                             min_d = ent.position.dist(j.pos)
@@ -157,6 +157,11 @@ class Game_instance():
             if not j.carried:
                 if j.pos == ent.position:
                     j.take(ent)
+        if ent.has_jewel and ent.position == ent.home:
+            for j in self.treasure.jewels:
+                if j.carried and j.pos == ent.position:
+                    j.present = False
+                    ent.dead = True
 
     def begin_wave(self):
         wave_info = self.template.waves[self.current_wave]
@@ -167,10 +172,10 @@ class Game_instance():
         hero.position = self.template.entrance
         self.heros.append(hero)
         self.fileaction.add(hero)
-    
+
     def update_building(self, building: Building):
         building.attack(self.heros)
-            
+
     def update(self):
         match self.state:
             case GAME_PHASE.BUILDING_PHASE:
@@ -180,7 +185,7 @@ class Game_instance():
                     self.begin_wave()
 
             case GAME_PHASE.FIGHT_PHASE:
-                
+
                 if len(self.monsters) == 0:
                     if self.current_wave >= len(self.template.waves):
                         self.finished = True
@@ -188,7 +193,7 @@ class Game_instance():
                     else:
                         self.state = GAME_PHASE.BUILDING_PHASE
                         self.time_until_next_wave = BUILDING_TIME
-                
+
                 # Hero spawning
                 if self.heros_left_to_spawn:
                     if self.wave_clock <= 0:
@@ -199,12 +204,12 @@ class Game_instance():
                             self.heros_left_to_spawn.pop(0)
                         else:
                             self.heros_left_to_spawn[0] = (entity_class,
-                                                        num_entity)
+                                                           num_entity)
                         self.wave_clock = WAVE_CLOCK
 
                 log_message(f"Fileaction size: {len(self.fileaction.tas)}")
                 x = self.fileaction.pop()
-                        
+
                 if isinstance(x, Entity):
                     self.update_entity(x)
                 if isinstance(x, Building):
