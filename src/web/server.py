@@ -10,6 +10,11 @@ from core.game_instance import *
 from core.tiles import TILES_TYPES
 import json
 import os
+from core.buildings.building import Building
+from core.buildings.all_towers import *
+from core.buildings.all_traps import *
+from core.buildings.tower import Tower
+from core.buildings.trap import Trap
 
 
 # ... existing imports ...
@@ -32,6 +37,7 @@ def to_dict(game :Game_instance):
         building = [building_to_dict(b) for b in game.buildings]
         treasure = [jewel_to_dict(j) for j in game.treasure.jewels]
         grid = [[tiles_types_to_num(x.type) for x in y] for y in game.grid]
+        heros_left_to_spawn =[(entity_to_dict(x),y) for (x,y) in game.heros_left_to_spawn]
         return {
             "gold": gold,
             "score": score,
@@ -40,7 +46,12 @@ def to_dict(game :Game_instance):
             "heros": heros,
             "buildings": building,
             "treasure": treasure,
-            "grid": grid
+            "grid": grid,
+            "time_until_next_wave" : game.time_until_next_wave,
+            "wave_clock": game.wave_clock,
+            "heros_left_to_spawn":heros_left_to_spawn,
+            "finished": game.finished,
+            "won": game.won         
         }
 def entity_to_dict(entity):
   return {
@@ -55,7 +66,7 @@ def entity_to_dict(entity):
   }
 
 def building_to_dict(building):
-  if isinstance(building,tower):
+  if isinstance(building,Tower):
     return {
     "name" : building.name,
     "position" : (building.pos.x, building.pos.y),
@@ -71,10 +82,14 @@ def building_to_dict(building):
     "dead" : building.dead,
     "activation" : building.number_of_activation
     }
+  
+
+
 def jewel_to_dict(jewel):
   return {
     "position" : (jewel.pos.x,jewel.pos.y)
   }
+
 def tiles_types_to_num(tile):
   if tile == TILES_TYPES.VOID:
     return 0
@@ -90,5 +105,4 @@ def tiles_types_to_num(tile):
     return 5
   if tile == TILES_TYPES.ENTRANCE:
     return 6
-  
   
