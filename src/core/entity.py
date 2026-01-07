@@ -11,7 +11,8 @@ class Entity():
 
     ascii = " "
 
-    def __init__(self, p: Pos, ally: bool, maxhp: int, speed: int, strength: int):
+    def __init__(self, p: Pos, ally: bool, maxhp: int, speed: int, strength: int, name: str):
+        self.name = name
         self.dead = False
         self.position = p
         self.is_ally = ally
