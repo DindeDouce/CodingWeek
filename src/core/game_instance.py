@@ -9,6 +9,7 @@ from core.entity import Entity
 from core.tiles import TILES_TYPES
 from core.pathfinding import Astar
 from core.consts import *
+from cli.cli_logging import log_message
 
 class GAME_PHASE(Enum):
     BUILDING_PHASE = auto()
@@ -164,6 +165,7 @@ class Game_instance():
                     break
 
     def begin_wave(self):
+        log_message(f"{self.template.waves}")
         wave_info = self.template.waves[self.current_wave]
         self.heros_left_to_spawn = list(wave_info.items())
         self.current_wave += 1
@@ -186,10 +188,9 @@ class Game_instance():
 
             case GAME_PHASE.FIGHT_PHASE:
 
-                if len(self.monsters) == 0:
-                    if self.current_wave >= len(self.template.waves):
+                if len(self.heros) == 0 and not self.heros_left_to_spawn:
+                    if self.current_wave == len(self.template.waves):
                         self.finished = True
-                        pass
                     else:
                         self.state = GAME_PHASE.BUILDING_PHASE
                         self.time_until_next_wave = BUILDING_TIME
