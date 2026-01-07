@@ -8,6 +8,8 @@ from core.buildings.all_buildings import ALL_BUILDINGS
 from core.entity import Entity
 from core.tiles import TILES_TYPES
 from core.pathfinding import Astar
+from core.consts import *
+from cli.cli_logging import log_message
 
 
 class GAME_PHASE(Enum):
@@ -24,7 +26,16 @@ class Game_instance():
         self.heros: list[Entity] = []
         self.buildings: list[Building] = []
         self.state = GAME_PHASE.BUILDING_PHASE
+
+        self.time_until_next_wave = BUILDING_TIME
+        self.current_wave = 0
+
         self.score = 0
+
+        self.wave_clock = 0
+        self.heros_left_to_spawn = list()
+        
+        self.finished = False
         self.fileaction = TasMin()
         self.treasure = Treasure(template.treasure)
 
@@ -48,9 +59,12 @@ class Game_instance():
 
     def place(self, building: Building, pos: Pos):
         if self.can_place(building, pos):
-            self.buildings.append(building)
+            nbuilding = building.place_to(pos)
+            self.buildings.append(nbuilding)
+            nbuilding.pos = pos
             self.gold -= building.get_construction_cost()
             self.score += building.get_construction_cost()
+            self.fileaction.add(nbuilding)
 
     def upgrade(self, building: Building):
         if building.isUpgradable():
@@ -144,25 +158,66 @@ class Game_instance():
                 if j.pos == ent.position:
                     j.take(ent)
 
+    def begin_wave(self):
+        wave_info = self.template.waves[self.current_wave]
+        self.heros_left_to_spawn = list(wave_info.items())
+        self.current_wave += 1
+
+    def add_hero(self, hero: Entity):
+        hero.position = self.template.entrance
+        self.heros.append(hero)
+        self.fileaction.add(hero)
+
     def update(self):
-        x = self.Fileaton.pop()
-        # /!\ self.action(x) ou équivalent, car il faut que la tour ou le bonhonne joue
-        if x in self.monsters or x in self.heros:
-            self.update_entity(x)
-        for element in self.tas.tas():
-            element.clock -= x.clock
-        if x.dead:
-            if x in self.monsters:
-                self.monsters.remove(x)
-            if x in self.heros:
-                if x.has_jewel:
-                    for j in self.treasure.jewels:
-                        if j.carrier == x:
-                            j.drop()
-                            break
-                self.heros.remove(x)
-            if x in self.towers:
-                self.towers.remove(x)
-        else:
-            x.clock = x.speed
-            self.Fileaton.add(x)
+        match self.state:
+            case GAME_PHASE.BUILDING_PHASE:
+                if self.time_until_next_wave <= 0:
+                    self.state = GAME_PHASE.FIGHT_PHASE
+                    self.time_until_next_wave = 0
+                    self.begin_wave()
+
+            case GAME_PHASE.FIGHT_PHASE:
+                
+                if len(self.monsters) == 0:
+                    if self.current_wave >= len(self.template.waves):
+                        self.finished = True
+                        pass
+                    else:
+                        self.state = GAME_PHASE.BUILDING_PHASE
+                        self.time_until_next_wave = BUILDING_TIME
+                
+                # Hero spawning
+                if self.heros_left_to_spawn:
+                    if self.wave_clock <= 0:
+                        entity_class, num_entity = self.heros_left_to_spawn[0]
+                        self.add_hero(entity_class())
+                        num_entity -= 1
+                        if num_entity <= 0:
+                            self.heros_left_to_spawn.pop(0)
+                        else:
+                            self.heros_left_to_spawn[0] = (entity_class,
+                                                        num_entity)
+                        self.wave_clock = WAVE_CLOCK
+
+                log_message(f"Fileaction size: {len(self.fileaction.tas)}")
+                x = self.fileaction.pop()
+                # /!\ self.action(x) ou équivalent, car il faut que la tour ou le bonhonne joue
+                if x in self.monsters or x in self.heros:
+                    self.update_entity(x)
+                for element in self.tas.tas():
+                    element.clock -= x.clock
+                if x.dead:
+                    if x in self.monsters:
+                        self.monsters.remove(x)
+                    if x in self.heros:
+                        if x.has_jewel:
+                            for j in self.treasure.jewels:
+                                if j.carrier == x:
+                                    j.drop()
+                                    break
+                        self.heros.remove(x)
+                    if x in self.towers:
+                        self.towers.remove(x)
+                else:
+                    x.clock = x.speed
+                    self.fileaction.add(x)
