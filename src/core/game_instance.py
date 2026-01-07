@@ -213,6 +213,7 @@ class Game_instance():
                 deads = []
                 for h in self.heros:
                     if h.dead:
+                        deads.append(h)
                         continue
                     self.update_obj(h)
                     if h.dead:
