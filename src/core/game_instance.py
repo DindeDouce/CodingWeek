@@ -30,7 +30,7 @@ class Game_instance():
 
     def can_place(self, building: Building, pos: Pos) -> bool:
         placable = True
-            
+
         if "building" in building.building_restriction:
             for nbuilding in self.buildings:
                 if nbuilding.pos == pos:
@@ -40,7 +40,7 @@ class Game_instance():
         tile = self.grid[pos.x][pos.y]
         if tile.type in building.building_restriction:
             placable = False
-        
+
         if tile.type == TILES_TYPES.TREASURE or tile.type == TILES_TYPES.ENTRANCE:
             placable = False
 
@@ -144,11 +144,15 @@ class Game_instance():
                 if j.pos == ent.position:
                     j.take(ent)
 
+    def update_build(self, building: Building):
+        building.attack(self.heros)
+
     def update(self):
         x = self.Fileaton.pop()
-        # /!\ self.action(x) ou équivalent, car il faut que la tour ou le bonhonne joue
-        if x in self.monsters or x in self.heros:
+        if isinstance(x, Entity):
             self.update_entity(x)
+        if isinstance(x, Building):
+            self.update_build(x)
         for element in self.tas.tas():
             element.clock -= x.clock
         if x.dead:
