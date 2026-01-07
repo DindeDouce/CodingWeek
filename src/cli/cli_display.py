@@ -36,13 +36,17 @@ def display_char(stdscr: curses.window, p: Pos, char: str, color: int = DEFAULT_
     stdscr.addstr(p.x + origin.x, p.y + origin.y, char, curses.color_pair(color))
 
 
-def display_tile(stdscr: curses.window, p: Pos, tile: Tile, origin: Pos = GAME_ORIGIN, char: str = ' ') -> None:
+def display_tile(stdscr: curses.window, p: Pos, tile: Tile, origin: Pos = GAME_ORIGIN, char: str = ' ', color: int = -1) -> None:
     """Display tile information on the screen."""
     np = p + origin
+
+    color = color if color != -1 else TYPE_TO_COLOR[tile.type]
+
     if tile.type == TILES_TYPES.TREASURE:
-        stdscr.addstr(np.x, np.y, 'X', curses.color_pair(TYPE_TO_COLOR[tile.type]))
+        stdscr.addstr(np.x, np.y, 'X', curses.color_pair(color))
     else:
-        stdscr.addstr(np.x, np.y, char, curses.color_pair(TYPE_TO_COLOR[tile.type]))
+        stdscr.addstr(np.x, np.y, char, curses.color_pair(color))
+
 
 def display_game_instance(game_instance: Game_instance, stdscr: curses.window) -> None:
     """Display the entire game instance on the screen."""
@@ -59,7 +63,10 @@ def display_heroes(stdscr: curses.window, heroes: list[Entity], game_instance: G
     """Display all heroes on the screen."""
     for h in heroes:
         tile = game_instance.grid[h.position.x][h.position.y]
-        display_tile(stdscr, h.position, tile, origin=GAME_ORIGIN, char=h.ascii)
+        char = "G" if h.has_jewel else " "
+
+        display_tile(stdscr, h.position, tile, origin=GAME_ORIGIN, char=char, color=ENEMY_COLOR)
+
 
 def display_monsters(stdscr: curses.window, monsters: list[Entity], game_instance: Game_instance) -> None:
     """Display all monsters on the screen."""

@@ -166,6 +166,7 @@ class Game_instance():
     def add_hero(self, hero: Entity):
         hero.position = self.template.entrance
         self.heros.append(hero)
+        hero.home = self.template.entrance
         self.fileaction.add(hero)
     
     def update_building(self, building: Building):
@@ -204,7 +205,6 @@ class Game_instance():
                     else:
                         self.wave_clock -= 1
 
-                log_message(f"Fileaction size: {len(self.fileaction.tas)}")
                 x = self.fileaction.pop()
                         
                 if isinstance(x, Entity):
