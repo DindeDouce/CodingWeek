@@ -109,7 +109,7 @@ def main(stdscr: curses.window) -> None:
 
 
                 case GAME_STATES.RUNNING:
-                    display_grid(game_instance.grid, stdscr)
+                    display_game_instance(game_instance, stdscr)
                     
                     if not selection:
                         if key == curses.KEY_UP and cursor.x > 0:
@@ -121,13 +121,14 @@ def main(stdscr: curses.window) -> None:
                         elif key == curses.KEY_RIGHT and cursor.y < Y_MAX-1:  
                             cursor = cursor + Pos(0, 1)
 
-                        selected_building = display_selection_info(stdscr, cursor, game_instance)
+                        selected_building, open_menu = display_selection_info(stdscr, cursor, game_instance)
                         
-                        if key == ord('\n'):
+                        if key == ord('\n') and open_menu:
                             selection = True
 
                             
                     else:
+                        # Upgrade menu
                         if selected_building is not None:
                             display_upgrade_menu(stdscr, cursor, game_instance, selected_building)
 
@@ -142,6 +143,7 @@ def main(stdscr: curses.window) -> None:
                                 game_instance.buildings.remove(selected_building)
                                 selection = False
                         
+                        # Building creation menu
                         else:
                             placeable_buildings = game_instance.get_placeable_buildings(cursor)
 
@@ -154,13 +156,15 @@ def main(stdscr: curses.window) -> None:
                             display_building_menu(stdscr, cursor, game_instance, placeable_buildings, selection_index)
                                 
                             if key == ord('\n'):
-                                selection = False
+                                building_to_place = placeable_buildings[selection_index % len(placeable_buildings)]
+                                if game_instance.gold >= building_to_place.get_construction_cost():
+                                    building_to_place.pos = cursor
+                                    game_instance.place(building_to_place, cursor)
+                                    selection = False
 
 
                         if key == ord('c'):
                             selection = False
-
-                    display_money(stdscr, game_instance.gold)
                     
             
             stdscr.refresh()

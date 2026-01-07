@@ -6,6 +6,7 @@ from core.treasure import Treasure
 from core.utils_types import Pos
 from core.buildings.all_buildings import ALL_BUILDINGS
 from core.entity import Entity
+from core.tiles import TILES_TYPES
 from core.pathfinding import Astar
 
 
@@ -17,7 +18,7 @@ class GAME_PHASE(Enum):
 class Game_instance():
     def __init__(self, template: Level_template):
         self.template = template
-        self.gold = 0
+        self.gold = 100000
         self.grid = [[x for x in y] for y in template.grid]
         self.monsters: list[Entity] = []
         self.heros: list[Entity] = []
@@ -29,9 +30,7 @@ class Game_instance():
 
     def can_place(self, building: Building, pos: Pos) -> bool:
         placable = True
-        if building.get_construction_cost() > self.gold:
-            placable = False
-
+            
         if "building" in building.building_restriction:
             for nbuilding in self.buildings:
                 if nbuilding.pos == pos:
@@ -40,6 +39,9 @@ class Game_instance():
 
         tile = self.grid[pos.x][pos.y]
         if tile.type in building.building_restriction:
+            placable = False
+        
+        if tile.type == TILES_TYPES.TREASURE or tile.type == TILES_TYPES.ENTRANCE:
             placable = False
 
         return placable
@@ -84,7 +86,7 @@ class Game_instance():
 
         for building in ALL_BUILDINGS:
             if self.can_place(building, pos):
-                res.append(building.name)
+                res.append(building)
 
         return res
 
