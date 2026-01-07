@@ -34,7 +34,6 @@ class Building():
 
         if e.hp <= 0:
             e.dead = True
-        pass
 
     def place_to(self, p: Pos):
         """

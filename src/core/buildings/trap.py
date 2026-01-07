@@ -1,6 +1,4 @@
 from core.buildings.building import Building
-from cli.cli_logging import log_message
-
 
 class Trap(Building):
     def __init__(self, p, c, b, n, noa: int):
@@ -11,7 +9,6 @@ class Trap(Building):
 
     def activate(self):
         self.number_of_activation -= 1
-        log_message(f"il reste {self.number_of_activation} utilisations de la bombe ")
         if self.number_of_activation == 0:
             self.dead = True
 
