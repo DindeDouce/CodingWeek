@@ -1,10 +1,11 @@
 from core.utils_types import Pos
 from core.entity import Entity
 from core.buildings.building_descriptions import *
+from core.tiles import TILES_TYPES
 
 
 class Building():
-    def __init__(self, p: Pos, c: list[int], b: list[str], n: str):
+    def __init__(self, p: Pos, c: list[int], b: list[TILES_TYPES], n: str):
         self.pos = p
         self.cost = c
         self.building_restriction = b
