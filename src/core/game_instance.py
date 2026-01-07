@@ -9,11 +9,13 @@ from core.entity import Entity
 from core.tiles import TILES_TYPES
 from core.pathfinding import Astar
 from core.consts import *
+from cli.cli_logging import log_message
+from core.buildings.trap import Trap
+from core.buildings.tower import Tower
 
 class GAME_PHASE(Enum):
     BUILDING_PHASE = auto()
     FIGHT_PHASE = auto()
-
 
 class Game_instance():
     def __init__(self, template: Level_template):
@@ -34,6 +36,7 @@ class Game_instance():
         self.heros_left_to_spawn = list()
 
         self.finished = False
+        self.won = False
         self.treasure = Treasure(template.treasure)
 
     def can_place(self, building: Building, pos: Pos) -> bool:
@@ -114,11 +117,17 @@ class Game_instance():
                 if h.position == p:
                     ent.attack(h)
                     return
+            for b in self.buildings:
+                if isinstance(b,Tower):
+                    if b.pos == p:
+                        ent.attack(b)
+                        return
+
             ent.position = p
 
     def get_path_ent(self,ent:Entity):
         blocked = []
-        blocked += [x.pos for x in self.buildings]
+        blocked += [x.pos for x in self.buildings if isinstance(x, Tower)]
         if ent.is_ally:
             blocked += [x.position for x in self.monsters]
         else:
@@ -164,6 +173,7 @@ class Game_instance():
                     break
 
     def begin_wave(self):
+        log_message(f"{self.template.waves}")
         wave_info = self.template.waves[self.current_wave]
         self.heros_left_to_spawn = list(wave_info.items())
         self.current_wave += 1
@@ -173,10 +183,12 @@ class Game_instance():
         self.heros.append(hero)
         hero.home = self.template.entrance
 
-    def update_building(self, building: Building):
-        building.attack(self.heros)
+    def update_building(self, building: Building) -> bool:
+        return building.attack(self.heros)
 
-    def update(self):
+    def update(self) -> list[Building]:
+        activated_buildings = list()
+
         match self.state:
             case GAME_PHASE.BUILDING_PHASE:
                 if self.time_until_next_wave <= 0:
@@ -186,13 +198,19 @@ class Game_instance():
 
             case GAME_PHASE.FIGHT_PHASE:
 
-                if len(self.monsters) == 0:
-                    if self.current_wave >= len(self.template.waves):
+                if len(self.heros) == 0 and not self.heros_left_to_spawn:
+                    if self.current_wave == len(self.template.waves):
                         self.finished = True
-                        pass
+                        self.won = True
+                        return activated_buildings
                     else:
                         self.state = GAME_PHASE.BUILDING_PHASE
                         self.time_until_next_wave = BUILDING_TIME
+
+                if self.treasure.game_lost():
+                    self.finished = True
+                    self.won = False
+                    return activated_buildings
 
                 # Hero spawning
                 if self.heros_left_to_spawn:
@@ -211,6 +229,9 @@ class Game_instance():
 
                 deads = []
                 for h in self.heros:
+                    if h.dead:
+                        deads.append(h)
+                        continue
                     self.update_obj(h)
                     if h.dead:
                         deads.append(h)
@@ -222,8 +243,10 @@ class Game_instance():
                     self.heros.remove(h)
 
                 deads = []
+
                 for b in self.buildings:
-                    self.update_obj(b)
+                    if self.update_obj(b):
+                        activated_buildings.append(b)
                     if b.dead:
                         deads.append(b)
                 for b in deads:
@@ -232,11 +255,11 @@ class Game_instance():
                 
                 
                 self.treasure.update()
-
+        return activated_buildings
     
         
-    def update_obj(self,x):
+    def update_obj(self,x) -> bool | None:
         if isinstance(x, Entity):
             self.update_entity(x)
         if isinstance(x, Building):
-            self.update_building(x)
+            return self.update_building(x)

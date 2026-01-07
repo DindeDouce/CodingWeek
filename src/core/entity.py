@@ -28,9 +28,14 @@ class Entity():
         pass
 
     def attack(self, other):
-        other.hp -= self.strength
-        if other.hp <= 0:
-            other.dead = True
+        other.take_damage(self.strength)
+
+    def take_damage(self,n:int):
+        self.hp -= n
+        if self.hp <= 0:
+            self.dead = True
+    def get_hp(self):
+        return self.hp
 
     def get_speed(self) -> int:
         return self.speed

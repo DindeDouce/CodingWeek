@@ -17,6 +17,7 @@ FLOOR_COLOR = 7
 BUILDABLE_FLOOR_COLOR = 8
 TREASURE_COLOR = 9
 ENTRANCE_COLOR = 10
+EXPLOSION_COLOR = 11
 
 
 TYPE_TO_COLOR = {
@@ -48,3 +49,5 @@ def init_colors() -> None:
     curses.init_pair(BUILDABLE_FLOOR_COLOR, curses.COLOR_BLACK, curses.COLOR_GREEN)
     curses.init_pair(TREASURE_COLOR, curses.COLOR_BLACK, curses.COLOR_YELLOW)
     curses.init_pair(ENTRANCE_COLOR, curses.COLOR_BLACK, curses.COLOR_RED)
+
+    curses.init_pair(EXPLOSION_COLOR, curses.COLOR_YELLOW, curses.COLOR_RED)
