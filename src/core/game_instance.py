@@ -64,7 +64,7 @@ class Game_instance():
             nbuilding.pos = pos
             self.gold -= building.get_construction_cost()
             self.score += building.get_construction_cost()
-            self.fileaction.add(nbuilding)
+            self.fileaction.append(nbuilding)
 
     def upgrade(self, building: Building):
         if building.isUpgradable():

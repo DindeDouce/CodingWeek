@@ -1,6 +1,8 @@
 from core.buildings.trap import Trap
 from core.entity import Entity
 from core.tiles import TILES_TYPES
+from cli.cli_logging import log_message
+
 
 class ExplosiveTrap(Trap):
     """
@@ -18,6 +20,8 @@ class ExplosiveTrap(Trap):
 
     def damage(self, e: Entity):
         e.hp -= 20 * self.level
+        log_message(f"L'entité a {e.hp}")
+        super().damage(e)
 
     def place_to(self, p) -> Trap:
         cloned = ExplosiveTrap(p)
@@ -38,6 +42,6 @@ class ExplosiveTrap(Trap):
         if explose_flag:
             for enemy in in_range:
                 self.damage(enemy)
-                self.activate
+                self.activate()
 
 

@@ -24,6 +24,7 @@ class ArcherTower(Tower):
     def damage(self, e: Entity):
         e.hp -= 5 + self.level
         log_message(f"L'entité a {e.hp}")
+        super().damage(e)
 
     def get_hp(self) -> int:
         return self.hp + self.level * 100
