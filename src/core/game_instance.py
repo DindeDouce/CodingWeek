@@ -9,8 +9,6 @@ from core.entity import Entity
 from core.tiles import TILES_TYPES
 from core.pathfinding import Astar
 from core.consts import *
-from cli.cli_logging import log_message
-
 
 class GAME_PHASE(Enum):
     BUILDING_PHASE = auto()
@@ -152,9 +150,7 @@ class Game_instance():
  
 
     def update_entity(self, ent: Entity):
-        log_message("Theorie1")
         p = self.get_path_ent(ent)
-        log_message("Theorie2")
         if p is None:
             return
         if len(p) <= 1:

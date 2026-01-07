@@ -31,7 +31,9 @@ class Building():
         :param e: the entity which is recieving the damage
         :type e: Entity
         """
-        pass
+
+        if e.hp <= 0:
+            e.dead = True
 
     def place_to(self, p: Pos):
         """
