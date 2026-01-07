@@ -10,6 +10,8 @@ from core.tiles import TILES_TYPES
 from core.pathfinding import Astar
 from core.consts import *
 from cli.cli_logging import log_message
+from core.buildings.trap import Trap
+from core.buildings.tower import Tower
 
 class GAME_PHASE(Enum):
     BUILDING_PHASE = auto()
@@ -115,6 +117,11 @@ class Game_instance():
                 if h.position == p:
                     ent.attack(h)
                     return
+            for b in self.buildings:
+                if isinstance(b,Tower):
+                    ent.attack(b)
+                    return
+
             ent.position = p
 
     def get_path_ent(self,ent:Entity):
