@@ -36,10 +36,13 @@ class Treasure():
     def __init__(self, pos: Pos):
         self.pos = pos
         self.jewels: list[Jewel] = [Jewel(pos) for _ in range(NB_JEWELS)]
+        self.jewels_left = NB_JEWELS
 
     def update(self):
         for j in self.jewels:
             j.update()
+
+        self.jewels_left = sum(1 for j in self.jewels if j.present and not j.carried)
 
     def game_lost(self):
         for j in self.jewels:

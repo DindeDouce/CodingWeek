@@ -40,25 +40,38 @@ def display_char(stdscr: curses.window, p: Pos, char: str, color: int = DEFAULT_
 def display_tile(stdscr: curses.window, p: Pos, tile: Tile, origin: Pos = GAME_ORIGIN, char: str = ' ', color: int = -1) -> None:
     """Display tile information on the screen."""
     np = p + origin
-
-    color = color if color != -1 else TYPE_TO_COLOR[tile.type]
-
-    if tile.type == TILES_TYPES.TREASURE:
-        stdscr.addstr(np.x, np.y, 'X', curses.color_pair(color))
+    if tile is None:
+        color = color if color != -1 else TYPE_TO_COLOR[TILES_TYPES.BASIC_FLOOR]
     else:
-        stdscr.addstr(np.x, np.y, char, curses.color_pair(color))
+        color = color if color != -1 else TYPE_TO_COLOR[tile.type]
+        if tile.type == TILES_TYPES.TREASURE:
+            char = "x"
+
+    stdscr.addstr(np.x, np.y, char, curses.color_pair(color))
 
 
 def display_game_instance(game_instance: Game_instance, stdscr: curses.window) -> None:
     """Display the entire game instance on the screen."""
     display_grid(game_instance.grid, stdscr, origin=GAME_ORIGIN)
+
     for building in game_instance.buildings:
         tile = game_instance.grid[building.pos.x][building.pos.y]
         display_tile(stdscr, building.pos, tile, origin=GAME_ORIGIN, char=BUILDING_CHAR)
+
     display_money(stdscr, game_instance.gold)
     display_heroes(stdscr, game_instance.heros, game_instance)
     display_monsters(stdscr, game_instance.monsters, game_instance)
     display_timer(stdscr, game_instance.time_until_next_wave)
+    display_treasure(stdscr, game_instance.treasure)
+
+def display_treasure(stdscr: curses.window, treasure) -> None:
+    """Display the treasure and its jewels on the screen."""
+    for j in treasure.jewels:
+        if j.present and not j.carried:
+            display_tile(stdscr, j.pos, None, origin=GAME_ORIGIN, char="J", color=TYPE_TO_COLOR[TILES_TYPES.BASIC_FLOOR])
+    
+    jewels_left = treasure.jewels_left
+    display_tile(stdscr, treasure.pos, None, origin=GAME_ORIGIN, char=str(jewels_left), color=TREASURE_COLOR)
 
 def display_heroes(stdscr: curses.window, heroes: list[Entity], game_instance: Game_instance) -> None:
     """Display all heroes on the screen."""
@@ -74,8 +87,6 @@ def display_heroes(stdscr: curses.window, heroes: list[Entity], game_instance: G
         # message += f" at position {h.position.x}, {h.position.y}"
         # log_message(f"Displaying hero {message}")
 
-        jewel_pos = [f"{j.pos.x}, {j.pos.y}" for j in game_instance.treasure.jewels]
-        log_message(f"Jewels positions: {'; '.join(jewel_pos)}")
         display_tile(stdscr, h.position, tile, origin=GAME_ORIGIN, char=char, color=ENEMY_COLOR)
 
 
@@ -103,7 +114,7 @@ def display_level_select(stdscr: curses.window, level: Level_template) -> None:
     """Display level selection information."""
     stdscr.addstr(SCREEN_HEIGHT // 2, 1, "<")
     stdscr.addstr(SCREEN_HEIGHT // 2, X_MAX + 4, ">")
-    display_grid(level.grid, stdscr, Pos(3, 3))
+    display_grid(level.grid, stdscr, origin=Pos(3, 3))
 
     wave_text = "Number of waves: " + str(len(level.waves))
 

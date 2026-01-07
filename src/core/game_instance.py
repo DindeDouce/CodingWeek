@@ -94,6 +94,9 @@ class Game_instance():
         info["tile"] = self.grid[pos.x][pos.y]
 
         return info
+    
+    def get_jewels_left(self) -> int:
+        return self.treasure.jewels_left
 
     def get_placeable_buildings(self, pos: Pos) -> list[str]:
         res = list()
@@ -216,7 +219,7 @@ class Game_instance():
                 if isinstance(x, Entity):
                     self.update_entity(x)
                 if isinstance(x, Building):
-                    self.update_build(x)
+                    self.update_building(x)
                 # /!\ self.action(x) ou équivalent, car il faut que la tour ou le bonhonne joue
                 if x in self.monsters or x in self.heros:
                     self.update_entity(x)
