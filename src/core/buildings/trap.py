@@ -2,7 +2,9 @@ from core.buildings.building import Building
 
 class Trap(Building):
     def __init__(self, p, c, b, n, noa: int):
-        super().__init__(self, c, b, n)
+        speed = 5
+        clock = speed
+        super().__init__(p, c, b, n, speed, clock)
         self.number_of_activation = noa
 
 

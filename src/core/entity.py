@@ -31,6 +31,9 @@ class Entity():
         if other.hp <= 0:
             other.dead = True
 
+    def get_speed(self) -> int:
+        return self.speed
+    
     def __lt__(self, other):
         return self.clock < other.clock
 
