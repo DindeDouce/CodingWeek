@@ -38,7 +38,7 @@ def Astar(grid: list[list[Tile]], start: Pos, end: Pos, weight_fun=None, blocked
     pq = PriorityQueue()
     if weight_fun is None:
         weight_fun = weight
-    seen = []
+    seen = {}
     prevs: dict[Pos, Pos] = {}
     dists: dict[Pos, int] = {}
     dists[start] = 0
@@ -49,7 +49,7 @@ def Astar(grid: list[list[Tile]], start: Pos, end: Pos, weight_fun=None, blocked
             continue
         if node == end:
             return path(prevs, node, start)
-        seen.append(node)
+        seen[node] = True
         for d in DIRS:
             new = node+d
             if new.x < 0 or new.x >= len(grid):
@@ -61,10 +61,10 @@ def Astar(grid: list[list[Tile]], start: Pos, end: Pos, weight_fun=None, blocked
                 continue
             if new not in seen:
                 if new not in dists:
-                    dists[new] = dists[node] + weight_fun(tile)
+                    dists[new] = dists[node] + weight_fun(tile, new, blocked)
                     prevs[new] = node
                 else:
-                    if dists[node] + weight_fun(tile) < dists[new]:
+                    if dists[node] + weight_fun(tile, new, blocked) < dists[new]:
                         prevs[new] = node
                         dists[new] = dists[node] + \
                             weight_fun(tile, new, blocked)

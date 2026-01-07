@@ -8,7 +8,8 @@ from core.buildings.all_buildings import ALL_BUILDINGS
 from core.entity import Entity
 from core.tiles import TILES_TYPES
 from core.pathfinding import Astar
-
+from core.consts import *
+from cli.cli_logging import log_message
 
 class GAME_PHASE(Enum):
     BUILDING_PHASE = auto()
@@ -24,13 +25,21 @@ class Game_instance():
         self.heros: list[Entity] = []
         self.buildings: list[Building] = []
         self.state = GAME_PHASE.BUILDING_PHASE
+
+        self.time_until_next_wave = BUILDING_TIME
+        self.current_wave = 0
+
         self.score = 0
-        self.fileaction = TasMin()
+
+        self.wave_clock = 0
+        self.heros_left_to_spawn = list()
+
+        self.finished = False
         self.treasure = Treasure(template.treasure)
 
     def can_place(self, building: Building, pos: Pos) -> bool:
         placable = True
-            
+
         if "building" in building.building_restriction:
             for nbuilding in self.buildings:
                 if nbuilding.pos == pos:
@@ -40,7 +49,7 @@ class Game_instance():
         tile = self.grid[pos.x][pos.y]
         if tile.type in building.building_restriction:
             placable = False
-        
+
         if tile.type == TILES_TYPES.TREASURE or tile.type == TILES_TYPES.ENTRANCE:
             placable = False
 
@@ -48,7 +57,9 @@ class Game_instance():
 
     def place(self, building: Building, pos: Pos):
         if self.can_place(building, pos):
-            self.buildings.append(building)
+            nbuilding = building.place_to(pos)
+            self.buildings.append(nbuilding)
+            nbuilding.pos = pos
             self.gold -= building.get_construction_cost()
             self.score += building.get_construction_cost()
 
@@ -74,12 +85,15 @@ class Game_instance():
                 info["building"] = buildings
 
         for hero in self.heros:
-            if hero.pos == pos:
+            if hero.position == pos:
                 info["hero"] = hero
 
         info["tile"] = self.grid[pos.x][pos.y]
 
         return info
+    
+    def get_jewels_left(self) -> int:
+        return self.treasure.jewels_left
 
     def get_placeable_buildings(self, pos: Pos) -> list[str]:
         res = list()
@@ -103,7 +117,7 @@ class Game_instance():
                     return
             ent.position = p
 
-    def update_entity(self, ent: Entity):
+    def get_path_ent(self,ent:Entity):
         blocked = []
         blocked += [x.pos for x in self.buildings]
         if ent.is_ally:
@@ -118,23 +132,28 @@ class Game_instance():
                 if min_d < ent.position.dist(j.pos):
                     min_p = j.pos
                     min_d = ent.position.dist(j.pos)
-            p = Astar(self.grid, ent.position, min_p, blocked=blocked)
+            return Astar(self.grid, ent.position, min_p, blocked=blocked)
         else:
             if ent.has_jewel:
-                p = Astar(self.grid, ent.position, ent.home, blocked=blocked)
+                return Astar(self.grid, ent.position, ent.home, blocked=blocked)
             else:
                 min_p = self.treasure.pos
                 min_d = 9999
                 for j in self.treasure.jewels:
-                    if j.present:
+                    if j.present and not j.carried:
                         if min_d < ent.position.dist(j.pos):
                             min_p = j.pos
                             min_d = ent.position.dist(j.pos)
 
-                p = Astar(self.grid, ent.position,
+                return Astar(self.grid, ent.position,
                           min_p, blocked=blocked)
-            if p is None:
-                return
+        return None
+ 
+
+    def update_entity(self, ent: Entity):
+        p = self.get_path_ent(ent)
+        if p is None:
+            return
         if len(p) <= 1:
             return None
         self.move_entity(ent, p[1])
@@ -143,26 +162,85 @@ class Game_instance():
             if not j.carried:
                 if j.pos == ent.position:
                     j.take(ent)
+                    break
+
+    def begin_wave(self):
+        log_message(f"{self.template.waves}")
+        wave_info = self.template.waves[self.current_wave]
+        self.heros_left_to_spawn = list(wave_info.items())
+        self.current_wave += 1
+
+    def add_hero(self, hero: Entity):
+        hero.position = self.template.entrance
+        self.heros.append(hero)
+        hero.home = self.template.entrance
+
+    def update_building(self, building: Building):
+        building.attack(self.heros)
 
     def update(self):
-        x = self.Fileaton.pop()
-        # /!\ self.action(x) ou équivalent, car il faut que la tour ou le bonhonne joue
-        if x in self.monsters or x in self.heros:
+        match self.state:
+            case GAME_PHASE.BUILDING_PHASE:
+                if self.time_until_next_wave <= 0:
+                    self.state = GAME_PHASE.FIGHT_PHASE
+                    self.time_until_next_wave = 0
+                    self.begin_wave()
+
+            case GAME_PHASE.FIGHT_PHASE:
+
+                if len(self.heros) == 0 and not self.heros_left_to_spawn:
+                    if self.current_wave == len(self.template.waves):
+                        self.finished = True
+                    else:
+                        self.state = GAME_PHASE.BUILDING_PHASE
+                        self.time_until_next_wave = BUILDING_TIME
+
+                # Hero spawning
+                if self.heros_left_to_spawn:
+                    if self.wave_clock <= 0:
+                        entity_class, num_entity = self.heros_left_to_spawn[0]
+                        self.add_hero(entity_class())
+                        num_entity -= 1
+                        if num_entity <= 0:
+                            self.heros_left_to_spawn.pop(0)
+                        else:
+                            self.heros_left_to_spawn[0] = (entity_class,
+                                                           num_entity)
+                        self.wave_clock = WAVE_CLOCK
+                    else:
+                        self.wave_clock -= 1
+
+                deads = []
+                for h in self.heros:
+                    if h.dead:
+                        deads.append(h)
+                        continue
+                    self.update_obj(h)
+                    if h.dead:
+                        deads.append(h)
+                for h in deads:
+                    if h.has_jewel:
+                        for j in self.treasure.jewels:
+                            if j.carried and j.carrier == h:
+                                j.drop()
+                    self.heros.remove(h)
+
+                deads = []
+                for b in self.buildings:
+                    self.update_obj(b)
+                    if b.dead:
+                        deads.append(b)
+                for b in deads:
+                    self.buildings.remove(b)
+
+                
+                
+                self.treasure.update()
+
+    
+        
+    def update_obj(self,x):
+        if isinstance(x, Entity):
             self.update_entity(x)
-        for element in self.tas.tas():
-            element.clock -= x.clock
-        if x.dead:
-            if x in self.monsters:
-                self.monsters.remove(x)
-            if x in self.heros:
-                if x.has_jewel:
-                    for j in self.treasure.jewels:
-                        if j.carrier == x:
-                            j.drop()
-                            break
-                self.heros.remove(x)
-            if x in self.towers:
-                self.towers.remove(x)
-        else:
-            x.clock = x.speed
-            self.Fileaton.add(x)
+        if isinstance(x, Building):
+            self.update_building(x)

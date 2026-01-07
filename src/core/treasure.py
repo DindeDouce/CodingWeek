@@ -23,6 +23,10 @@ class Jewel():
     def update(self):
         if self.carried:
             self.pos = self.carrier.position
+        
+            if self.pos == self.carrier.home:
+                self.carrier.dead = True
+                self.stolen_to_base()
 
     def stolen_to_base(self):
         self.present = False
@@ -31,11 +35,14 @@ class Jewel():
 class Treasure():
     def __init__(self, pos: Pos):
         self.pos = pos
-        self.jewels: list[Jewel] = NB_JEWELS * [Jewel(pos)]
+        self.jewels: list[Jewel] = [Jewel(pos) for _ in range(NB_JEWELS)]
+        self.jewels_left = NB_JEWELS
 
     def update(self):
         for j in self.jewels:
             j.update()
+
+        self.jewels_left = sum(1 for j in self.jewels if j.present and not j.carried)
 
     def game_lost(self):
         for j in self.jewels:

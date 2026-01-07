@@ -2,6 +2,7 @@ from core.buildings.trap import Trap
 from core.entity import Entity
 from core.tiles import TILES_TYPES
 
+
 class ExplosiveTrap(Trap):
     """
     A trap with huge AOE damages but few utilisations
@@ -15,12 +16,30 @@ class ExplosiveTrap(Trap):
 
     def get_range_of_effect(self) -> int:
         return 3 + self.level
-    
-    def activate(self):
-        self.number_of_activation -= 1
-        if self.number_of_activation == 0:
-            #deactivate 
-            pass
 
     def damage(self, e: Entity):
         e.hp -= 20 * self.level
+        super().damage(e)
+
+    def place_to(self, p) -> Trap:
+        cloned = ExplosiveTrap(p)
+        return cloned
+    
+    def attack(self, enemies):
+        in_range = []
+        center = self.pos
+        explose_flag = False
+
+        for enemy in enemies:
+            if enemy.position.dist(center) <= self.get_range_of_effect():
+                in_range.append(enemy)
+
+                if enemy.position == self.pos:
+                    explose_flag = True
+
+        if explose_flag:
+            for enemy in in_range:
+                self.damage(enemy)
+                self.activate()
+
+

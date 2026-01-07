@@ -20,6 +20,7 @@ class GAME_STATES(Enum):
 
 # Define the target FPS
 TARGET_FPS = 30
+GAME_UPDATE_INTERVAL = 8  # Update game logic every 8 frames
 FRAME_TIME = 1.0 / TARGET_FPS  # Time per frame in seconds
 
 
@@ -43,6 +44,8 @@ def main(stdscr: curses.window) -> None:
     splash = get_random_splash_text()
     selection = False
     
+    time_active = 0
+
     max_y, max_x = stdscr.getmaxyx()
 
     while not end:
@@ -55,8 +58,12 @@ def main(stdscr: curses.window) -> None:
         if key == ord('q'):
             end = True
         
+        if key == ord('a') and game_state == GAME_STATES.RUNNING:
+            game_instance.time_until_next_wave -= 1
+        
         # Update and render at fixed FPS
         if elapsed_time >= FRAME_TIME or elapsed_time < 0:
+            time_active += 1
             last_time = current_time
 
             stdscr.erase()
@@ -109,6 +116,8 @@ def main(stdscr: curses.window) -> None:
 
 
                 case GAME_STATES.RUNNING:
+                    if time_active % (GAME_UPDATE_INTERVAL) == 0:
+                        game_instance.update()
                     display_game_instance(game_instance, stdscr)
                     
                     if not selection:
@@ -133,7 +142,7 @@ def main(stdscr: curses.window) -> None:
                             display_upgrade_menu(stdscr, cursor, game_instance, selected_building)
 
 
-                            if key == ord('u') and selected_building.is_upgradable():
+                            if key == ord('\n') and selected_building.is_upgradable():
                                 cost = selected_building.get_upgrade_cost()
                                 if game_instance.gold >= cost:
                                     selected_building.upgrade()
@@ -158,7 +167,6 @@ def main(stdscr: curses.window) -> None:
                             if key == ord('\n'):
                                 building_to_place = placeable_buildings[selection_index % len(placeable_buildings)]
                                 if game_instance.gold >= building_to_place.get_construction_cost():
-                                    building_to_place.pos = cursor
                                     game_instance.place(building_to_place, cursor)
                                     selection = False
 

@@ -29,9 +29,33 @@ class Building():
         :param e: the entity which is recieving the damage
         :type e: Entity
         """
+
+        if e.hp <= 0:
+            e.dead = True
+
+    def place_to(self, p: Pos):
+        """
+        Create a clone of the original building and place it at the pos entered in parameters
+        Then returns the created Building
+
+        :param p: Description
+        :type p: Pos
+        :return: the cloned Building
+        :rtype: Building
+        """
         pass
 
+    def attack(self, enemies: list[Entity]):
+        """
+        Attacks nearby entities and inflicts them damage
 
+        :param enemies: The list of all enemies in the map
+        :type enemies: list[Entity]
+        """
+
+    def get_speed(self) -> int:
+        return self.speed
+        
     def upgrade(self):
         self.level += 1
 
@@ -56,4 +80,3 @@ class Building():
         if self.name not in long_dic:
             return ">:3 \n OwO"
         return long_dic[self.name]
-

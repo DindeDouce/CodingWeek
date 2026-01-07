@@ -12,7 +12,6 @@ RED_TEXT_COLOR = 4
 ENEMY_COLOR = 5
 
 
-
 WALL_COLOR = 6
 FLOOR_COLOR = 7
 BUILDABLE_FLOOR_COLOR = 8
@@ -41,7 +40,7 @@ def init_colors() -> None:
     curses.init_pair(CURSOR_INVALID_COLOR, curses.COLOR_RED, curses.COLOR_BLACK)
     curses.init_pair(RED_TEXT_COLOR, curses.COLOR_RED, curses.COLOR_BLACK)
 
-    curses.init_pair(ENEMY_COLOR, curses.COLOR_YELLOW, curses.COLOR_BLACK)
+    curses.init_pair(ENEMY_COLOR, curses.COLOR_YELLOW, curses.COLOR_MAGENTA)
 
 
     curses.init_pair(WALL_COLOR, curses.COLOR_BLACK, curses.COLOR_BLUE)
