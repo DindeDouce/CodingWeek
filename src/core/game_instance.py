@@ -244,6 +244,3 @@ class Game_instance():
             self.update_entity(x)
         if isinstance(x, Building):
             self.update_building(x)
-        # /!\ self.action(x) ou équivalent, car il faut que la tour ou le bonhonne joue
-        if x in self.monsters or x in self.heros:
-            self.update_entity(x)
