@@ -32,6 +32,7 @@ def to_dict(game :Game_instance):
         building = [building_to_dict(b) for b in game.buildings]
         treasure = [jewel_to_dict(j) for j in game.treasure.jewels]
         grid = [[tiles_types_to_num(x.type) for x in y] for y in game.grid]
+        heros_left_to_spawn =[(entity_to_dict(x),y) for (x,y) in game.heros_left_to_spawn]
         return {
             "gold": gold,
             "score": score,
@@ -40,7 +41,12 @@ def to_dict(game :Game_instance):
             "heros": heros,
             "buildings": building,
             "treasure": treasure,
-            "grid": grid
+            "grid": grid,
+            "time_until_next_wave" : game.time_until_next_wave,
+            "wave_clock": game.wave_clock,
+            "heros_left_to_spawn":heros_left_to_spawn,
+            "finished": game.finished,
+            "won": game.won         
         }
 def entity_to_dict(entity):
   return {
@@ -90,5 +96,4 @@ def tiles_types_to_num(tile):
     return 5
   if tile == TILES_TYPES.ENTRANCE:
     return 6
-  
-  
+
