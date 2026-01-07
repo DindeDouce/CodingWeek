@@ -190,10 +190,10 @@ class Game_instance():
 
             case GAME_PHASE.FIGHT_PHASE:
 
-                if len(self.monsters) == 0:
+                if len(self.heros) == 0:
                     if self.current_wave >= len(self.template.waves):
                         self.finished = True
-                        pass
+                        return
                     else:
                         self.state = GAME_PHASE.BUILDING_PHASE
                         self.time_until_next_wave = BUILDING_TIME
