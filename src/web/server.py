@@ -10,6 +10,11 @@ from core.game_instance import *
 from core.tiles import TILES_TYPES
 import json
 import os
+from core.buildings.building import Building
+from core.buildings.all_towers import *
+from core.buildings.all_traps import *
+from core.buildings.tower import Tower
+from core.buildings.trap import Trap
 
 
 # ... existing imports ...
@@ -55,7 +60,7 @@ def entity_to_dict(entity):
   }
 
 def building_to_dict(building):
-  if isinstance(building,tower):
+  if isinstance(building,Tower):
     return {
     "name" : building.name,
     "position" : (building.pos.x, building.pos.y),
@@ -71,10 +76,14 @@ def building_to_dict(building):
     "dead" : building.dead,
     "activation" : building.number_of_activation
     }
+  
+
+
 def jewel_to_dict(jewel):
   return {
     "position" : (jewel.pos.x,jewel.pos.y)
   }
+
 def tiles_types_to_num(tile):
   if tile == TILES_TYPES.VOID:
     return 0
@@ -90,5 +99,4 @@ def tiles_types_to_num(tile):
     return 5
   if tile == TILES_TYPES.ENTRANCE:
     return 6
-  
   
