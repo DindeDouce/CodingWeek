@@ -28,9 +28,9 @@ class Entity():
         pass
 
     def attack(self, other):
-        other.get_damaged(self.strength)
+        other.take_damage(self.strength)
 
-    def get_damaged(self,n:int):
+    def take_damage(self,n:int):
         self.hp -= n
         if self.hp <= 0:
             self.dead = True
