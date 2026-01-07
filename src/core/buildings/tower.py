@@ -26,3 +26,6 @@ class Tower(Building):
     
     def take_damage(self, i:int):
         self.hp -= i
+
+        if self.get_hp() <= 0:
+            self.dead = True
