@@ -30,6 +30,25 @@ class ArcherTower(Tower):
         cloned = ArcherTower(p)
         return cloned
     
+    def upgrade(self):
+        self.maxhp += 100
+        return super().upgrade()
+    
+    def attack(self, enemies):
+        in_range : list[Entity] = []
+        center = self.pos
+
+        for enemy in enemies:
+            if enemy.position.dist(center) <= self.get_range():
+                in_range.append(enemy)
+
+        if len(in_range) > 0:
+            lowest_life_enemy = in_range[0]
+            for enemy in in_range:
+                if enemy.hp < lowest_life_enemy.hp:
+                    lowest_life_enemy = enemy
+
+            self.damage(lowest_life_enemy)
     
 
     
