@@ -64,7 +64,7 @@ def Astar(grid: list[list[Tile]], start: Pos, end: Pos, weight_fun=None, blocked
                     dists[new] = dists[node] + weight_fun(tile, new, blocked)
                     prevs[new] = node
                 else:
-                    if dists[node] + weight_fun(tile) < dists[new]:
+                    if dists[node] + weight_fun(tile, new, blocked) < dists[new]:
                         prevs[new] = node
                         dists[new] = dists[node] + \
                             weight_fun(tile, new, blocked)
