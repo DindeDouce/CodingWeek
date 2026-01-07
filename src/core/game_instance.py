@@ -241,3 +241,7 @@ class Game_instance():
                 else:
                     x.clock = x.speed
                     self.fileaction.add(x)
+            
+                self.treasure.update()
+    
+        

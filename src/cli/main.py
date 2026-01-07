@@ -19,7 +19,7 @@ class GAME_STATES(Enum):
     RUNNING = auto()
 
 # Define the target FPS
-TARGET_FPS = 30
+TARGET_FPS = 4
 FRAME_TIME = 1.0 / TARGET_FPS  # Time per frame in seconds
 
 

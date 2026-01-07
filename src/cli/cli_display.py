@@ -8,6 +8,7 @@ from core.utils_types import Pos
 from core.consts import *
 from cli.cli_colors import *
 from core.entity import Entity
+from cli.cli_logging import log_message
 
 # Define constants for display
 SCREEN_WIDTH = X_MAX + 100  # Overall screen width
@@ -64,8 +65,20 @@ def display_heroes(stdscr: curses.window, heroes: list[Entity], game_instance: G
     for h in heroes:
         tile = game_instance.grid[h.position.x][h.position.y]
         char = "G" if h.has_jewel else " "
+        path = game_instance.get_path_ent(h)
 
+        for pos in path:
+            display_tile(stdscr, pos, game_instance.grid[pos.x][pos.y], origin=GAME_ORIGIN, char='q')
+
+        # message = "with gem" if h.has_jewel else "without gem"
+        # message += f" at position {h.position.x}, {h.position.y}"
+        # log_message(f"Displaying hero {message}")
+
+        jewel_pos = [f"{j.pos.x}, {j.pos.y}" for j in game_instance.treasure.jewels]
+        log_message(f"Jewels positions: {'; '.join(jewel_pos)}")
         display_tile(stdscr, h.position, tile, origin=GAME_ORIGIN, char=char, color=ENEMY_COLOR)
+
+
 
 
 def display_monsters(stdscr: curses.window, monsters: list[Entity], game_instance: Game_instance) -> None:
