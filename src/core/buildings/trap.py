@@ -12,3 +12,8 @@ class Trap(Building):
         
         """
         pass
+
+    def activate(self):
+        self.number_of_activation -= 1
+        if self.number_of_activation == 0:
+            self.dead = True

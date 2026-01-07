@@ -43,6 +43,13 @@ class Building():
         """
         pass
 
+    def attack(self, enemies: list[Entity]):
+        """
+        Attacks nearby entities and inflicts them damage
+            
+        :param enemies: The list of all enemies in the map
+        :type enemies: list[Entity]
+        """
     def upgrade(self):
         self.level += 1
 
