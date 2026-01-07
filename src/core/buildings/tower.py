@@ -25,3 +25,9 @@ class Tower(Building):
 
     def get_hp(self) -> int:
         return self.hp
+
+    def __lt__(self, other):
+        return self.clock < other.clock
+
+    def __gt__(self, other):
+        return self.clock > other.clock
