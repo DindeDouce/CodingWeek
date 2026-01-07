@@ -41,7 +41,7 @@ class Game_instance():
 
     def can_place(self, building: Building, pos: Pos) -> bool:
         placable = True
-            
+
         if "building" in building.building_restriction:
             for nbuilding in self.buildings:
                 if nbuilding.pos == pos:
@@ -51,7 +51,7 @@ class Game_instance():
         tile = self.grid[pos.x][pos.y]
         if tile.type in building.building_restriction:
             placable = False
-        
+
         if tile.type == TILES_TYPES.TREASURE or tile.type == TILES_TYPES.ENTRANCE:
             placable = False
 
@@ -167,7 +167,10 @@ class Game_instance():
         hero.position = self.template.entrance
         self.heros.append(hero)
         self.fileaction.add(hero)
-
+    
+    def update_building(self, building: Building):
+        building.attack(self.heros)
+            
     def update(self):
         match self.state:
             case GAME_PHASE.BUILDING_PHASE:
@@ -201,6 +204,11 @@ class Game_instance():
 
                 log_message(f"Fileaction size: {len(self.fileaction.tas)}")
                 x = self.fileaction.pop()
+                        
+                if isinstance(x, Entity):
+                    self.update_entity(x)
+                if isinstance(x, Building):
+                    self.update_build(x)
                 # /!\ self.action(x) ou équivalent, car il faut que la tour ou le bonhonne joue
                 if x in self.monsters or x in self.heros:
                     self.update_entity(x)

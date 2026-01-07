@@ -52,6 +52,9 @@ class TasMin():
     def pop(self):
         res = self.tas[0]
         i = 0
+        if len(self.tas) == 1:
+            self.tas == self.tas[:-1]
+            return res
         obj_i = self.tas[len(self.tas)-1]
         self.tas = self.tas[:-1]
         while True:
