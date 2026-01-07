@@ -162,11 +162,7 @@ class Game_instance():
             if not j.carried:
                 if j.pos == ent.position:
                     j.take(ent)
-        if ent.has_jewel and ent.position == ent.home:
-            for j in self.treasure.jewels:
-                if j.carried and j.pos == ent.position:
-                    j.present = False
-                    ent.dead = True
+                    break
 
     def begin_wave(self):
         wave_info = self.template.waves[self.current_wave]

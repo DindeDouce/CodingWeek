@@ -23,6 +23,10 @@ class Jewel():
     def update(self):
         if self.carried:
             self.pos = self.carrier.position
+        
+            if self.pos == self.carrier.home:
+                self.carrier.dead = True
+                self.stolen_to_base()
 
     def stolen_to_base(self):
         self.present = False
