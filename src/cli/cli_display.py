@@ -7,6 +7,7 @@ from core.game_instance import Game_instance
 from core.utils_types import Pos
 from core.consts import *
 from cli.cli_colors import *
+from core.entity import Entity
 
 # Define constants for display
 SCREEN_WIDTH = X_MAX + 100  # Overall screen width
@@ -50,7 +51,26 @@ def display_game_instance(game_instance: Game_instance, stdscr: curses.window) -
         tile = game_instance.grid[building.pos.x][building.pos.y]
         display_tile(stdscr, building.pos, tile, origin=GAME_ORIGIN, char=BUILDING_CHAR)
     display_money(stdscr, game_instance.gold)
+    display_heroes(stdscr, game_instance.heros, game_instance)
+    display_monsters(stdscr, game_instance.monsters, game_instance)
+    display_timer(stdscr, game_instance.time_until_next_wave)
 
+def display_heroes(stdscr: curses.window, heroes: list[Entity], game_instance: Game_instance) -> None:
+    """Display all heroes on the screen."""
+    for h in heroes:
+        tile = game_instance.grid[h.position.x][h.position.y]
+        display_tile(stdscr, h.position, tile, origin=GAME_ORIGIN, char=h.ascii)
+
+def display_monsters(stdscr: curses.window, monsters: list[Entity], game_instance: Game_instance) -> None:
+    """Display all monsters on the screen."""
+    for m in monsters:
+        tile = game_instance.grid[m.position.x][m.position.y]
+        display_tile(stdscr, m.position, tile, origin=GAME_ORIGIN, char=m.ascii)
+
+def display_timer(stdscr: curses.window, time_left: int) -> None:
+    """Display the timer for the next wave."""
+    timer_text = f"Next wave in: {time_left}s"
+    stdscr.addstr(Y_MAX + 2, 2 + (X_MAX - len(timer_text)) // 2, timer_text)
 
 def display_grid(grid: list[list[Tile]], stdscr: curses.window, origin: Pos = GAME_ORIGIN) -> None:
     """Display the entire grid of tiles on the screen."""
