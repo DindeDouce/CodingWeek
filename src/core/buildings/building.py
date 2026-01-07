@@ -31,6 +31,17 @@ class Building():
         """
         pass
 
+    def place_to(self, p: Pos):
+        """
+        Create a clone of the original building and place it at the pos entered in parameters
+        Then returns the created Building
+
+        :param p: Description
+        :type p: Pos
+        :return: the cloned Building
+        :rtype: Building
+        """
+        pass
 
     def upgrade(self):
         self.level += 1

@@ -24,3 +24,7 @@ class ExplosiveTrap(Trap):
 
     def damage(self, e: Entity):
         e.hp -= 20 * self.level
+
+    def place_to(self, p) -> Trap:
+        cloned = ExplosiveTrap(p)
+        return cloned

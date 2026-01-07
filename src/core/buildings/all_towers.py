@@ -26,6 +26,10 @@ class ArcherTower(Tower):
     def get_hp(self) -> int:
         return self.hp + self.level * 100
     
+    def place_to(self, p) -> Tower:
+        cloned = ArcherTower(p)
+        return cloned
+    
     
 
     
