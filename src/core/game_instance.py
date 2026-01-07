@@ -88,7 +88,7 @@ class Game_instance():
                 info["building"] = buildings
 
         for hero in self.heros:
-            if hero.pos == pos:
+            if hero.position == pos:
                 info["hero"] = hero
 
         info["tile"] = self.grid[pos.x][pos.y]
@@ -201,6 +201,8 @@ class Game_instance():
                             self.heros_left_to_spawn[0] = (entity_class,
                                                         num_entity)
                         self.wave_clock = WAVE_CLOCK
+                    else:
+                        self.wave_clock -= 1
 
                 log_message(f"Fileaction size: {len(self.fileaction.tas)}")
                 x = self.fileaction.pop()
@@ -212,7 +214,7 @@ class Game_instance():
                 # /!\ self.action(x) ou équivalent, car il faut que la tour ou le bonhonne joue
                 if x in self.monsters or x in self.heros:
                     self.update_entity(x)
-                for element in self.tas.tas():
+                for element in self.fileaction.tas:
                     element.clock -= x.clock
                 if x.dead:
                     if x in self.monsters:
@@ -224,8 +226,8 @@ class Game_instance():
                                     j.drop()
                                     break
                         self.heros.remove(x)
-                    if x in self.towers:
-                        self.towers.remove(x)
+                    if x in self.buildings:
+                        self.buildings.remove(x)
                 else:
                     x.clock = x.speed
                     self.fileaction.add(x)
