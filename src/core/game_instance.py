@@ -244,3 +244,15 @@ class Game_instance():
                 self.treasure.update()
     
         
+
+    def update_all(self,n:int):
+        while True:
+            if len(self.fileaction.tas) == 0:
+                return
+            if self.fileaction.tas[0].clock > n:
+                for e in self.fileaction.tas:
+                    e.clock -= n
+                return
+            else:
+                n -= self.fileaction[0].clock
+                self.update()
