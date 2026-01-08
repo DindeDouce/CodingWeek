@@ -17,5 +17,5 @@ class Rat(Entity):
         super().__init__(Pos(0, 0), False, 1, 1, 1, name)
 
 
-ALL_ENTITYS: list[Entity] = [Paladin,
+ALL_ENTITIES: list[Entity] = [Paladin,
                              Rat]
