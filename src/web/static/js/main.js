@@ -22,19 +22,23 @@ async function init() {
     
     console.log("Assets loaded. Displaying Main Menu.");
     
-    startGame(1);
+    await startGame(1);
 
-    while (true){
-        console.log("HAAAAAAAAAAAAAAA")
-
-        if (state.state === 1){
-            await advence_state()
+    // Game loop with timed state advancement
+    let lastAdvanceTime = 0;
+    const ADVANCE_INTERVAL = 500; // 0.5 seconds in milliseconds
+    
+    state.state = 1;
+    const gameLoop = async (currentTime) => {
+        if (state.state === 1 && currentTime - lastAdvanceTime >= ADVANCE_INTERVAL) {
+            await advence_state();
+            lastAdvanceTime = currentTime;
         }
-        draw()
-    }
-
-    // 3. Draw the menu
-    draw(); 
+        draw();
+        requestAnimationFrame(gameLoop);
+    };
+    
+    requestAnimationFrame(gameLoop); 
 }
 
 // Start the app
