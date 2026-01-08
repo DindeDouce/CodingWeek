@@ -55,10 +55,12 @@ def only_change(game: Game_instance):
     treasure = [jewel_to_dict(j) for j in game.treasure.jewels]
     heros_left_to_spawn = [(temp_entity_to_dict(x), y)
                            for (x, y) in game.heros_left_to_spawn]
+    building = [building_to_dict(b) for b in game.buildings]
     return {
         "monsters": monsters,
         "heros": heros,
         "monsters": monsters,
+        "buildings": building,
         "treasure": treasure,
         "heros_left_to_spawn": heros_left_to_spawn,
         "score": game.score,
@@ -84,7 +86,7 @@ def entity_to_dict(entity):
         "hp": entity.hp,
         "strength": entity.strength,
         "has_jewel": entity.has_jewel,
-        "home": entity.home
+        "home": (entity.home.x, entity.home.y)
     }
 
 

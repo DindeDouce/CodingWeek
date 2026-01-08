@@ -37,6 +37,7 @@ async function add_to_nexts(){
 
     let state_copy =  structuredClone(state)
 
+
     if (nexts.length != 0){
         state_copy = update_with_tick(state_copy, nexts.length - 1)
     }
@@ -68,6 +69,7 @@ export async function advence_state(){
 
     console.log("HIIII")
     console.log("Number of heroes left to spawn:", state.heros.length)
+    console.log("EEEEEEEEEEEEEEEEEEE:", state.buildings)
 
     if (HasChanged){
         nexts.length = 0
@@ -107,11 +109,9 @@ export async function advence_state(){
 }
 
 export function update_with_tick(st, next_i){
-    if (next_i < 0 || next_i >= nexts.length || !nexts[next_i]) {
-        console.warn(`Invalid tick index: ${next_i}, nexts length: ${nexts.length}`);
-        return st;
-    }
+    console.log("NEXTS",nexts,next_i)
     st.buildings =   nexts[next_i].buildings
+    console.log("BUILDINGS PASTED:",st.buildings)
     st.heros =       nexts[next_i].heros
     st.monsters =    nexts[next_i].monsters
     st.treasure =    nexts[next_i].treasure

@@ -25,8 +25,14 @@ def dict_to_instance(d):
     res.grid = [[num_to_tile(x) for x in y] for y in d["grid"]]
     res.template.entrance = Pos(d["entrance"][0], d["entrance"][1])
     res.heros = [dict_to_entity(x) for x in d["heros"]]
-    res.heros_left_to_spawn = [dict_to_constr_ent(
-        x) for x in d["heros_left_to_spawn"]]
+
+    heros_left = []
+    for (ennemy,nb) in d["heros_left_to_spawn"]:
+        heros_left.append((dict_to_constr_ent(ennemy),nb))
+    
+    res.heros_left_to_spawn = heros_left
+
+
     res.monsters = [dict_to_entity(x) for x in d["monsters"]]
     res.score = d["score"]
     res.state = GAME_PHASE.BUILDING_PHASE if d["state"] == 0 else GAME_PHASE.FIGHT_PHASE
@@ -91,7 +97,7 @@ def dict_to_entity(dict) -> Entity:
     new_entity.hp = dict["hp"]
     new_entity.strength = dict["strength"]
     new_entity.has_jewel = dict["has_jewel"]
-    new_entity.home = dict["home"]
+    new_entity.home = Pos(dict["home"][0], dict["home"][1])
 
     return new_entity
 
