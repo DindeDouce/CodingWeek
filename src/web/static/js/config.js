@@ -1,13 +1,15 @@
 export const TILE_SIZE = 36;
 
+// 1. Keep your original keys ("void", "wall"...)
 export const ASSETS = {
-  0: { type: "empty", color: "lightgray" },
-  1: { type: "wall", color: "#333" },
-  2: { type: "floor", color: "yellow" },
-  3: { type: "treasure", color: "brown" },
-  "hero":    { type: "hero", color: "blue" },
-  "monster": { type: "monster", color: "red" },
-  "building":{ type: "building", color: "green" }
+  "void":    { type: "empty",    src: "./assets/tiles/void.png",     img: null, color: "lightgray" },
+  "wall":    { type: "wall",     src: "./assets/tiles/wallD.png",     img: null, color: "#333" },
+  "floor":   { type: "floor",    src: "./assets/tiles/floor.png",    img: null, color: "yellow" },
+  "treasure":{ type: "treasure", src: "./assets/tiles/wallDUR.png",    img: null, color: "brown" },
+  "entrance":{type: "entrance",  src: "./assets/tiles/floor.png",       img: null, color: "brown"},
+  "hero":    { type: "hero",     src: "./assets/tiles/hero.png",     img: null, color: "blue" },
+  "monster": { type: "monster",  src: "./assets/tiles/monster.png",  img: null, color: "red" },
+  "building":{ type: "building", src: "./assets/tiles/building.png", img: null, color: "green" }
 };
 
 // Pre-load images logic

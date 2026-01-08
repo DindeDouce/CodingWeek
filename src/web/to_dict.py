@@ -75,16 +75,14 @@ def jewel_to_dict(jewel):
 
 def tiles_types_to_num(tile):
   if tile == TILES_TYPES.VOID:
-    return 0
+    return "void"
   if tile == TILES_TYPES.BASIC_WALL:
-    return 1
+    return "wall"
   if tile == TILES_TYPES.BASIC_FLOOR:
-    return 2
+    return "floor"
   if tile == TILES_TYPES.BASIC_BUILDING:
-    return 3
-  if tile == TILES_TYPES.BASIC_BUILDING:
-    return 4
+    return "building"
   if tile == TILES_TYPES.TREASURE:
-    return 5
+    return "treasure"
   if tile == TILES_TYPES.ENTRANCE:
-    return 6
+    return "entrance"
