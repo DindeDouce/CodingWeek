@@ -92,7 +92,36 @@ function draw_entities(list) {
         const asset = ASSETS[entity?.name] || (entity && Object.prototype.hasOwnProperty.call(entity, 'level') ? ASSETS['building'] : null);
         if (!asset) return;
         draw_asset(asset, entity.position[1], entity.position[0]);
+
+        if (entity.hp !== undefined && entity.maxhp !== undefined) {
+            console.log("Drawing HP bar for", entity.name);
+            const hpPercent = Math.max(0, Math.min(1, entity.hp / entity.maxhp));
+            const barWidth = TILE_SIZE - 4;
+            const barHeight = 6;
+            const barX = pixel(entity.position[1]) + 2;
+            const barY = pixel(entity.position[0]) + TILE_SIZE - barHeight - 2;
+            draw_hp_bar(barX, barY, barWidth, barHeight, hpPercent);
+        }
     });
+}
+
+function draw_hp_bar(x, y, width, height, percent) {
+    const barWidth = width;
+    const barHeight = height;
+    const filledWidth = Math.max(0, Math.min(barWidth, barWidth * percent));
+
+    // Background
+    ctx.fillStyle = 'red';
+    ctx.fillRect(x, y, barWidth, barHeight);
+
+    // Filled portion
+    ctx.fillStyle = 'green';
+    ctx.fillRect(x, y, filledWidth, barHeight);
+
+    // Border
+    ctx.strokeStyle = 'black';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x, y, barWidth, barHeight);
 }
 
 function setupCanvas() {

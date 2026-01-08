@@ -28,6 +28,7 @@ export const ASSETS = {
   "wallBITE": {type: "wall", src: "./assets/tiles/wallBITE.png", img: null, color: "yellow"},
 
   "Explosive Trap": { type: "trap", src: "./assets/entities/turtle-01.png", img: null, color: "orange" },
+  "Archer Tower":  { type: "tower", src: "./assets/entities/eel-01.png",    img: null, color: "purple" }
 };
 
 // Pre-load images logic

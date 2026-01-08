@@ -98,6 +98,7 @@ def building_to_dict(building):
             "level": building.level,
             "dead": building.dead,
             "hp": building.hp,
+            "maxhp": building.maxhp,
         }
     else:
         return {
