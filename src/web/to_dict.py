@@ -112,7 +112,8 @@ def building_to_dict(building):
 def jewel_to_dict(jewel):
     return {
         "position": (jewel.pos.x, jewel.pos.y),
-        "carried": jewel.carried
+        "carried": jewel.carried,
+        "present": jewel.present
     }
 
 
