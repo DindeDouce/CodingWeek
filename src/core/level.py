@@ -59,6 +59,7 @@ def import_map(filename):
 
 def import_map_from_index(mypath: str, index: int) -> Level_template:
     onlyfiles = [f for f in listdir(mypath) if isfile(join(mypath, f))]
+    onlyfiles.sort()
 
     if len(onlyfiles) == 0:
         raise Exception("No map files found in the specified directory.")
