@@ -178,6 +178,42 @@ export function drawBuildableBuildings() {
     });
 }
 
+export function drawGameInfo() {
+    let infoBar = document.getElementById("info-bar");
+    if (!infoBar) {
+        infoBar = document.createElement("div");
+        infoBar.id = "info-bar";
+        infoBar.style.position = "fixed";
+        infoBar.style.top = "12px";
+        infoBar.style.right = "12px";
+        infoBar.style.padding = "12px 16px";
+        infoBar.style.background = "rgba(0, 0, 0, 0.82)";
+        infoBar.style.color = "#ecf0f1";
+        infoBar.style.fontFamily = "Arial, sans-serif";
+        infoBar.style.border = "1px solid #f1c40f";
+        infoBar.style.borderRadius = "6px";
+        infoBar.style.display = "flex";
+        infoBar.style.flexDirection = "column";
+        infoBar.style.gap = "8px";
+        infoBar.style.zIndex = "999";
+        document.body.appendChild(infoBar);
+    }
+    
+    const rawSeconds = Math.max(0, Math.ceil(state.time_until_next_wave ?? 0));
+    const seconds = rawSeconds;
+    const mm = String(Math.floor(seconds / 60)).padStart(2, "0");
+    const ss = String(seconds % 60).padStart(2, "0");
+    const timerText = seconds === 0 ? "Wave in progress" : `${mm}:${ss}`;
+
+    infoBar.innerHTML = `
+        <div style="font-size: 28px; font-weight: 700; letter-spacing: 1px; text-align: center;">${timerText}</div>
+        <div style="display: flex; flex-direction: column; gap: 4px; font-size: 18px; font-weight: 600;">
+            <span>Gold: ${state.gold}</span>
+            <span>Score: ${state.score}</span>
+        </div>
+    `;
+}
+
 // --- MAIN DRAW FUNCTION ---
 export function draw() {
     // 1. Check if we are in the Menu
@@ -207,12 +243,7 @@ export function draw() {
     draw_entities(state.treasure);
     draw_entities(state.monsters);  
     draw_entities(state.heros);
-    
-    // Draw wave timer
-    ctx.fillStyle = "white";
-    ctx.font = "20px Arial";
-    ctx.textAlign = "left";
-    ctx.fillText(`Next Wave: ${state.time_until_next_wave}s`, 10, 30);
+    drawGameInfo();
     
     drawBuildableBuildings();
 }
