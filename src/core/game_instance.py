@@ -20,7 +20,9 @@ class Game_instance():
     def __init__(self, template: Level_template):
         self.template = template
         self.gold = 100000
-        self.grid = [[x for x in y] for y in template.grid]
+        self.grid = None
+        if template.grid is not None:
+            self.grid = [[x for x in y] for y in template.grid]
         self.monsters: list[Entity] = []
         self.heros: list[Entity] = []
         self.buildings: list[Building] = []
