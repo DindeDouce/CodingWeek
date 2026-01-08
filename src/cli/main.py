@@ -11,7 +11,7 @@ from ..core.consts import MAPS_PATH, X_MAX, Y_MAX
 from .cli_logging import clear_log
 from .cli_display import *
 from .cli_colors import init_colors
-from ..core.game_instance import Game_instance
+from ..core.game_instance import Game_instance, GAME_PHASE
 from .level_editor import run_level_editor
 
 
@@ -131,6 +131,9 @@ def main(stdscr: curses.window) -> None:
                         activated_traps = game_instance.update()
                         for trap in activated_traps:
                             area_displays.append([trap.pos, trap.get_range_of_effect(), 10])
+
+                    if time_active % (TARGET_FPS) == 0 and game_instance.state != GAME_PHASE.FIGHT_PHASE:
+                        game_instance.time_until_next_wave -= 1
 
                     if game_instance.finished:
                         game_state = GAME_STATES.GAME_OVER

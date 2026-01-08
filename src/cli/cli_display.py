@@ -34,6 +34,7 @@ TERMINAL_TOO_SMALL_TEXT = "Terminal too small"
 RESIZE_TERMINAL_HINT = "Make your terminal as big as the frame!"
 DELETE_TEXT = "Press 'd' to delete this building"
 BUILD_TITLE_TEXT = "* Build *"
+EDITOR_TEXT = "Press 'e' to open the level editor"
 
 def display_char(stdscr: curses.window, p: Pos, char: str, color: int = DEFAULT_COLOR, origin: Pos = GAME_ORIGIN) -> None:
     """Display a single character on the screen."""
@@ -53,7 +54,7 @@ def display_tile(stdscr: curses.window, p: Pos, tile: Tile, origin: Pos = GAME_O
         if tile.type == TILES_TYPES.TREASURE:
             char = "x"
     try:
-        stdscr.addstr(np.x, np.y, char if char != ' ' else tile.ascii, curses.color_pair(color))
+        stdscr.addstr(np.x, np.y, char, curses.color_pair(color))
     except:
         return
     
@@ -307,6 +308,7 @@ def render_menu(stdscr: curses.window, splash: str) -> None:
 
     stdscr.addstr(SCREEN_HEIGHT // 3, (SCREEN_WIDTH - len(TITLE_TEXT)) // 2, TITLE_TEXT)
     stdscr.addstr(SCREEN_HEIGHT // 2, (SCREEN_WIDTH - len(START_GAME_TEXT)) // 2, START_GAME_TEXT)
+    stdscr.addstr(SCREEN_HEIGHT // 2 + 2, (SCREEN_WIDTH - len(EDITOR_TEXT)) // 2, EDITOR_TEXT)
 
     stdscr.addstr(SCREEN_HEIGHT - 2, SCREEN_WIDTH - len(RESIZE_TERMINAL_HINT) - 2, RESIZE_TERMINAL_HINT)
 
