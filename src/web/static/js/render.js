@@ -106,66 +106,6 @@ function setupCanvas() {
     }
 }
 
-export function drawBuildableBuildings() {
-    const grid = document.getElementById("catalog-grid");
-    if (!grid) return;
-
-    // On vide le catalogue actuel avant de le redessiner
-    grid.innerHTML = "";
-    
-    placeable_buildings.forEach(type => {
-        const asset = ASSETS[type];
-        if (!asset) return; 
-
-        // Création de l'élément conteneur
-        const item = document.createElement("div");
-        item.className = "catalog-item";
-
-        // Image du sprite (on utilise src car img peut ne pas être encore chargé)
-        const img = document.createElement("img");
-        img.src = asset.src;
-        img.width = 32; 
-        img.height = 32;
-
-        // Informations (Prix, etc.) - Ajoute ces propriétés dans ton ASSETS si besoin
-        const price = document.createElement("div");
-        price.className = "price";
-        price.innerText = asset[0].cost[asset[0][level - 1]];
-
-        const name = document.createElement("div");
-        name.style.fontSize = "10px";
-        name.innerText = asset[0].name;
-
-        const hp = document.createElement("div");
-        name.style.fontSize = "10px";
-        hp.innerText = asset[0].hp || 0
-
-        // --- AJOUT DE LA DESCRIPTION ---
-        const description = document.createElement("div");
-        description.className = "desc";
-        // On affiche la description, ou un message par défaut si elle manque
-        description.innerText = asset[1] || "J'aime bcp les tours d'archer et les tomates\n saucisess \n awooo";
-
-        
-        // Assemblage
-        item.appendChild(img);
-        item.appendChild(name);
-        item.appendChild(price);
-        item.appendChild(description);
-        if (hp.innerText != 0){
-            item.appendChild(hp);
-        }
-
-        // Interaction
-        item.onclick = () => {
-            console.log(`Bâtiment sélectionné : ${type}`);
-            state.selectedBuilding = type; // On stocke le choix dans l'état global
-        };
-
-        grid.appendChild(item);
-    });
-}
-
 export function draw() {
     setupCanvas();
 
@@ -175,10 +115,10 @@ export function draw() {
 
     // Draw Map
     if (state.grid) {
-        state.grid = transform_mat(state.grid); 
-        for (let y = 0; y < state.grid.length; y++) {
-            for (let x = 0; x < state.grid[y].length; x++) {
-                const tileKey = state.grid[y][x]; 
+        let to_draw = transform_mat(state.grid); 
+        for (let y = 0; y < to_draw.length; y++) {
+            for (let x = 0; x < to_draw[y].length; x++) {
+                const tileKey = to_draw[y][x]; 
                 
                 const asset = ASSETS[tileKey];
                 
@@ -199,5 +139,5 @@ export function draw() {
     draw_entities(state.heros);
 
     // A changer avec les vrais batiments constructibles 
-    drawBuildableBuildings(placeable_buildings);
+    //drawBuildableBuildings();
 }
