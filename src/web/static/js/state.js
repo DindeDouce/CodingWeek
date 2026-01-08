@@ -16,7 +16,7 @@ export const state = {
 
 const nexts = []
 const next_nexts = []
-export let nextTick
+export let nextTick = 0
 export let HasChanged = false
 // Updates state with whatever data the server sent
 // Controls if we are in the Menu or the Game
@@ -34,15 +34,21 @@ export function updateGlobalState(newData) {
 }
 
 async function add_to_nexts(){
+
     let state_copy =  structuredClone(state)
-    state_copy = update_with_tick(state_copy,nexts[nexts.length-1])
-    const reponse = await fetch("127.0.0.1:8000/game-update",{
+
+    if (nexts.length != 0){
+        state_copy = update_with_tick(state_copy,nexts[nexts.length-1])
+    }
+
+    const reponse = await fetch("http://127.0.0.1:8000/game-update",{
         method: 'POST',
         headers: {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify(state_copy)
     })
+
 
     if (!reponse.ok){
         throw new Error(`Response status: ${response.status}`);
@@ -56,19 +62,28 @@ function switch_nexts(){
 }
 
 export async function advence_state(){
+
+    console.log("HIIII")
+
     if (HasChanged){
         nexts.length = 0
         await add_to_nexts()
         switch_nexts()
         HasChanged = false
     }
+
     if (state.finished === true){
         return
     }
     if (nextTick === (nexts.length - 10)){
         add_to_nexts()
     }
+
     if (nextTick == nexts.length){
+
+        if (next_nexts.length == 0){
+            await add_to_nexts()
+        }
         switch_nexts()
         nextTick = 0
     }
