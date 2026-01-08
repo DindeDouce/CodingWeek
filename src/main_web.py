@@ -49,7 +49,21 @@ def get_map_info(id: int):
 @app.post("/get_building_placable")
 def tt(G:Dict[Any,Any]):
     g:Game_instance = dict_to_instance(G["game"])
-    return g.get_placeable_buildings(Pos(G["x"],G["y"]))
+
+    tile_info = g.get_tile_info(Pos(G["x"],G["y"]))
+    tile = tile_info["tile"]
+    
+    if "building" in tile_info:
+        # Upgrade or delete
+        building = tile_info["building"]
+        return (building, building.get_long_desc())
+
+
+    # New building
+    poss = g.get_placeable_buildings(Pos(G["x"],G["y"]))
+
+
+    return [(x, x.get_long_desc()) for x in poss]
 
 
 
