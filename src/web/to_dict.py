@@ -20,6 +20,7 @@ def to_dict(game :Game_instance):
         treasure = [jewel_to_dict(j) for j in game.treasure.jewels]
         grid = [[tiles_types_to_num(x.type) for x in y] for y in game.grid]
         heros_left_to_spawn =[(entity_to_dict(x),y) for (x,y) in game.heros_left_to_spawn]
+        wave = [[(temp_entity_to_dict(x),y) for (x,y) in z.items()] for z in game.template.waves]
         return {
             "gold": gold,
             "score": score,
@@ -33,8 +34,14 @@ def to_dict(game :Game_instance):
             "wave_clock": game.wave_clock,
             "heros_left_to_spawn":heros_left_to_spawn,
             "finished": game.finished,
-            "won": game.won         
+            "won": game.won,         
+            "waves": wave
         }
+
+def temp_entity_to_dict(ent):
+  return {
+    "name" : ent.name
+  }
 def entity_to_dict(entity):
   return {
     "name" : entity.name,
