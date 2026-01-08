@@ -1,0 +1,20 @@
+import { TILE_SIZE } from './config.js';
+
+export function initInput() {
+    console.log("Input system initialized.");
+
+    document.addEventListener("click", (event) => {
+        const canvas = document.querySelector("canvas");
+
+        if (!canvas || event.target !== canvas) return;
+
+        const rect = canvas.getBoundingClientRect();
+        const mouseX = event.clientX - rect.left;
+        const mouseY = event.clientY - rect.top;
+
+        const gridX = Math.floor(mouseX / TILE_SIZE);
+        const gridY = Math.floor(mouseY / TILE_SIZE);
+
+        console.log(`Clicked Tile: [ X: ${gridX}, Y: ${gridY} ]`);
+    });
+}

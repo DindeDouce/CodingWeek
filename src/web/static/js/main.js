@@ -1,6 +1,21 @@
-import { sendUpdate,startGame } from './network.js';
+import { loadAssets } from './render.js';
+import { startGame } from './network.js';
+import { initInput } from './input.js'; // <--- 1. Import this
 
-console.log("Game Client Started");
+async function init() {
+    console.log("Initializing Game...");
+    
+    // <--- 2. Activate the input listener
+    initInput(); 
 
-// 1. Init
-startGame(0)
+    console.log("Preloading images...");
+    await loadAssets();
+    
+    console.log("Done. Starting game.");
+    
+    // Start map ID 1 (or whichever logic you prefer)
+    startGame(1);
+}
+
+// Start the app
+init();

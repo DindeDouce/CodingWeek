@@ -2,10 +2,10 @@ from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.encoders import jsonable_encoder
-from core.level import import_map_from_index
-from core.consts import MAPS_PATH, X_MAX, Y_MAX
-from core.game_instance import Game_instance
-from web.to_dict import to_dict
+from ..core.level import import_map_from_index
+from ..core.consts import MAPS_PATH, X_MAX, Y_MAX
+from ..core.game_instance import Game_instance
+from .to_dict import to_dict
 import json
 import os
 

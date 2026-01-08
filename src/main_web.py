@@ -1,19 +1,48 @@
-from fastapi import FastAPI
+from typing import Any,Dict
+from fastapi import FastAPI, Request
+from pydantic import BaseModel
 from fastapi.staticfiles import StaticFiles
-from .web.to_dict import to_dict
+from .web.to_dict import to_dict, only_change
+from .web.recreator import  dict_to_instance
 from .core.level import import_map, import_map_from_index
 from .core.game_instance import Game_instance
 
 app = FastAPI()
 
 
-
+<<<<<<< HEAD
 @app.get("/game-update/{num_gens}")
 def get_update(num_gens: int):
     return to_dict(Game_instance(import_map("data/maps/map1.map")))
+=======
+
+NB_GENS = 10
+
+def prepare_json(g: Game_instance):
+    res = {"base": to_dict(g)}
+    change = []
+    for i in range(NB_GENS):
+        g.update()
+        change.append(only_change(g))
+    res["changes"] = change
+    return res
+
+
+@app.post("/game-update")
+def get_update(Game:Dict[Any,Any]):
+    return prepare_json(dict_to_instance(Game))
+>>>>>>> origin/tritri
 
 
 @app.get("/get-startup-game/{id}")
 def get_start_game(id: int):
     return to_dict(Game_instance(import_map_from_index("data/maps", id)))
+
+
+@app.get("/get-map-info/{id}")
+def get_map_info(id: int):
+    d = to_dict(Game_instance(import_map_from_index("data/maps", id)))
+    return {"grid": d["grid"], "nb_waves": len(d["waves"])}
+
+
 app.mount("/", StaticFiles(directory="src/web/static", html=True), name="static")
