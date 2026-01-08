@@ -3,16 +3,16 @@ import time
 from enum import Enum, auto
 from unittest import case
 
-from core.level import import_map_from_index
-from core.utils_types import Pos
-from core.splash_text import get_random_splash_text
-from core.consts import MAPS_PATH, X_MAX, Y_MAX
+from ..core.level import import_map_from_index
+from ..core.utils_types import Pos
+from ..core.splash_text import get_random_splash_text
+from ..core.consts import MAPS_PATH, X_MAX, Y_MAX
 
-from cli.cli_logging import clear_log
-from cli.cli_display import *
-from cli.cli_colors import init_colors
-from core.game_instance import Game_instance
-from cli.level_editor import run_level_editor
+from .cli_logging import clear_log
+from .cli_display import *
+from .cli_colors import init_colors
+from ..core.game_instance import Game_instance
+from .level_editor import run_level_editor
 
 
 class GAME_STATES(Enum):

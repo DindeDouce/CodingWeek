@@ -1,14 +1,14 @@
 import curses
 import time
 from enum import Enum, auto
-from core.utils_types import Pos
-from core.tiles import Tile, TILES_TYPES, MAP_TILE_LOOKUP
-from core.all_entities import ALL_ENTITYS
-from cli.cli_display import GAME_ORIGIN, display_tile, display_char, SCREEN_WIDTH
-from cli.cli_colors import init_colors, CURSOR_VALID_COLOR
-from cli.cli_logging import log_message
-from core.consts import X_MAX, Y_MAX, MAX_MAP_NAME_LEN
-from core.level import Level_template, import_map
+from ..core.utils_types import Pos
+from ..core.tiles import Tile, TILES_TYPES, MAP_TILE_LOOKUP
+from ..core.all_entities import ALL_ENTITYS
+from .cli_display import GAME_ORIGIN, display_tile, display_char, SCREEN_WIDTH
+from .cli_colors import init_colors, CURSOR_VALID_COLOR
+from .cli_logging import log_message
+from ..core.consts import X_MAX, Y_MAX, MAX_MAP_NAME_LEN
+from ..core.level import Level_template, import_map
 import os
 from os import listdir
 from os.path import isfile, join

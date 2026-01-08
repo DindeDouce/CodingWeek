@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-from .web.server import to_dict
+from .web.to_dict import to_dict
 from .core.level import import_map
 from .core.game_instance import Game_instance
 

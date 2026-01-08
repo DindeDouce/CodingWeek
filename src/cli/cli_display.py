@@ -1,16 +1,16 @@
 import curses
 from typing import Tuple
-from core.tiles import Tile
-from core.buildings.building import Building
-from core.level import Level_template
-from core.game_instance import Game_instance
-from core.utils_types import Pos
-from core.consts import *
-from cli.cli_colors import *
-from core.entity import Entity
-from cli.cli_logging import log_message
-from core.buildings.trap import Trap
-from core.buildings.tower import Tower
+from ..core.tiles import Tile
+from ..core.buildings.building import Building
+from ..core.level import Level_template
+from ..core.game_instance import Game_instance
+from ..core.utils_types import Pos
+from ..core.consts import *
+from .cli_colors import *
+from ..core.entity import Entity
+from .cli_logging import log_message
+from ..core.buildings.trap import Trap
+from ..core.buildings.tower import Tower
 
 # Define constants for display
 SCREEN_WIDTH = X_MAX + 100  # Overall screen width

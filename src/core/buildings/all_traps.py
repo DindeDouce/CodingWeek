@@ -1,6 +1,6 @@
-from core.buildings.trap import Trap
-from core.entity import Entity
-from core.tiles import TILES_TYPES
+from ..buildings.trap import Trap
+from ..entity import Entity
+from ..tiles import TILES_TYPES
 
 
 class ExplosiveTrap(Trap):

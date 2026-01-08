@@ -1,7 +1,7 @@
-from core.buildings.tower import Tower
-from core.entity import Entity
-from core.tiles import TILES_TYPES
-from core.tiles import TILES_TYPES
+from .tower import Tower
+from ..entity import Entity
+from ..tiles import TILES_TYPES
+from ..tiles import TILES_TYPES
 
 class ArcherTower(Tower):
     def __init__(self, p):

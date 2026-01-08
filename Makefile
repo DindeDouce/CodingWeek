@@ -1,2 +1,2 @@
 cli:
-	python src/main_cli.py
+	python  -m  src.main_cli
