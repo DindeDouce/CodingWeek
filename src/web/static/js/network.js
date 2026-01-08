@@ -1,4 +1,4 @@
-import { updateGlobalState, state } from './state.js';
+import { updateGlobalState, state, update_placeable_buildings } from './state.js';
 import { draw, loadAssets } from './render.js';
 
 // 1. GET: Fetch initial game state from server
@@ -86,7 +86,7 @@ export async function getPlaceableBuildings(x, y) {
             console.log("No buildings available (Array is empty).");
         }
         
-        return buildings;
+        update_placeable_buildings(buildings);
 
     } catch (error) {
         console.error("Failed to fetch placeable buildings:", error);

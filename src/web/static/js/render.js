@@ -1,5 +1,6 @@
 import { TILE_SIZE, ASSETS } from './config.js';
-import { state } from './state.js';
+import { getPlaceableBuildings } from './network.js';
+import { placeable_buildings, state } from './state.js';
 import { transform_mat } from './transform_mat.js';
 
 let canvas;
@@ -105,16 +106,16 @@ function setupCanvas() {
     }
 }
 
-export function drawBuildableBuildings(list_buildable) {
+export function drawBuildableBuildings() {
     const grid = document.getElementById("catalog-grid");
     if (!grid) return;
 
     // On vide le catalogue actuel avant de le redessiner
     grid.innerHTML = "";
-
-    list_buildable.forEach(type => {
+    
+    placeable_buildings.forEach(type => {
         const asset = ASSETS[type];
-        if (!asset) return;
+        if (!asset) return; 
 
         // Création de l'élément conteneur
         const item = document.createElement("div");
@@ -129,7 +130,7 @@ export function drawBuildableBuildings(list_buildable) {
         // Informations (Prix, etc.) - Ajoute ces propriétés dans ton ASSETS si besoin
         const price = document.createElement("div");
         price.className = "price";
-        price.innerText = asset.price ? `${asset.price}G` : "Gratuit";
+        price.innerText = asset[0].cost[asset[0][level - 1]];
 
         const name = document.createElement("div");
         name.style.fontSize = "10px";
@@ -139,7 +140,7 @@ export function drawBuildableBuildings(list_buildable) {
         const description = document.createElement("div");
         description.className = "desc";
         // On affiche la description, ou un message par défaut si elle manque
-        description.innerText = asset.desc || "J'aime bcp les tours d'archer et les tomates\n saucisess \n awooo";
+        description.innerText = asset[1] || "J'aime bcp les tours d'archer et les tomates\n saucisess \n awooo";
 
         // Assemblage
         item.appendChild(img);
@@ -190,6 +191,5 @@ export function draw() {
     draw_entities(state.heros);
 
     // A changer avec les vrais batiments constructibles 
-    const mesBatiments = ["wallB", "wallI", "wallT", "wallE"]; 
-    drawBuildableBuildings(mesBatiments);
+    drawBuildableBuildings(getPlaceableBuildings());
 }
