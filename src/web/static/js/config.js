@@ -25,7 +25,9 @@ export const ASSETS = {
   "wallBIE":  {type: "wall", src: "./assets/tiles/wallBIE.png",  img: null, color: "yellow"},
   "wallBTE":  {type: "wall", src: "./assets/tiles/wallBTE.png",  img: null, color: "yellow"},
   "wallITE":  {type: "wall", src: "./assets/tiles/wallITE.png",  img: null, color: "yellow"},
-  "wallBITE": {type: "wall", src: "./assets/tiles/wallBITE.png", img: null, color: "yellow"}
+  "wallBITE": {type: "wall", src: "./assets/tiles/wallBITE.png", img: null, color: "yellow"},
+
+  "Explosive Trap": { type: "trap", src: "./assets/entities/turtle-01.png", img: null, color: "orange" },
 };
 
 // Pre-load images logic

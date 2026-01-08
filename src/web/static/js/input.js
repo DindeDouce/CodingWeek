@@ -25,12 +25,11 @@ export function initInput(onStartGame) {
         const mouseX = (event.clientX - rect.left) * scaleX;
         const mouseY = (event.clientY - rect.top) * scaleY;
         // Debug: verify scaling
-        console.debug('Canvas sizes', { css: { w: rect.width, h: rect.height }, pixel: { w: canvas.width, h: canvas.height }, scaleX, scaleY, mouseX, mouseY });
+        //console.debug('Canvas sizes', { css: { w: rect.width, h: rect.height }, pixel: { w: canvas.width, h: canvas.height }, scaleX, scaleY, mouseX, mouseY });
 
         // --- MENU LOGIC ---
         if (inMenu) {
             const cards = getMenuCards();
-                console.log("Menu click:", { mouseX, mouseY, cardsCount: cards.length });
             if (cards.length > 0) {
                 for (const card of cards) {
                     const area = card._card;

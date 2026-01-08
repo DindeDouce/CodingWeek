@@ -80,14 +80,14 @@ export async function getPlaceableBuildings(x, y) {
         
         // --- LOGGING ONLY ---
         //console.log(`Current Gold: ${state.gold}`);
-        console.log(`Placeable at [${x},${y}]:`);
-
+        //console.log(`Placeable at [${x},${y}]:`);
+/* 
         if (buildings.length > 0) {
             console.table(buildings); 
             // console.log(JSON.stringify(buildings, null, 2)); // Uncomment for raw text
         } else {
             console.log("No buildings available (Array is empty).");
-        }
+        } */
         
         // Update the global shared list
         update_placeable_buildings(buildings);

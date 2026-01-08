@@ -79,6 +79,7 @@ function draw_asset(asset, gridX, gridY) {
         }
         ctx.drawImage(asset.img, px, py, TILE_SIZE, TILE_SIZE);
     } else {
+        console.warn(`Asset image missing or failed to load for key: ${asset.src}`);
         ctx.fillStyle = asset.color || "magenta";
         ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
     }
@@ -87,8 +88,10 @@ function draw_asset(asset, gridX, gridY) {
 function draw_entities(list) {
     if (!list) return;
     list.forEach(entity => {
-        const asset = ASSETS[entity.name];
-        if (asset) draw_asset(asset, entity.position[1], entity.position[0]);
+        // Fallback to generic building sprite if specific asset is missing
+        const asset = ASSETS[entity?.name] || (entity && Object.prototype.hasOwnProperty.call(entity, 'level') ? ASSETS['building'] : null);
+        if (!asset) return;
+        draw_asset(asset, entity.position[1], entity.position[0]);
     });
 }
 
@@ -293,5 +296,15 @@ export function draw() {
     draw_entities(state.monsters);  
     draw_entities(state.heros);
     drawGameInfo();
+    // Highlight selected tile when catalog is open
+    if (state.selectedPos && Array.isArray(placeable_buildings) && placeable_buildings.length > 0) {
+        const { x, y } = state.selectedPos;
+        ctx.save();
+        ctx.strokeStyle = '#ff0000';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([6, 4]);
+        ctx.strokeRect(x * TILE_SIZE + 1.5, y * TILE_SIZE + 1.5, TILE_SIZE - 3, TILE_SIZE - 3);
+        ctx.restore();
+    }
     
 }

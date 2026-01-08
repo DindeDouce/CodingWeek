@@ -31,7 +31,6 @@ async function init() {
             
 
     const gameLoop = async (currentTime) => {
-        console.log("state.time_until_next_wave:", state.time_until_next_wave, "state.state:", state.state); 
         // Decrease countdown every second during building phase
         if (!state.finished && state.state === 0) {
             if (currentTime - lastCountdownTime >= COUNTDOWN_INTERVAL) {
@@ -42,7 +41,7 @@ async function init() {
             }
         }
         if ((!state.finished) && ((state.state === 1 && currentTime - lastAdvanceTime >= ADVANCE_INTERVAL) || (state.time_until_next_wave <= 0 && state.state === 0))) {
-            console.log("Advancing game state...");
+            console.log("buildings", state.buildings);
             await advence_state();
             state.state = 0;
             lastAdvanceTime = currentTime;

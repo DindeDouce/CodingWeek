@@ -94,8 +94,8 @@ def placer(G: Dict[Any, Any]):
     # Expects a dict with: {"game": <state>, "building": <name>, "x": int, "y": int}
     g: Game_instance = dict_to_instance(G.get("game"))
     building_name = G.get("building")
-    x = G.get("x")
-    y = G.get("y")
+    x = G.get("y")
+    y = G.get("x")
 
     if building_name is None or x is None or y is None:
         return to_dict(g)

@@ -34,8 +34,6 @@ export function updateGlobalState(newData) {
 }
 
 async function add_to_nexts(){
-    console.log("ADD TO NEXTS_NEXTS")
-
     let state_copy =  structuredClone(state)
 
 
@@ -58,20 +56,13 @@ async function add_to_nexts(){
     }
     const res = await response.json()
     next_nexts.splice(0,next_nexts.length,...res.changes)
-    console.log("LENGTH TEST:",next_nexts,next_nexts.length)
 }
 
 function switch_nexts(){
-    console.log("SWITCH")
     nexts.splice(0,nexts.length,...next_nexts)
-    console.log("LENGTH NEXT",nexts,nexts.length)
 }
 
 export async function advence_state(){
-    console.log("NEXTS",nexts,nexts.length)
-    console.log("NEXTS_NEXTS",next_nexts,next_nexts.length)
-    console.log(nextTick)
-
 
     if (HasChanged){
         nexts.length = 0
@@ -106,30 +97,19 @@ export async function advence_state(){
         throw new Error(`nextTick (${nextTick}) out of bounds for nexts (length ${nexts.length})`);
     }
     
-    console.log("UPDATED_WITH:",nextTick)
     update_with_tick(state, nextTick)
     nextTick++
 }
 
 export function update_with_tick(st, next_i){
-    console.log("UPDATE")
-    console.log("BBBBBBBBBBBBBBBBBBBBB:",st.finished)
     st.buildings =   nexts[next_i].buildings
-    console.log("BBBBBBBBBBBBBBBBBBBBB:",st.finished)
     st.heros =       nexts[next_i].heros
-    console.log("BBBBBBBBBBBBBBBBBBBBB:",st.finished)
     st.monsters =    nexts[next_i].monsters
-    console.log("BBBBBBBBBBBBBBBBBBBBB:",st.finished)
     st.treasure =    nexts[next_i].treasure
-    console.log("BBBBBBBBBBBBBBBBBBBBB:",st.finished)
     st.heros_left_to_spawn = nexts[next_i].heros_left_to_spawn
-    console.log("BBBBBBBBBBBBBBBBBBBBB:",st.finished)
     st.state = nexts[next_i].state
-    console.log("BBBBBBBBBBBBBBBBBBBBB:",st.finished)
     st.finished = nexts[next_i].finished
-    console.log("BBBBBBBBBBBBBBBBBBBBB:",st.finished)
     st.won = nexts[next_i].won
-    console.log("BBBBBBBBBBBBBBBBBBBBB:",st.finished)
     return st
 }
 
@@ -149,18 +129,11 @@ export function drawBuildableBuildings() {
     const grid = document.getElementById("catalog-grid");
     if (!grid) return;
 
-    console.log("buildings!!!!!!!! apagnan")
-
     // On vide le catalogue actuel avant de le redessiner
     grid.innerHTML = "";
-    console.log("batiments !!! ");
-    console.log(placeable_buildings);
-
 
     placeable_buildings.forEach((building) => {
 
-        console.log("batiments :3 :");
-        console.log(building);
         // Création de l'élément conteneur
         const item = document.createElement("div");
         item.className = "catalog-item";
@@ -231,6 +204,10 @@ export function drawBuildableBuildings() {
                 if (!response.ok) throw new Error(`Server Error: ${response.status}`);
                 const newData = await response.json();
                 updateGlobalState(newData);
+                // Clear selection and close catalog after successful purchase
+                state.selectedPos = null;
+                placeable_buildings.length = 0;
+                drawBuildableBuildings();
             } catch (error) {
                 console.error('Failed to place building:', error);
             }
