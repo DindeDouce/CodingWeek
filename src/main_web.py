@@ -12,7 +12,7 @@ app = FastAPI()
 
 
 
-NB_GENS = 10
+NB_GENS = 20
 
 def prepare_json(g: Game_instance):
     res = {"base": to_dict(g)}
