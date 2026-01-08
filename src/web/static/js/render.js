@@ -5,6 +5,26 @@ import { transform_mat } from './transform_mat.js';
 let canvas;
 let ctx;
 
+let MAP_LIST = [];
+const TILE_PREVIEW_COLORS = {
+    void: "#2c3e50",
+    wall: "#7f8c8d",
+    floor: "#95a5a6",
+    building: "#3498db",
+    treasure: "#f1c40f",
+    entrance: "#e74c3c"
+};
+
+
+export function getMenuCards() {
+    return MAP_LIST;
+}
+
+let hoveredStaticButtonId = null;
+export function setHoveredStaticButton(id) {
+    hoveredStaticButtonId = id;
+}
+
 // Define Menu Buttons here so we can draw them and click them
 export const MENU_CONFIG = {
     width: 800,
@@ -33,6 +53,17 @@ export function loadAssets() {
         }
     }
     return Promise.all(promises);
+}
+
+export async function loadMapList() {
+    try {
+        const resp = await fetch('/list-maps');
+        if (!resp.ok) throw new Error('Failed to load map list');
+        MAP_LIST = await resp.json();
+    } catch (err) {
+        console.error('Error loading map list', err);
+        MAP_LIST = [];
+    }
 }
 
 function draw_asset(asset, gridX, gridY) {
@@ -66,8 +97,15 @@ function setupCanvas() {
 
     // Determine size based on state
     if (inMenu) {
-        w = MENU_CONFIG.width;
-        h = MENU_CONFIG.height;
+        const cardsPerRow = 3;
+        const cardW = 220;
+        const cardH = 200;
+        const startX = 80;
+        const startY = 140;
+        const gap = 30;
+        const rows = Math.max(1, Math.ceil(MAP_LIST.length / cardsPerRow));
+        w = Math.max(MENU_CONFIG.width, startX * 2 + cardsPerRow * cardW + (cardsPerRow - 1) * gap);
+        h = Math.max(MENU_CONFIG.height, startY + rows * cardH + (rows - 1) * gap + 40);
     } else {
         // Game size
         if (!state.grid || state.grid.length === 0) return;
@@ -105,22 +143,82 @@ export function drawMainMenu() {
     ctx.fillStyle = "#ecf0f1";
     ctx.font = "40px Arial";
     ctx.textAlign = "center";
-    ctx.fillText("TOWER DEFENSE", canvas.width / 2, 100);
+    ctx.fillText("TOWER DEFENSE", canvas.width / 2, 80);
 
-    // Draw Buttons
-    ctx.font = "20px Arial";
-    MENU_CONFIG.buttons.forEach(btn => {
-        // Box
-        ctx.fillStyle = "#e67e22";
-        ctx.fillRect(btn.x, btn.y, btn.w, btn.h);
-        // Border
-        ctx.strokeStyle = "#d35400";
-        ctx.lineWidth = 2;
-        ctx.strokeRect(btn.x, btn.y, btn.w, btn.h);
-        // Text
-        ctx.fillStyle = "white";
-        ctx.fillText(btn.label, btn.x + btn.w / 2, btn.y + 32);
-    });
+    // If dynamic map list is available, render cards; otherwise fallback to static buttons
+    if (MAP_LIST && MAP_LIST.length > 0) {
+        const cardsPerRow = 3;
+        const cardW = 220;
+        const cardH = 200;
+        const startX = 80;
+        const startY = 140;
+        const gap = 30;
+        ctx.font = "16px Arial";
+        ctx.textAlign = "center";
+
+        MAP_LIST.forEach((map, idx) => {
+            const row = Math.floor(idx / cardsPerRow);
+            const col = idx % cardsPerRow;
+            const x = startX + col * (cardW + gap);
+            const y = startY + row * (cardH + gap);
+
+            // Card background
+            const isHover = !!map._hover;
+            ctx.fillStyle = isHover ? "#3b536b" : "#34495e";
+            ctx.fillRect(x, y, cardW, cardH);
+            ctx.strokeStyle = isHover ? "#ffd166" : "#f39c12";
+            ctx.lineWidth = isHover ? 3 : 2;
+            ctx.strokeRect(x, y, cardW, cardH);
+
+            
+
+            // Map name
+            ctx.fillStyle = isHover ? "#ffffff" : "#ecf0f1";
+            ctx.fillText(map.name || `Level ${map.id}`, x + cardW / 2, y + 22);
+            ctx.font = "12px Arial";
+            ctx.fillText(`Waves: ${map.nb_waves ?? 'N/A'}`, x + cardW / 2, y + 40);
+
+            // Preview grid
+            const previewSize = 140;
+            const grid = map.grid || [];
+            const rows = grid.length;
+            const cols = rows > 0 ? grid[0].length : 0;
+            const cellSize = rows && cols ? Math.min(previewSize / rows, previewSize / cols) : 0;
+            const offsetX = x + (cardW - cellSize * cols) / 2;
+            const offsetY = y + 50;
+
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    const key = grid[r][c];
+                    const color = TILE_PREVIEW_COLORS[key] || "#7f8c8d";
+                    ctx.fillStyle = color;
+                    ctx.fillRect(offsetX + c * cellSize, offsetY + r * cellSize, cellSize, cellSize);
+                }
+            }
+
+            // Store clickable area on the card for input handling
+            map._card = { x, y, w: cardW, h: cardH };
+            if (isHover) {
+                ctx.font = "12px Arial";
+                ctx.fillStyle = "#ecf0f1";
+                ctx.fillText("Click to start", x + cardW / 2, y + cardH - 12);
+            }
+        });
+    } else {
+        ctx.font = "20px Arial";
+        ctx.textAlign = "center";
+        MENU_CONFIG.buttons.forEach(btn => {
+            const isHover = hoveredStaticButtonId === btn.id;
+            ctx.fillStyle = isHover ? "#f39c12" : "#e67e22";
+            ctx.fillRect(btn.x, btn.y, btn.w, btn.h);
+            ctx.strokeStyle = isHover ? "#ffd166" : "#d35400";
+            ctx.lineWidth = isHover ? 3 : 2;
+            ctx.strokeRect(btn.x, btn.y, btn.w, btn.h);
+            
+            ctx.fillStyle = "white";
+            ctx.fillText(btn.label, btn.x + btn.w / 2, btn.y + 32);
+        });
+    }
 }
 
 export function drawBuildableBuildings() {

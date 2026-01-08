@@ -1,4 +1,4 @@
-import { draw, loadAssets } from './render.js';
+import { draw, loadAssets, loadMapList } from './render.js';
 import { startGame } from './network.js';
 import { initInput } from './input.js'; // <--- 1. Import this
 import { state, advence_state  } from './state.js';
@@ -18,6 +18,7 @@ async function init() {
 
     console.log("Preloading images...");
     await loadAssets();
+    await loadMapList();
     
     console.log("Assets loaded. Displaying Main Menu.");
     

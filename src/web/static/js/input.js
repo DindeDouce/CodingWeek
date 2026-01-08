@@ -1,7 +1,7 @@
 import { TILE_SIZE } from './config.js';
 import { getPlaceableBuildings } from './network.js'; 
 import { inMenu } from './state.js'; 
-import { MENU_CONFIG } from './render.js'; 
+import { getMenuCards, MENU_CONFIG, setHoveredStaticButton } from './render.js'; 
 
 // We accept a callback function: onStartGame
 export function initInput(onStartGame) {
@@ -9,26 +9,41 @@ export function initInput(onStartGame) {
 
     document.addEventListener("click", (event) => {
         const canvas = document.querySelector("canvas");
-        if (!canvas || event.target !== canvas) return;
+            if (!canvas) return;
 
         const rect = canvas.getBoundingClientRect();
-        const mouseX = event.clientX - rect.left;
-        const mouseY = event.clientY - rect.top;
+        const scaleX = canvas.width / rect.width;
+        const scaleY = canvas.height / rect.height;
+        const mouseX = (event.clientX - rect.left) * scaleX;
+        const mouseY = (event.clientY - rect.top) * scaleY;
+        // Debug: verify scaling
+        console.debug('Canvas sizes', { css: { w: rect.width, h: rect.height }, pixel: { w: canvas.width, h: canvas.height }, scaleX, scaleY, mouseX, mouseY });
 
         // --- MENU LOGIC ---
         if (inMenu) {
-            MENU_CONFIG.buttons.forEach(btn => {
-                if (mouseX >= btn.x && mouseX <= btn.x + btn.w &&
-                    mouseY >= btn.y && mouseY <= btn.y + btn.h) {
-                    
-                    console.log(`Menu Clicked: Level ${btn.id}`);
-                    
-                    // CALL THE CALLBACK provided by main.js
-                    if (onStartGame) {
-                        onStartGame(btn.id);
+            const cards = getMenuCards();
+                console.log("Menu click:", { mouseX, mouseY, cardsCount: cards.length });
+            if (cards.length > 0) {
+                for (const card of cards) {
+                    const area = card._card;
+                    if (!area) continue;
+                    const hit = mouseX >= area.x && mouseX <= area.x + area.w && mouseY >= area.y && mouseY <= area.y + area.h;
+                    if (hit) {
+                        console.log("Starting level", card.id, card.name);
+                        if (onStartGame) onStartGame(card.id);
+                        break;
                     }
                 }
-            });
+            } else {
+                // Fallback: static buttons
+                MENU_CONFIG.buttons.forEach(btn => {
+                    const hit = mouseX >= btn.x && mouseX <= btn.x + btn.w && mouseY >= btn.y && mouseY <= btn.y + btn.h;
+                    if (hit) {
+                        console.log(`Menu Clicked: Level ${btn.id}`);
+                        if (onStartGame) onStartGame(btn.id);
+                    }
+                });
+            }
             return;
         }
 
@@ -36,5 +51,39 @@ export function initInput(onStartGame) {
         const gridX = Math.floor(mouseX / TILE_SIZE);
         const gridY = Math.floor(mouseY / TILE_SIZE);
         getPlaceableBuildings(gridX, gridY);
+    });
+
+    // Hover handling
+    document.addEventListener("mousemove", (event) => {
+        const canvas = document.querySelector("canvas");
+        if (!canvas) return;
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = canvas.width / rect.width;
+        const scaleY = canvas.height / rect.height;
+        const mouseX = (event.clientX - rect.left) * scaleX;
+        const mouseY = (event.clientY - rect.top) * scaleY;
+
+        if (inMenu) {
+            const cards = getMenuCards();
+            let hovering = false;
+            if (cards.length > 0) {
+                for (const card of cards) {
+                    const area = card._card;
+                    if (!area) { card._hover = false; continue; }
+                    const hit = mouseX >= area.x && mouseX <= area.x + area.w && mouseY >= area.y && mouseY <= area.y + area.h;
+                    card._hover = hit;
+                    if (hit) hovering = true;
+                }
+                setHoveredStaticButton(null);
+            } else {
+                let hoveredId = null;
+                for (const btn of MENU_CONFIG.buttons) {
+                    const hit = mouseX >= btn.x && mouseX <= btn.x + btn.w && mouseY >= btn.y && mouseY <= btn.y + btn.h;
+                    if (hit) { hoveredId = btn.id; hovering = true; break; }
+                }
+                setHoveredStaticButton(hoveredId);
+            }
+            canvas.style.cursor = hovering ? 'pointer' : 'default';
+        }
     });
 }

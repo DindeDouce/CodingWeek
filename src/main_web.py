@@ -1,8 +1,10 @@
-from typing import Any,Dict
+from typing import Any,Dict, List
 from fastapi import FastAPI, Request
 from pydantic import BaseModel
 from fastapi.staticfiles import StaticFiles
-from .web.to_dict import to_dict, only_change
+from os import listdir
+from os.path import isfile, join
+from .web.to_dict import to_dict, only_change, tiles_types_to_num
 from .web.recreator import  dict_to_instance
 from .core.level import import_map, import_map_from_index
 from .core.game_instance import Game_instance, GAME_PHASE
@@ -45,6 +47,24 @@ def get_start_game(id: int):
 def get_map_info(id: int):
     d = to_dict(Game_instance(import_map_from_index("data/maps", id)))
     return {"grid": d["grid"], "nb_waves": len(d["waves"])}
+
+
+@app.get("/list-maps")
+def list_maps():
+    maps_dir = "data/maps"
+    files = [f for f in listdir(maps_dir) if isfile(join(maps_dir, f))]
+    files.sort()
+    result: List[Dict[str, Any]] = []
+    for idx, fname in enumerate(files):
+        lvl = import_map(join(maps_dir, fname))
+        grid = [[tiles_types_to_num(tile.type) for tile in row] for row in lvl.grid]
+        result.append({
+            "id": idx,
+            "name": lvl.name,
+            "grid": grid,
+            "nb_waves": len(lvl.waves)
+        })
+    return result
 
 
 
