@@ -14,13 +14,23 @@ export const state = {
     won: false,
 };
 
-export const placeable_buildings = []
+// Controls if we are in the Menu or the Game
+// Must be 'let' so we can change it, and 'true' so we start on the menu.
+export let inMenu = true; 
 
-// Updates state with whatever data the server sent
+export function setInMenu(value) {
+    inMenu = value;
+}
+
+export const placeable_buildings = [];
+
 export function updateGlobalState(newData) {
    Object.assign(state, newData);
 }
 
 export function update_placeable_buildings(newData){
-    Object.assign(placeable_buildings, newData)
+    placeable_buildings.length = 0;
+    if (Array.isArray(newData)) {
+        placeable_buildings.push(...newData);
+    }
 }

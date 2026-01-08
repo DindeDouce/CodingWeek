@@ -1,7 +1,6 @@
-import { updateGlobalState, state, update_placeable_buildings } from './state.js';
+import { updateGlobalState, state, update_placeable_buildings, setInMenu } from './state.js';
 import { draw, loadAssets } from './render.js';
 
-// 1. GET: Fetch initial game state from server
 export async function startGame(mapId) {
     try {
         console.log("Loading assets...");
@@ -17,6 +16,11 @@ export async function startGame(mapId) {
 
         const data = await response.json();
         updateGlobalState(data);
+
+        // --- IMPORTANT: Tell state we are no longer in menu ---
+        setInMenu(false); 
+        // -----------------------------------------------------
+
         draw();
         
         console.log("Game started successfully.");
