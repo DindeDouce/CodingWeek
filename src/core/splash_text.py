@@ -1,4 +1,4 @@
-SPLASH_PATH = "../data/splash_text.txt"
+SPLASH_PATH = "./data/splash_text.txt"
 
 def get_random_splash_text() -> str:
     from random import choice 

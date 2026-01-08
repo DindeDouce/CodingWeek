@@ -113,7 +113,7 @@ def main(stdscr: curses.window) -> None:
                         flag = True
 
                     if flag:
-                        level = import_map_from_index("../data/maps", selection_index)
+                        level = import_map_from_index("./data/maps", selection_index)
 
                     if key == ord('\n'):
                         game_instance = Game_instance(level)
