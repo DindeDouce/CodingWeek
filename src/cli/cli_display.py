@@ -37,7 +37,10 @@ BUILD_TITLE_TEXT = "* Build *"
 
 def display_char(stdscr: curses.window, p: Pos, char: str, color: int = DEFAULT_COLOR, origin: Pos = GAME_ORIGIN) -> None:
     """Display a single character on the screen."""
-    stdscr.addstr(p.x + origin.x, p.y + origin.y, char, curses.color_pair(color))
+    try:
+        stdscr.addstr(p.x + origin.x, p.y + origin.y, char, curses.color_pair(color))
+    except:
+        return
 
 
 def display_tile(stdscr: curses.window, p: Pos, tile: Tile, origin: Pos = GAME_ORIGIN, char: str = ' ', color: int = -1) -> None:
@@ -49,9 +52,11 @@ def display_tile(stdscr: curses.window, p: Pos, tile: Tile, origin: Pos = GAME_O
         color = color if color != -1 else TYPE_TO_COLOR[tile.type]
         if tile.type == TILES_TYPES.TREASURE:
             char = "x"
-
-    stdscr.addstr(np.x, np.y, char, curses.color_pair(color))
-
+    try:
+        stdscr.addstr(np.x, np.y, char if char != ' ' else tile.ascii, curses.color_pair(color))
+    except:
+        return
+    
 def display_buildings(stdscr: curses.window, buildings: list[Building], game_instance: Game_instance) -> None:
     """Display all buildings on the screen."""
     for b in buildings:
