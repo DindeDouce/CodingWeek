@@ -30,7 +30,7 @@ export function setInMenu(value) {
 export const placeable_buildings = [];
 
 export function updateGlobalState(newData) {
-   Object.assign(state, newData);
+    Object.assign(state, newData);
 }
 
 async function add_to_nexts(){

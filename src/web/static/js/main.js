@@ -16,7 +16,7 @@ async function init() {
 
     initInput(handleLevelSelection); 
 
-    console.log("Preloading images...");
+    //console.log("Preloading images...");
     await loadAssets();
     await loadMapList();
     

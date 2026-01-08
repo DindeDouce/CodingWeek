@@ -3,10 +3,10 @@ import { draw, loadAssets } from './render.js';
 
 export async function startGame(mapId) {
     try {
-        console.log("Loading assets...");
+        //console.log("Loading assets...");
         await loadAssets(); 
         
-        console.log(`Fetching game map: ${mapId}...`);
+        //console.log(`Fetching game map: ${mapId}...`);
         const response = await fetch(`/get-startup-game/${mapId}`, {
             method: "GET",
             headers: { "Accept": "application/json" }
@@ -23,7 +23,7 @@ export async function startGame(mapId) {
 
         draw();
         
-        console.log("Game started successfully.");
+        //console.log("Game started successfully.");
 
     } catch (error) {
         console.error("Failed to start game:", error);
@@ -33,7 +33,7 @@ export async function startGame(mapId) {
 // 2. POST: Send the current state back to the server
 export async function sendUpdate() {
     try {
-        console.log("Sending state to server...");
+        //console.log("Sending state to server...");
 
         const response = await fetch(`/update-game-state`, {
             method: "POST", 
@@ -78,7 +78,7 @@ export async function getPlaceableBuildings(x, y) {
         const buildings = await response.json();
         
         // --- LOGGING ONLY ---
-        console.log(`Current Gold: ${state.gold}`);
+        //console.log(`Current Gold: ${state.gold}`);
         console.log(`Placeable at [${x},${y}]:`);
 
         if (buildings.length > 0) {

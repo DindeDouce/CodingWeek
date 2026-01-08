@@ -220,7 +220,7 @@ export function drawMainMenu() {
         });
     }
 }
-
+ 
 export function drawBuildableBuildings() {
     const grid = document.getElementById("catalog-grid");
     if (!grid) return;
@@ -332,10 +332,10 @@ export function draw() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
     if (state.grid) {
-        state.grid = transform_mat(state.grid); 
-        for (let y = 0; y < state.grid.length; y++) {
-            for (let x = 0; x < state.grid[y].length; x++) {
-                const tileKey = state.grid[y][x]; 
+        const to_draw = transform_mat(state.grid); 
+        for (let y = 0; y < to_draw.length; y++) {
+            for (let x = 0; x < to_draw[y].length; x++) {
+                const tileKey = to_draw[y][x]; 
                 const asset = ASSETS[tileKey];
                 if (asset) draw_asset(asset, x, y);
             }

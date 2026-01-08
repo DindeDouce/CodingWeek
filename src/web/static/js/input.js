@@ -8,6 +8,7 @@ export function initInput(onStartGame) {
     console.log("Input system initialized.");
 
     document.addEventListener("click", (event) => {
+        console.log("NEW CLICK ____ \n\n\n ____NEW CLICK")
         const canvas = document.querySelector("canvas");
             if (!canvas) return;
 
