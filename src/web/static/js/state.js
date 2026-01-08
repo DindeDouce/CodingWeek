@@ -16,7 +16,7 @@ export const state = {
 
 const nexts = []
 const next_nexts = []
-export let nextTick
+export let nextTick = 0
 export let HasChanged = false
 // Updates state with whatever data the server sent
 // Controls if we are in the Menu or the Game
@@ -34,9 +34,17 @@ export function updateGlobalState(newData) {
 }
 
 async function add_to_nexts(){
+    console.log("ADD TO NEXTS_NEXTS")
+
     let state_copy =  structuredClone(state)
-    state_copy = update_with_tick(state_copy,nexts[nexts.length-1])
-    const reponse = await fetch("127.0.0.1:8000/game-update",{
+
+
+    if (nexts.length != 0){
+        state_copy = update_with_tick(state_copy, nexts.length - 1)
+    }
+
+
+    const response = await fetch("http://127.0.0.1:8000/game-update", {
         method: 'POST',
         headers: {
         'Content-Type': 'application/json'
@@ -44,41 +52,67 @@ async function add_to_nexts(){
       body: JSON.stringify(state_copy)
     })
 
-    if (!reponse.ok){
+
+    if (!response.ok){
         throw new Error(`Response status: ${response.status}`);
     }
-    const res = await reponse.json()
+    const res = await response.json()
     next_nexts.splice(0,next_nexts.length,...res.changes)
+    console.log("LENGTH TEST:",next_nexts,next_nexts.length)
 }
 
 function switch_nexts(){
+    console.log("SWITCH")
     nexts.splice(0,nexts.length,...next_nexts)
+    console.log("LENGTH NEXT",nexts,nexts.length)
 }
 
 export async function advence_state(){
+    console.log("NEXTS",nexts,nexts.length)
+    console.log("NEXTS_NEXTS",next_nexts,next_nexts.length)
+    console.log(nextTick)
+
+
     if (HasChanged){
         nexts.length = 0
         await add_to_nexts()
         switch_nexts()
         HasChanged = false
     }
+
     if (state.finished === true){
         return
     }
-    if (nextTick === (nexts.length - 10)){
-        add_to_nexts()
-    }
-    if (nextTick == nexts.length){
+    
+    // Check if we need to reset and fetch more ticks
+    if (nextTick >= nexts.length){
+        if (next_nexts.length == 0){
+            await add_to_nexts()
+        }
         switch_nexts()
         nextTick = 0
     }
-    if (nexts.length === 0){
-        throw new Error(`Response status: ${response.status}`);
+    
+    // Prefetch if running low on ticks
+    if (nextTick === (nexts.length - 10)){
+        await add_to_nexts()
     }
-    update_with_tick(state,nextTick)
+    
+    if (nexts.length === 0){
+        throw new Error(`No tick data available`);
+    }
+    
+    if (nextTick >= nexts.length){
+        throw new Error(`nextTick (${nextTick}) out of bounds for nexts (length ${nexts.length})`);
+    }
+    
+    console.log("UPDATED_WITH:",nextTick)
+    update_with_tick(state, nextTick)
+    nextTick++
 }
 
-export function update_with_tick(st,next_i){
+export function update_with_tick(st, next_i){
+    console.log("UPDATE")
     st.buildings =   nexts[next_i].buildings
     st.heros =       nexts[next_i].heros
     st.monsters =    nexts[next_i].monsters

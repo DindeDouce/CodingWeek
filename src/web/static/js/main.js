@@ -8,13 +8,12 @@ import { state, advence_state  } from './state.js';
 async function init() {
     console.log("Initializing Application...");
     
-    // 1. Define what happens when a level is chosen
-    const handleLevelSelection = (levelId) => {
+    const handleLevelSelection = async (levelId) => {
         console.log(`Main.js received request to start Level ${levelId}`);
-        startGame(levelId);
+        await startGame(levelId);
+        state.time_until_next_wave = 0;
     };
 
-    // 2. Pass that logic to the input system
     initInput(handleLevelSelection); 
 
     console.log("Preloading images...");
@@ -22,16 +21,17 @@ async function init() {
     
     console.log("Assets loaded. Displaying Main Menu.");
     
-    await startGame(1);
-
-    // Game loop with timed state advancement
     let lastAdvanceTime = 0;
     const ADVANCE_INTERVAL = 500; // 0.5 seconds in milliseconds
-    
-    state.state = 1;
+
+            
+
     const gameLoop = async (currentTime) => {
-        if (state.state === 1 && currentTime - lastAdvanceTime >= ADVANCE_INTERVAL) {
+        console.log("state.time_until_next_wave:", state.time_until_next_wave, "state.state:", state.state); 
+        if ((!state.finished) && (state.state === 1 && currentTime - lastAdvanceTime >= ADVANCE_INTERVAL) || (state.time_until_next_wave <= 0 && state.state === 0)) {
+            console.log("Advancing game state...");
             await advence_state();
+            state.state = 0;
             lastAdvanceTime = currentTime;
         }
         draw();
