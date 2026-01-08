@@ -21,6 +21,7 @@ def prepare_json(g: Game_instance):
     for _ in range(NB_GENS):
         g.update()
         if g.state == GAME_PHASE.BUILDING_PHASE:
+            change.append(only_change(g))
             res["changes"] = change
             return res 
         change.append(only_change(g))
