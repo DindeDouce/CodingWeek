@@ -30,3 +30,7 @@ class TestMaps(unittest.TestCase):
             self.assertEqual(len(level.grid), X_MAX, f"Map file {map_files[index]} has incorrect number of rows.")
             for row in level.grid:
                 self.assertEqual(len(row), Y_MAX, f"Map file {map_files[index]} has incorrect number of columns in a row.")
+
+            # Check if entrance and treasure positions are within bounds
+            self.assertTrue(0 <= level.entrance.x < X_MAX and 0 <= level.entrance.y < Y_MAX, f"Map file {map_files[index]} has entrance out of bounds.")
+            self.assertTrue(0 <= level.treasure.x < X_MAX and 0 <= level.treasure.y < Y_MAX, f"Map file {map_files[index]} has treasure out of bounds.")

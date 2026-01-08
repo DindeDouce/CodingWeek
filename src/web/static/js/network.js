@@ -1,73 +1,63 @@
-import { updateGlobalState } from './state.js';
+import { updateGlobalState, state } from './state.js';
 import { draw } from './render.js';
+import { loadAssets } from './render.js';
 
-// --- SIMULATION CONFIG ---
-const TEST_MODE = true; // Set to false when you have a real server
-
-export async function sendUpdate(payload) {
-    if (TEST_MODE) {
-        // If testing, skip the real internet request and fake it
-        await mockServerDelay(100); // Fake a 100ms ping
-        const fakeData = generateFakeGameLoop();
+// 1. GET: Fetch initial game state from server
+export async function startGame(mapId) {
+    try {
+        console.log("Loading assets...");
+        await loadAssets(); // Wait for images before starting
         
-        updateGlobalState(fakeData);
+        console.log(`Fetching game map: ${mapId}...`);
+        // Note: Removing the domain allows it to work on localhost and 127.0.0.1
+        const response = await fetch(`/get-startup-game/${mapId}`, {
+            method: "GET",
+            headers: { "Accept": "application/json" }
+        });
+
+        if (!response.ok) throw new Error(`Server Error: ${response.status}`);
+
+        const data = await response.json();
+
+        // STORE: Save the server data into our local state
+        updateGlobalState(data);
+
+        // DRAW: Render the new state
         draw();
-    } else {
-        // Real Server Logic
-        try {
-            const response = await fetch("http://localhost:8000/game-update", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(payload)
-            });
-            const data = await response.json();
-            updateGlobalState(data);
-            draw();
-        } catch (err) {
-            console.error("Network Error:", err);
-        }
+        
+        console.log("Game started successfully.");
+
+    } catch (error) {
+        console.error("Failed to start game:", error);
     }
 }
 
-// --- FAKE SERVER LOGIC ---
-// This mimics what your Python/Node server would do
-function mockServerDelay(ms) {
-    return new Promise(resolve => setTimeout(resolve, ms));
-}
+// 2. POST: Send the current state back to the server
+export async function sendUpdate() {
+    try {
+        console.log("Sending state to server...");
 
-let tickCount = 0;
+        // Example: Sending the state to an endpoint (adjust URL as needed)
+        const response = await fetch(`/update-game-state`, {
+            method: "POST", // POST is used when sending data
+            headers: { 
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            },
+            // This turns your JS state object into a JSON string to send
+            body: JSON.stringify(state) 
+        });
 
-function generateFakeGameLoop() {
-    tickCount++;
-    
-    // Logic: Move hero in a square pattern based on tickCount
-    // 0-9: Right, 10-19: Down, 20-29: Left, 30-39: Up
-    let x = 1, y = 1;
-    const step = tickCount % 40;
-    
-    if (step < 10) x += step;
-    else if (step < 20) { x = 10; y += (step - 10); }
-    else if (step < 30) { x = 10 - (step - 20); y = 10; }
-    else { y = 10 - (step - 30); }
+        if (!response.ok) throw new Error(`Server Error: ${response.status}`);
 
-    return {
-        grid: [
-            // A simple 12x12 fake grid
-            [1,1,1,1,1,1,1,1,1,1,1,1],
-            [1,0,0,0,0,0,0,0,0,0,0,1],
-            [1,0,0,0,0,0,0,0,0,0,0,1],
-            [1,0,0,2,2,2,0,0,0,0,0,1],
-            [1,0,0,2,3,2,0,0,0,0,0,1],
-            [1,0,0,2,2,2,0,0,0,0,0,1],
-            [1,0,0,0,0,0,0,0,0,0,0,1],
-            [1,0,0,0,0,0,0,0,0,0,0,1],
-            [1,0,0,0,0,0,0,0,0,0,0,1],
-            [1,0,0,0,0,0,0,0,0,0,0,1],
-            [1,0,0,0,0,0,0,0,0,0,0,1],
-            [1,1,1,1,1,1,1,1,1,1,1,1]
-        ],
-        heros: [{ type: "hero", x: x, y: y }], // Moving hero
-        monsters: [{ type: "monster", x: 5, y: 5 }],
-        gold: 100 + tickCount
-    };
+        // If the server sends back a NEW state after processing:
+        const newData = await response.json();
+        
+        // Update and Redraw
+        updateGlobalState(newData);
+        draw();
+
+    } catch (error) {
+        console.error("Failed to send update:", error);
+    }
 }

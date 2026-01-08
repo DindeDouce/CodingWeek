@@ -11,6 +11,11 @@ from .core.utils_types import Pos
 app = FastAPI()
 
 
+<<<<<<< HEAD
+@app.get("/game-update/{num_gens}")
+def get_update(num_gens: int):
+    return to_dict(Game_instance(import_map("data/maps/map1.map")))
+=======
 
 NB_GENS = 10
 
@@ -31,6 +36,7 @@ def prepare_json(g: Game_instance):
 @app.post("/game-update")
 def get_update(Game:Dict[Any,Any]):
     return prepare_json(dict_to_instance(Game))
+>>>>>>> origin/tritri
 
 
 @app.get("/get-startup-game/{id}")

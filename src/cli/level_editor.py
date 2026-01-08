@@ -3,7 +3,7 @@ import time
 from enum import Enum, auto
 from ..core.utils_types import Pos
 from ..core.tiles import Tile, TILES_TYPES, MAP_TILE_LOOKUP
-from ..core.all_entities import ALL_ENTITYS
+from ..core.all_entities import ALL_ENTITIES
 from .cli_display import GAME_ORIGIN, display_tile, display_char, SCREEN_WIDTH
 from .cli_colors import init_colors, CURSOR_VALID_COLOR
 from .cli_logging import log_message
@@ -296,14 +296,14 @@ class LevelEditor:
         stdscr.addstr(4, 5, "═" * 50)
         stdscr.addstr(6, 5, "Available Enemies:")
 
-        for i, entity_class in enumerate(ALL_ENTITYS):
+        for i, entity_class in enumerate(ALL_ENTITIES):
             try:
                 stdscr.addstr(7 + i, 5, f"  {i + 1}. '{entity_class.ascii}' = {entity_class.__name__}")
             except:
                 pass
 
         try:
-            info_y = 7 + len(ALL_ENTITYS) + 2
+            info_y = 7 + len(ALL_ENTITIES) + 2
             stdscr.addstr(info_y, 5, "─" * 50)
             stdscr.addstr(info_y + 1, 5, f"Waves Created: {len(self.waves)}")
             stdscr.addstr(info_y + 2, 5, "Commands:")
@@ -424,8 +424,8 @@ class LevelEditor:
                 self.waves.pop()
         elif ord('1') <= key <= ord('9'):
             entity_idx = key - ord('1')
-            if entity_idx < len(ALL_ENTITYS):
-                entity_class = ALL_ENTITYS[entity_idx]
+            if entity_idx < len(ALL_ENTITIES):
+                entity_class = ALL_ENTITIES[entity_idx]
                 if not self.waves:
                     self.new_wave()
 

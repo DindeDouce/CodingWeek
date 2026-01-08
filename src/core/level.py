@@ -1,6 +1,6 @@
 from .tiles import Tile, ALL_TILES
 from .entity import Entity
-from .all_entities import ALL_ENTITYS
+from .all_entities import ALL_ENTITIES
 from os import listdir
 from os.path import isfile, join
 from .utils_types import Pos
@@ -20,7 +20,8 @@ def import_map(filename):
     grid = f[1]
     x = [list(lis) for lis in grid.split("\n")]
     res = []
-    tres_pos = Pos(0, 0)
+    entrance_pos = Pos(-1, -1)
+    tres_pos = Pos(-1, -1)
     i = 0
     j = 0
     for li in x:
@@ -48,7 +49,7 @@ def import_map(filename):
             tmp = m.split("-")
             monst_ascii = tmp[0]
             num_monst = tmp[1]
-            for M in ALL_ENTITYS:
+            for M in ALL_ENTITIES:
                 if M.ascii == monst_ascii:
                     res_wave_tmp[M] = int(num_monst)
                     break
