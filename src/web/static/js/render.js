@@ -1,12 +1,42 @@
 import { TILE_SIZE, ASSETS } from './config.js';
 import { state } from './state.js';
 
-// 1. Change from 'const' to 'let' so we can assign them later
 let canvas;
 let ctx;
 
 function pixel(x) {
     return x * TILE_SIZE;
+}
+
+// --- 1. ROBUST IMAGE LOADER ---
+export function loadAssets() {
+    const promises = [];
+    for (const key in ASSETS) {
+        const asset = ASSETS[key];
+        
+        // Only attempt load if src is defined
+        if (asset.src) {
+            const p = new Promise((resolve) => {
+                const img = new Image();
+                img.src = asset.src;
+                
+                // Success: Attach image to asset
+                img.onload = () => {
+                    asset.img = img;
+                    resolve();
+                };
+                
+                // Failure: Log error but resolve anyway (so game starts)
+                img.onerror = () => {
+                    console.error(`Failed to load image: ${asset.src} (using fallback color)`);
+                    asset.img = null; // Ensure it remains null
+                    resolve(); 
+                };
+            });
+            promises.push(p);
+        }
+    }
+    return Promise.all(promises);
 }
 
 function draw_asset(asset, gridX, gridY) {
@@ -15,12 +45,21 @@ function draw_asset(asset, gridX, gridY) {
     const px = pixel(gridX);
     const py = pixel(gridY);
 
-    if (asset.img) {
-        ctx.fillStyle = ASSETS[0].color;
-        ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
+    // --- 2. SAFETY CHECK FOR BROKEN IMAGES ---
+    // We only draw the image if it exists AND has loaded successfully (width > 0)
+    const isImageValid = asset.img && asset.img.complete && asset.img.naturalWidth > 0;
+
+    if (isImageValid) {
+        // Draw background floor first (for transparency)
+        if (ASSETS["void"] && ASSETS["void"].color) {
+            ctx.fillStyle = ASSETS["void"].color;
+            ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
+        }
+        
         ctx.drawImage(asset.img, px, py, TILE_SIZE, TILE_SIZE);
     } else {
-        ctx.fillStyle = asset.color;
+        // Fallback: Image is missing, broken, or loading -> Draw Color
+        ctx.fillStyle = asset.color || "magenta"; // Magenta makes errors obvious
         ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
         ctx.strokeStyle = "rgba(0,0,0,0.1)";
         ctx.strokeRect(px, py, TILE_SIZE, TILE_SIZE);
@@ -35,51 +74,50 @@ function draw_entities(list) {
     });
 }
 
-// 2. Helper function to create or resize the canvas
 function setupCanvas() {
-    // If no grid exists yet, we can't calculate size
     if (!state.grid || state.grid.length === 0) return;
 
     const gridHeight = state.grid.length;
     const gridWidth = state.grid[0].length;
     
-    // Calculate required pixel size
     const requiredWidth = gridWidth * TILE_SIZE;
     const requiredHeight = gridHeight * TILE_SIZE;
 
-    // Create canvas if it doesn't exist
     if (!canvas) {
         canvas = document.createElement("canvas");
-        document.body.appendChild(canvas); // Inject into HTML
+        document.body.appendChild(canvas);
         ctx = canvas.getContext("2d");
+        ctx.imageSmoothingEnabled = false; 
         console.log("Canvas created dynamically");
     }
 
-    // Resize only if dimensions changed (prevents flickering)
     if (canvas.width !== requiredWidth || canvas.height !== requiredHeight) {
         canvas.width = requiredWidth;
         canvas.height = requiredHeight;
-        console.log(`Canvas resized to: ${requiredWidth}x${requiredHeight}`);
     }
 }
 
-// The main draw function exported to the rest of the app
 export function draw() {
-    // 3. Setup/Resize canvas before drawing
     setupCanvas();
 
-    // Safety check: if canvas failed to create (e.g. no grid yet), stop
     if (!ctx) return; 
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    // console.log("Started drawing");
 
     // Draw Map
     if (state.grid) {
         for (let y = 0; y < state.grid.length; y++) {
             for (let x = 0; x < state.grid[y].length; x++) {
-                const tileId = state.grid[y][x];
-                draw_asset(ASSETS[tileId], x, y);
+                const tileKey = state.grid[y][x]; 
+                
+                const asset = ASSETS[tileKey];
+                
+                if (asset) {
+                    draw_asset(asset, x, y);
+                } else {
+                    // Prevent crash on unknown keys (like "entrance" before fix)
+                    // console.warn(`Missing asset for key: ${tileKey}`);
+                }
             }
         }
     }
