@@ -106,6 +106,7 @@ def dict_to_jewel(dict, entity_list: list[Entity]) -> Jewel:
     jewel_pose = Pos(dict["position"][0], dict["position"][1])
     new_jewel = Jewel(jewel_pose)
     new_jewel.carried = dict["carried"]
+    new_jewel.present = dict["present"]
     if new_jewel.carried:
         for entity in entity_list:
             if entity.position == jewel_pose:
