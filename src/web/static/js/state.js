@@ -118,8 +118,15 @@ export function update_placeable_buildings(newData){
 // 1. On vide le tableau actuel sans changer sa référence
     placeable_buildings.length = 0; 
     
-    // 2. On ajoute tous les éléments de newData dans le tableau vide
-    placeable_buildings.push(...newData);
+    // 2. Check if this is a single building (existing) or array of new buildings
+    // Server returns [building, description] for existing, [[b1, d1], [b2, d2], ...] for new
+    if (Array.isArray(newData) && newData.length === 2 && !Array.isArray(newData[0])) {
+        // Single existing building - mark it as existing
+        placeable_buildings.push([{...newData[0], isExisting: true}, newData[1]]);
+    } else if (Array.isArray(newData)) {
+        // Array of placeable buildings
+        placeable_buildings.push(...newData);
+    }
     
     // 3. IMPORTANT : On redessine le catalogue car les données ont changé
     drawBuildableBuildings();
@@ -133,6 +140,7 @@ export function drawBuildableBuildings() {
     grid.innerHTML = "";
 
     placeable_buildings.forEach((building) => {
+        const isExisting = building[0]?.isExisting === true;
 
         // Création de l'élément conteneur
         const item = document.createElement("div");
@@ -147,11 +155,19 @@ export function drawBuildableBuildings() {
         // Informations (Prix, etc.) - Ajoute ces propriétés dans ton ASSETS si besoin
         const price = document.createElement("div");
         price.className = "price";
-        price.innerText = "price: " + building[0].cost[building[0].level - 1];
+        
+        if (isExisting) {
+            // Show upgrade cost for existing buildings
+            const currentLevel = building[0].level || 1;
+            const upgradeCost = building[0].cost?.[currentLevel] || "Max";
+            price.innerText = upgradeCost !== "Max" ? "Upgrade: " + upgradeCost : "Max Level";
+        } else {
+            price.innerText = "price: " + building[0].cost[building[0].level - 1];
+        }
 
         const name = document.createElement("div");
         name.style.fontSize = "10px";
-        name.innerText = building[0].name;
+        name.innerText = building[0].name + (isExisting ? " (Lvl " + (building[0].level || 1) + ")" : "");
 
         
         const hp = document.createElement("div");
@@ -175,43 +191,128 @@ export function drawBuildableBuildings() {
         }
 
         // Interaction
-        item.onclick = async () => {
-            const selectedName = building[0]?.name;
-            console.log(`Bâtiment sélectionné : ${selectedName}`);
-            state.selectedBuilding = selectedName; // On stocke le choix dans l'état global
+        if (isExisting) {
+            // For existing buildings, show upgrade and delete buttons
+            const buttonContainer = document.createElement("div");
+            buttonContainer.style.display = "flex";
+            buttonContainer.style.gap = "8px";
+            buttonContainer.style.marginTop = "8px";
 
-            const pos = state.selectedPos;
-            if (!pos) {
-                console.warn('No grid position selected for placement.');
-                return;
+            const currentLevel = building[0].level || 1;
+            const isMaxLevel = building[0].cost?.[currentLevel] === undefined;
+
+            const upgradeBtn = document.createElement("button");
+            upgradeBtn.innerText = isMaxLevel ? "MAX" : "Upgrade";
+            upgradeBtn.style.flex = "1";
+            upgradeBtn.style.padding = "6px";
+            upgradeBtn.style.backgroundColor = isMaxLevel ? "#95a5a6" : "#27ae60";
+            upgradeBtn.style.color = "white";
+            upgradeBtn.style.border = "none";
+            upgradeBtn.style.borderRadius = "4px";
+            upgradeBtn.style.cursor = isMaxLevel ? "not-allowed" : "pointer";
+            upgradeBtn.style.transition = "background-color 0.2s";
+            upgradeBtn.disabled = isMaxLevel;
+            
+            if (!isMaxLevel) {
+                upgradeBtn.onmouseenter = () => { upgradeBtn.style.backgroundColor = "#229954"; };
+                upgradeBtn.onmouseleave = () => { upgradeBtn.style.backgroundColor = "#27ae60"; };
             }
+            
+            upgradeBtn.onclick = async () => {
+                if (isMaxLevel) return;
+                const pos = state.selectedPos;
+                if (!pos) return;
+                try {
+                    const response = await fetch('/upgrade_building', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                        body: JSON.stringify({ game: state, x: pos.x, y: pos.y })
+                    });
+                    if (!response.ok) throw new Error(`Server Error: ${response.status}`);
+                    const newData = await response.json();
+                    updateGlobalState(newData);
+                    state.selectedPos = null;
+                    placeable_buildings.length = 0;
+                    drawBuildableBuildings();
+                } catch (error) {
+                    console.error('Failed to upgrade building:', error);
+                }
+            };
 
-            try {
-                const response = await fetch('/place_building', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        game: state,
-                        building: selectedName,
-                        x: pos.x,
-                        y: pos.y
-                    })
-                });
+            const deleteBtn = document.createElement("button");
+            deleteBtn.innerText = "Delete";
+            deleteBtn.style.flex = "1";
+            deleteBtn.style.padding = "6px";
+            deleteBtn.style.backgroundColor = "#e74c3c";
+            deleteBtn.style.color = "white";
+            deleteBtn.style.border = "none";
+            deleteBtn.style.borderRadius = "4px";
+            deleteBtn.style.cursor = "pointer";
+            deleteBtn.style.transition = "background-color 0.2s";
+            deleteBtn.onmouseenter = () => { deleteBtn.style.backgroundColor = "#c0392b"; };
+            deleteBtn.onmouseleave = () => { deleteBtn.style.backgroundColor = "#e74c3c"; };
+            deleteBtn.onclick = async () => {
+                const pos = state.selectedPos;
+                if (!pos) return;
+                try {
+                    const response = await fetch('/delete_building', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                        body: JSON.stringify({ game: state, x: pos.x, y: pos.y })
+                    });
+                    if (!response.ok) throw new Error(`Server Error: ${response.status}`);
+                    const newData = await response.json();
+                    updateGlobalState(newData);
+                    state.selectedPos = null;
+                    placeable_buildings.length = 0;
+                    drawBuildableBuildings();
+                } catch (error) {
+                    console.error('Failed to delete building:', error);
+                }
+            };
 
-                if (!response.ok) throw new Error(`Server Error: ${response.status}`);
-                const newData = await response.json();
-                updateGlobalState(newData);
-                // Clear selection and close catalog after successful purchase
-                state.selectedPos = null;
-                placeable_buildings.length = 0;
-                drawBuildableBuildings();
-            } catch (error) {
-                console.error('Failed to place building:', error);
-            }
-        };
+            buttonContainer.appendChild(upgradeBtn);
+            buttonContainer.appendChild(deleteBtn);
+            item.appendChild(buttonContainer);
+        } else {
+            // For new buildings, keep the click-to-place behavior
+            item.onclick = async () => {
+                const selectedName = building[0]?.name;
+                console.log(`Bâtiment sélectionné : ${selectedName}`);
+                state.selectedBuilding = selectedName;
+
+                const pos = state.selectedPos;
+                if (!pos) {
+                    console.warn('No grid position selected for placement.');
+                    return;
+                }
+
+                try {
+                    const response = await fetch('/place_building', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            game: state,
+                            building: selectedName,
+                            x: pos.x,
+                            y: pos.y
+                        })
+                    });
+
+                    if (!response.ok) throw new Error(`Server Error: ${response.status}`);
+                    const newData = await response.json();
+                    updateGlobalState(newData);
+                    state.selectedPos = null;
+                    placeable_buildings.length = 0;
+                    drawBuildableBuildings();
+                } catch (error) {
+                    console.error('Failed to place building:', error);
+                }
+            };
+        }
 
         grid.appendChild(item);
     });

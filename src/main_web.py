@@ -35,7 +35,7 @@ def prepare_json(g: Game_instance):
 
 @app.post("/game-update")
 def get_update(Game:Dict[Any,Any]):
-    print(Game)
+    #print(Game)
     return prepare_json(dict_to_instance(Game))
 
 
@@ -111,6 +111,48 @@ def placer(G: Dict[Any, Any]):
             g.place(chosen, Pos(x, y))
         except Exception:
             pass
+
+    return to_dict(g)
+
+
+@app.post("/upgrade_building")
+def upgrade_building(G: Dict[Any, Any]):
+    # Expects a dict with: {"game": <state>, "x": int, "y": int}
+    g: Game_instance = dict_to_instance(G.get("game"))
+    x = G.get("y")
+    y = G.get("x")
+
+    if x is None or y is None:
+        return to_dict(g)
+
+    tile_info = g.get_tile_info(Pos(x, y))
+    if "building" in tile_info:
+        building = tile_info["building"]
+        try:
+            g.upgrade(building)
+        except Exception as e:
+            print(f"Failed to upgrade: {e}")
+
+    return to_dict(g)
+
+
+@app.post("/delete_building")
+def delete_building(G: Dict[Any, Any]):
+    # Expects a dict with: {"game": <state>, "x": int, "y": int}
+    g: Game_instance = dict_to_instance(G.get("game"))
+    x = G.get("y")
+    y = G.get("x")
+
+    if x is None or y is None:
+        return to_dict(g)
+
+    tile_info = g.get_tile_info(Pos(x, y))
+    if "building" in tile_info:
+        building = tile_info["building"]
+        try:
+            g.buildings.remove(building)
+        except Exception as e:
+            print(f"Failed to delete: {e}")
 
     return to_dict(g)
 

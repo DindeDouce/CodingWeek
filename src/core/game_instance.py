@@ -67,12 +67,12 @@ class Game_instance():
             self.score += building.get_construction_cost()
 
     def upgrade(self, building: Building):
-        if building.isUpgradable():
-            if building.get_upgrade_cost <= self.gold:
+        if building.is_upgradable():
+            if building.get_upgrade_cost() <= self.gold:
                 self.gold -= building.get_upgrade_cost()
                 building.upgrade()
                 # Mise à jour du score pour bonifier l'upgrade
-                self.score += int(building.cos[building.level]
+                self.score += int(building.cost[building.level]
                                   * building.level * 0.75)
 
     def get_tile_info(self, pos: Pos) -> dict:
