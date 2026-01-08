@@ -14,7 +14,7 @@ async function init() {
     console.log("Done. Starting game.");
     
     // Start map ID 1 (or whichever logic you prefer)
-    startGame(1);
+    startGame(3);
 }
 
 // Start the app

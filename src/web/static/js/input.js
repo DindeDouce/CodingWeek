@@ -1,5 +1,5 @@
 import { TILE_SIZE } from './config.js';
-
+import { getPlaceableBuildings } from './network.js';
 export function initInput() {
     console.log("Input system initialized.");
 
@@ -16,5 +16,10 @@ export function initInput() {
         const gridY = Math.floor(mouseY / TILE_SIZE);
 
         console.log(`Clicked Tile: [ X: ${gridX}, Y: ${gridY} ]`);
+        getPlaceableBuildings(gridX, gridY).then(options => {
+            if (options.length > 0) {
+                alert("You can build: " + options.join(", "));
+            }
+        });
     });
 }

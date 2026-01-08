@@ -3,13 +3,12 @@ from ..core.utils_types import Pos
 
 def num_to_tile(num):
     lookup = {
-        0: 0, # VOID
-        1: 3, # WALL
-        2: 2, # FLOOR
-        3: 1, # BUILDING
-        4: 1, # BUILDING
-        5: 4, # TREASURE
-        6: 5  # ENTRANCE
+        "void": 0, # VOID
+        "wall": 3, # WALL
+        "floor": 2, # FLOOR
+        "building": 1, # BUILDING
+        "treasure": 4, # TREASURE
+        "entrance": 5  # ENTRANCE
     }
     tile_index = lookup.get(num, 0)
     return ALL_TILES[tile_index]

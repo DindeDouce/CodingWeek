@@ -1,7 +1,33 @@
-# SUNKEN TREASURE CHEST DEFENSE
+# SUNKEN TREASURE CHEST DEFENSE ULTRA
+
+Sunken Treasure Chest Defense Ultra is a terminal and web-based game where you defend your treasure chest from waves of enemies using various weapons and strategies.
+
+
+Having Python 3.8+ installed, you can run the game in two different modes: terminal or web.
+But before that, install the required dependencies:
+
+```bash
+pip install -r requirements.txt
+```
 
 ## Terminal version
 
-In a terminal located in `grp07/src`, execute `main_cli.py` to get started! Make sure your terminal is big enough to fit the game. Current required size is at least 132x42.
+Make sure your terminal window is wide enough to accommodate the game display. Minimal recommended size is 100x30 characters.
 
-![Dude](assets/duuude.jpg)
+In the root folder of the repository, run:
+
+```bash
+make cli
+```
+
+## Web version
+
+In the root folder of the repository, run:
+
+```bash
+make web
+```
+
+Then open your browser and navigate to `http://localhost:8000`.
+
+![Dude](src/web/static/assets/duuude.jpg)

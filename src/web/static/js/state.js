@@ -5,7 +5,7 @@ export const state = {
     heros: [],
     buildings: [],
     treasure: [],
-    gold: 0,
+    gold: 1000,
     score: 0,
     time_until_next_wave: 0,
     wave_clock: 0,
