@@ -103,6 +103,11 @@ def display_game_instance(game_instance: Game_instance, stdscr: curses.window) -
     display_treasure(stdscr, game_instance.treasure)
     display_score(stdscr, game_instance.score)
 
+    # Display list of heroes and their health
+    for i, h in enumerate(game_instance.heros):
+        hero_text = f"{h.name} {i+1} HP: {h.get_hp()}/{h.get_max_hp()}"
+        stdscr.addstr(X_MAX - len(game_instance.heros) + i - 1, SCREEN_WIDTH - len(hero_text) - 2, hero_text)
+
 def display_score(stdscr: curses.window, score: int) -> None:
     """Display the player's current score."""
     score_text = f"Score: {score}"
