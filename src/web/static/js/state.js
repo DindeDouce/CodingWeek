@@ -14,7 +14,13 @@ export const state = {
     won: false,
 };
 
+export const placeable_buildings = []
+
 // Updates state with whatever data the server sent
 export function updateGlobalState(newData) {
    Object.assign(state, newData);
+}
+
+export function update_placeable_buildings(newData){
+    Object.assign(placeable_buildings, newData)
 }

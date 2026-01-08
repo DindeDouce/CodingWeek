@@ -16,7 +16,7 @@ export function initInput() {
         const gridY = Math.floor(mouseY / TILE_SIZE);
 
         console.log(`Clicked Tile: [ Y: ${gridX}, X: ${gridY} ]`);
-        getPlaceableBuildings(gridY, gridX).then(options => {
+        const buildings = getPlaceableBuildings(gridY, gridX).then(options => {
             if (options.length > 0) {
                 alert("You can build: " + options.join(", "));
             }
