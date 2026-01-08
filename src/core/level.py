@@ -3,7 +3,6 @@ from .entity import Entity
 from .all_entities import ALL_ENTITYS
 from os import listdir
 from os.path import isfile, join
-from ..cli.cli_logging import log_message
 from .utils_types import Pos
 
 
@@ -60,6 +59,7 @@ def import_map(filename):
 
 def import_map_from_index(mypath: str, index: int) -> Level_template:
     onlyfiles = [f for f in listdir(mypath) if isfile(join(mypath, f))]
+    onlyfiles.sort()
 
     if len(onlyfiles) == 0:
         raise Exception("No map files found in the specified directory.")

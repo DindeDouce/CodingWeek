@@ -19,7 +19,7 @@ SCREEN_HEIGHT = Y_MAX + 10  # Overall screen height
 GAME_ORIGIN = Pos(2, 2)  # Origin point for the game grid display
 
 SELECTION_MENU_HEIGHT = 12  # Height of the selection menu
-SELECTION_MENU_ORIGIN = Pos(2, X_MAX + 5) # Origin point for the selection menu
+SELECTION_MENU_ORIGIN = Pos(4, X_MAX + 5) # Origin point for the selection menu
 
 CURSOR_CHAR = "*"  # Character to represent the cursor
 TRAPS_CHAR = "."  # Character to represent traps
@@ -34,6 +34,8 @@ TERMINAL_TOO_SMALL_TEXT = "Terminal too small"
 RESIZE_TERMINAL_HINT = "Make your terminal as big as the frame!"
 DELETE_TEXT = "Press 'd' to delete this building"
 BUILD_TITLE_TEXT = "* Build *"
+EDITOR_TEXT = "Press 'e' to open the level editor"
+ADVANCE_WAVE_TEXT = "Hold 'a' to advance the timer"
 
 def display_char(stdscr: curses.window, p: Pos, char: str, color: int = DEFAULT_COLOR, origin: Pos = GAME_ORIGIN) -> None:
     """Display a single character on the screen."""
@@ -53,7 +55,7 @@ def display_tile(stdscr: curses.window, p: Pos, tile: Tile, origin: Pos = GAME_O
         if tile.type == TILES_TYPES.TREASURE:
             char = "x"
     try:
-        stdscr.addstr(np.x, np.y, char if char != ' ' else tile.ascii, curses.color_pair(color))
+        stdscr.addstr(np.x, np.y, char, curses.color_pair(color))
     except:
         return
     
@@ -87,6 +89,9 @@ def display_area_effects(stdscr: curses.window, area_displays: list[list], game_
 
 def display_game_instance(game_instance: Game_instance, stdscr: curses.window) -> None:
     """Display the entire game instance on the screen."""
+
+    wave_text = f"Wave {game_instance.current_wave}/{len(game_instance.template.waves)}"
+    stdscr.addstr(GAME_ORIGIN.x - 1, 2 + (X_MAX - len(wave_text)) // 2, wave_text)
     display_grid(game_instance.grid, stdscr, origin=GAME_ORIGIN)
 
     display_buildings(stdscr, game_instance.buildings, game_instance)
@@ -96,6 +101,12 @@ def display_game_instance(game_instance: Game_instance, stdscr: curses.window) -
     display_monsters(stdscr, game_instance.monsters, game_instance)
     display_timer(stdscr, game_instance.time_until_next_wave)
     display_treasure(stdscr, game_instance.treasure)
+    display_score(stdscr, game_instance.score)
+
+def display_score(stdscr: curses.window, score: int) -> None:
+    """Display the player's current score."""
+    score_text = f"Score: {score}"
+    stdscr.addstr(2, SCREEN_WIDTH - len(score_text) - 2, score_text)
 
 def display_treasure(stdscr: curses.window, treasure) -> None:
     """Display the treasure and its jewels on the screen."""
@@ -125,7 +136,13 @@ def display_monsters(stdscr: curses.window, monsters: list[Entity], game_instanc
 
 def display_timer(stdscr: curses.window, time_left: int) -> None:
     """Display the timer for the next wave."""
-    timer_text = f"Next wave in: {time_left}s"
+    if time_left <= 0:
+        timer_text = "Wave in progress..."
+    else:
+        timer_text = f"Next wave in: {time_left}s"
+
+        stdscr.addstr(Y_MAX + 3, 2 + (X_MAX - len(ADVANCE_WAVE_TEXT)) // 2, ADVANCE_WAVE_TEXT)
+
     stdscr.addstr(Y_MAX + 2, 2 + (X_MAX - len(timer_text)) // 2, timer_text)
 
 def display_grid(grid: list[list[Tile]], stdscr: curses.window, origin: Pos = GAME_ORIGIN) -> None:
@@ -294,9 +311,14 @@ def display_game_over(stdscr: curses.window, game_instance: Game_instance) -> No
             over_text = "YOU WIN!"
         case False:
             over_text = "GAME OVER!"
+    
+    # Game recap
+    jewels_stolen = NB_JEWELS - game_instance.treasure.jewels_left
+    recap_text = f"Jewels stolen: {jewels_stolen} | Score: {game_instance.score}"
+
 
     stdscr.addstr(SCREEN_HEIGHT // 2 - 2, (SCREEN_WIDTH - len(over_text)) // 2, over_text)
-
+    stdscr.addstr(SCREEN_HEIGHT // 2, (SCREEN_WIDTH - len(recap_text)) // 2, recap_text)
 
 def render_menu(stdscr: curses.window, splash: str) -> None:
     """Render the main menu."""
@@ -307,6 +329,7 @@ def render_menu(stdscr: curses.window, splash: str) -> None:
 
     stdscr.addstr(SCREEN_HEIGHT // 3, (SCREEN_WIDTH - len(TITLE_TEXT)) // 2, TITLE_TEXT)
     stdscr.addstr(SCREEN_HEIGHT // 2, (SCREEN_WIDTH - len(START_GAME_TEXT)) // 2, START_GAME_TEXT)
+    stdscr.addstr(SCREEN_HEIGHT // 2 + 2, (SCREEN_WIDTH - len(EDITOR_TEXT)) // 2, EDITOR_TEXT)
 
     stdscr.addstr(SCREEN_HEIGHT - 2, SCREEN_WIDTH - len(RESIZE_TERMINAL_HINT) - 2, RESIZE_TERMINAL_HINT)
 

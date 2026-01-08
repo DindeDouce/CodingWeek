@@ -2,6 +2,7 @@ import unittest
 from core.consts import X_MAX, Y_MAX, MAX_MAP_NAME_LEN
 from core.level import import_map
 
+
 MAPS_PATH = "data/maps"
 
 class TestMaps(unittest.TestCase):

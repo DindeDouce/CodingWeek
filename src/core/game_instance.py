@@ -9,7 +9,6 @@ from .entity import Entity
 from .tiles import TILES_TYPES
 from .pathfinding import Astar
 from .consts import *
-from ..cli.cli_logging import log_message
 from .buildings.trap import Trap
 from .buildings.tower import Tower
 
@@ -21,7 +20,9 @@ class Game_instance():
     def __init__(self, template: Level_template):
         self.template = template
         self.gold = 100000
-        self.grid = [[x for x in y] for y in template.grid]
+        self.grid = None
+        if template.grid is not None:
+            self.grid = [[x for x in y] for y in template.grid]
         self.monsters: list[Entity] = []
         self.heros: list[Entity] = []
         self.buildings: list[Building] = []
@@ -173,7 +174,6 @@ class Game_instance():
                     break
 
     def begin_wave(self):
-        log_message(f"{self.template.waves}")
         wave_info = self.template.waves[self.current_wave]
         self.heros_left_to_spawn = list(wave_info.items())
         self.current_wave += 1

@@ -218,7 +218,7 @@ class LevelEditor:
         # Display cursor
         display_tile(stdscr, self.cursor, self.grid[self.cursor.x][self.cursor.y], char="*",origin=GAME_ORIGIN)
 
-        # Display mode info
+        # Display mode info on the right side
         mode_names = {
             GRID_MODES.DRAW_WALL: "W - Draw Walls (#)",
             GRID_MODES.DRAW_FLOOR: "F - Draw Floor (.)",
@@ -229,29 +229,34 @@ class LevelEditor:
             GRID_MODES.ERASE: "X - Erase (Void)",
         }
         
-        info_y = X_MAX + 5
+        info_x = Y_MAX + 5 + GAME_ORIGIN.y
+        info_start_y = GAME_ORIGIN.x
         try:
-            stdscr.addstr(info_y, 5, "═" * 70)
-            stdscr.addstr(info_y + 1, 5, f"Current Mode: {mode_names[self.grid_mode]}")
-            stdscr.addstr(info_y + 2, 5, "─" * 70)
+            stdscr.addstr(info_start_y, info_x, "═" * 45)
+            stdscr.addstr(info_start_y + 1, info_x, f"Mode: {mode_names[self.grid_mode]}")
+            stdscr.addstr(info_start_y + 2, info_x, "─" * 45)
             
             if self.line_mode:
-                stdscr.addstr(info_y + 3, 5, "*** LINE DRAWING MODE ***")
-                stdscr.addstr(info_y + 4, 5, "Move cursor to end position, then press Space to draw line")
+                stdscr.addstr(info_start_y + 3, info_x, "*** LINE DRAWING MODE ***")
+                stdscr.addstr(info_start_y + 4, info_x, "Move cursor to end position,")
+                stdscr.addstr(info_start_y + 5, info_x, "then press Enter to draw line")
+                line_offset = 6
             else:
-                stdscr.addstr(info_y + 3, 5, "Controls:")
-                stdscr.addstr(info_y + 4, 5, "  Arrow Keys: Move cursor")
-                stdscr.addstr(info_y + 5, 5, "  Space: Place tile at cursor position")
-                stdscr.addstr(info_y + 6, 5, "  L: Start line drawing mode")
-                stdscr.addstr(info_y + 7, 5, "  W/F/B/E/T/O/X: Change mode")
-                stdscr.addstr(info_y + 8, 5, "  Q: Return to main menu")
+                stdscr.addstr(info_start_y + 3, info_x, "Controls:")
+                stdscr.addstr(info_start_y + 4, info_x, "  Arrows: Move cursor")
+                stdscr.addstr(info_start_y + 5, info_x, "  Enter: Place tile")
+                stdscr.addstr(info_start_y + 6, info_x, "  L: Line drawing mode")
+                stdscr.addstr(info_start_y + 7, info_x, "  W/F/B/E/T/O/X: Change mode")
+                stdscr.addstr(info_start_y + 8, info_x, "  Q: Return to menu")
+                line_offset = 9
             
-            status_y = info_y + (5 if self.line_mode else 10)
-            stdscr.addstr(status_y, 5, "─" * 70)
-            stdscr.addstr(status_y + 1, 5, f"Cursor: ({self.cursor.x}, {self.cursor.y}) | " +
-                         f"Entrance: {'✓ Placed' if self.entrance_pos else '✗ Missing'} | " +
-                         f"Treasure: {'✓ Placed' if self.treasure_pos else '✗ Missing'}")
-            stdscr.addstr(status_y + 2, 5, f"Dungeon: {self.dungeon_name}")
+            status_y = info_start_y + line_offset + 1
+            stdscr.addstr(status_y, info_x, "─" * 45)
+            stdscr.addstr(status_y + 1, info_x, "Status:")
+            stdscr.addstr(status_y + 2, info_x, f"  Cursor: ({self.cursor.x}, {self.cursor.y})")
+            stdscr.addstr(status_y + 3, info_x, f"  Entrance: {'✓ Placed' if self.entrance_pos else '✗ Missing'}")
+            stdscr.addstr(status_y + 4, info_x, f"  Treasure: {'✓ Placed' if self.treasure_pos else '✗ Missing'}")
+            stdscr.addstr(status_y + 6, info_x, f"Dungeon: {self.dungeon_name[:30]}")
         except:
             pass
 
@@ -334,7 +339,7 @@ class LevelEditor:
                 self.cursor.y -= 1
             elif key == curses.KEY_RIGHT and self.cursor.y < Y_MAX - 1:
                 self.cursor.y += 1
-            elif key == ord(' '):
+            elif key == ord('\n'):
                 # Finish line
                 self._apply_grid_mode_line(self.line_start, self.cursor)
                 self.line_mode = False
@@ -369,7 +374,7 @@ class LevelEditor:
             self.grid_mode = GRID_MODES.ERASE
 
         # Drawing/Placement
-        elif key == ord(' '):
+        elif key == ord('\n'):
             self._apply_grid_mode(self.cursor)
         
         elif key == ord('l'):
