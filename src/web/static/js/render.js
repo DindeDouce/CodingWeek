@@ -205,11 +205,16 @@ export function drawGameInfo() {
     const ss = String(seconds % 60).padStart(2, "0");
     const timerText = seconds === 0 ? "Wave in progress" : `${mm}:${ss}`;
 
+    const totalWaves = Array.isArray(state.waves) ? state.waves.length : null;
+    const currentWaveIndex = typeof state.current_wave === "number" ? state.current_wave : 0;
+    const waveLabel = totalWaves !== null ? `Wave ${currentWaveIndex + 1} / ${totalWaves}` : "Wave: N/A";
+
     infoBar.innerHTML = `
         <div style="font-size: 28px; font-weight: 700; letter-spacing: 1px; text-align: center;">${timerText}</div>
         <div style="display: flex; flex-direction: column; gap: 4px; font-size: 18px; font-weight: 600;">
-            <span>Gold: ${state.gold}</span>
-            <span>Score: ${state.score}</span>
+                <span>${waveLabel}</span>
+                <span>Gold: ${state.gold}</span>
+                <span>Score: ${state.score}</span>
         </div>
     `;
 }
