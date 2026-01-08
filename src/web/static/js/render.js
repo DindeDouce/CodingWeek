@@ -56,8 +56,8 @@ function draw_asset(asset, gridX, gridY) {
 function draw_entities(list) {
     if (!list) return;
     list.forEach(entity => {
-        const asset = ASSETS[entity.type];
-        if (asset) draw_asset(asset, entity.x, entity.y);
+        const asset = ASSETS[entity.name];
+        if (asset) draw_asset(asset, entity.position[1], entity.position[0]);
     });
 }
 
