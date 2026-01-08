@@ -86,16 +86,75 @@ function setupCanvas() {
 
     if (!canvas) {
         canvas = document.createElement("canvas");
+        
         document.body.appendChild(canvas);
         ctx = canvas.getContext("2d");
         ctx.imageSmoothingEnabled = false; 
         console.log("Canvas created dynamically");
+        const container = document.getElementById("canvas-container");
+        if (container) {
+            container.appendChild(canvas);
+        } else {
+            document.body.appendChild(canvas); // Fallback au cas où
+        }
     }
 
     if (canvas.width !== requiredWidth || canvas.height !== requiredHeight) {
         canvas.width = requiredWidth;
         canvas.height = requiredHeight;
     }
+}
+
+export function drawBuildableBuildings(list_buildable) {
+    const grid = document.getElementById("catalog-grid");
+    if (!grid) return;
+
+    // On vide le catalogue actuel avant de le redessiner
+    grid.innerHTML = "";
+
+    list_buildable.forEach(type => {
+        const asset = ASSETS[type];
+        if (!asset) return;
+
+        // Création de l'élément conteneur
+        const item = document.createElement("div");
+        item.className = "catalog-item";
+
+        // Image du sprite (on utilise src car img peut ne pas être encore chargé)
+        const img = document.createElement("img");
+        img.src = asset.src;
+        img.width = 32; 
+        img.height = 32;
+
+        // Informations (Prix, etc.) - Ajoute ces propriétés dans ton ASSETS si besoin
+        const price = document.createElement("div");
+        price.className = "price";
+        price.innerText = asset.price ? `${asset.price}G` : "Gratuit";
+
+        const name = document.createElement("div");
+        name.style.fontSize = "10px";
+        name.innerText = type;
+
+        // --- AJOUT DE LA DESCRIPTION ---
+        const description = document.createElement("div");
+        description.className = "desc";
+        // On affiche la description, ou un message par défaut si elle manque
+        description.innerText = asset.desc || "J'aime bcp les tours d'archer et les tomates\n saucisess \n awooo";
+
+        // Assemblage
+        item.appendChild(img);
+        item.appendChild(name);
+        item.appendChild(price);
+        item.appendChild(description); // On l'insère ici
+
+        // Interaction
+        item.onclick = () => {
+            console.log(`Bâtiment sélectionné : ${type}`);
+            state.selectedBuilding = type; // On stocke le choix dans l'état global
+        };
+
+        grid.appendChild(item);
+    });
 }
 
 export function draw() {
@@ -129,4 +188,8 @@ export function draw() {
     draw_entities(state.treasure);
     draw_entities(state.monsters);  
     draw_entities(state.heros);
+
+    // A changer avec les vrais batiments constructibles 
+    const mesBatiments = ["wallB", "wallI", "wallT", "wallE"]; 
+    drawBuildableBuildings(mesBatiments);
 }
