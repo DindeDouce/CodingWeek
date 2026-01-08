@@ -51,11 +51,8 @@ export async function sendUpdate() {
     }
 }
 
-// 3. POST: Check what buildings can be placed at (x, y)
 export async function getPlaceableBuildings(x, y) {
     try {
-        // Construct the payload G exactly as Python expects it:
-        // G = { "game": ..., "x": ..., "y": ... }
         const payload = {
             game: state,
             x: x,
@@ -73,16 +70,26 @@ export async function getPlaceableBuildings(x, y) {
 
         if (!response.ok) throw new Error(`Server Error: ${response.status}`);
 
-        // The server returns a list of buildings (e.g. ["Wall", "Tower"])
         const buildings = await response.json();
-        console.log(buildings)
-        console.log()
-        console.log("The response was nice :)")
-        console.log(`Placeable at [${x},${y}]:`, buildings);
+        
+        // --- IMPROVED LOGGING ---
+        console.log(`Current Gold: ${state.gold}`);
+        console.log(`Placeable at [${x},${y}]:`);
+
+        if (buildings.length > 0) {
+            // Option 1: Prints a beautiful spreadsheet-like table
+            console.table(buildings); 
+
+            // Option 2: Prints the raw structure as text (good if objects have deep nesting)
+            console.log(JSON.stringify(buildings, null, 2));
+        } else {
+            console.log("No buildings available (Array is empty).");
+        }
+        
         return buildings;
 
     } catch (error) {
         console.error("Failed to fetch placeable buildings:", error);
-        return []; // Return empty list on error
+        return []; 
     }
 }
