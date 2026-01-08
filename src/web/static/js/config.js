@@ -7,8 +7,8 @@ export const ASSETS = {
   "floor":   { type: "floor",    src: "./assets/tiles/floor.png",    img: null, color: "yellow" },
   "treasure":{ type: "treasure", src: "./assets/entities/fish-01.png",    img: null, color: "brown" },
   "entrance":{type: "entrance",  src: "./assets/tiles/floor.png",       img: null, color: "brown"},
-  "hero":    { type: "hero",     src: "./assets/tiles/hero.png",     img: null, color: "blue" },
-  "monster": { type: "monster",  src: "./assets/tiles/monster.png",  img: null, color: "red" },
+  "Paladin": { type: "paladin",  src: "./assets/entities/eel-01.png",     img: null, color: "blue" },
+  "rat": { type: "rat",  src: "./assets/entities/fish-01.png",  img: null, color: "red" },
   "building":{ type: "building", src: "./assets/tiles/building.png", img: null, color: "green" },
 
   "wallB":    {type: "wall", src: "./assets/tiles/wallB.png",    img: null, color: "yellow"},

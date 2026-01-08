@@ -34,14 +34,15 @@ export function updateGlobalState(newData) {
 }
 
 async function add_to_nexts(){
+    console.log("ADD TO NEXTS_NEXTS")
 
     let state_copy =  structuredClone(state)
+
 
     if (nexts.length != 0){
         state_copy = update_with_tick(state_copy, nexts.length - 1)
     }
 
-    console.log("BBBBBBBBBBBBBBBBBBBBB:", state_copy.buildings)
 
     const response = await fetch("http://127.0.0.1:8000/game-update", {
         method: 'POST',
@@ -56,18 +57,21 @@ async function add_to_nexts(){
         throw new Error(`Response status: ${response.status}`);
     }
     const res = await response.json()
-    console.log("Received from server:", res)
     next_nexts.splice(0,next_nexts.length,...res.changes)
+    console.log("LENGTH TEST:",next_nexts,next_nexts.length)
 }
 
 function switch_nexts(){
+    console.log("SWITCH")
     nexts.splice(0,nexts.length,...next_nexts)
+    console.log("LENGTH NEXT",nexts,nexts.length)
 }
 
 export async function advence_state(){
+    console.log("NEXTS",nexts,nexts.length)
+    console.log("NEXTS_NEXTS",next_nexts,next_nexts.length)
+    console.log(nextTick)
 
-    console.log("HIIII")
-    console.log("Number of heroes left to spawn:", state.heros.length)
 
     if (HasChanged){
         nexts.length = 0
@@ -102,15 +106,13 @@ export async function advence_state(){
         throw new Error(`nextTick (${nextTick}) out of bounds for nexts (length ${nexts.length})`);
     }
     
+    console.log("UPDATED_WITH:",nextTick)
     update_with_tick(state, nextTick)
     nextTick++
 }
 
 export function update_with_tick(st, next_i){
-    if (next_i < 0 || next_i >= nexts.length || !nexts[next_i]) {
-        console.warn(`Invalid tick index: ${next_i}, nexts length: ${nexts.length}`);
-        return st;
-    }
+    console.log("UPDATE")
     st.buildings =   nexts[next_i].buildings
     st.heros =       nexts[next_i].heros
     st.monsters =    nexts[next_i].monsters
