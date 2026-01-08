@@ -62,6 +62,8 @@ export function initInput(onStartGame) {
         const gridH = Array.isArray(state.grid) ? state.grid.length : 0;
         const gridW = gridH > 0 && Array.isArray(state.grid[0]) ? state.grid[0].length : 0;
         if (gridX < 0 || gridY < 0 || gridX >= gridW || gridY >= gridH) return;
+        // Remember last selected position for building placement
+        state.selectedPos = { x: gridX, y: gridY };
         getPlaceableBuildings(gridY, gridX);
     });
 

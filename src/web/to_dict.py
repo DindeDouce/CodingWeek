@@ -105,7 +105,7 @@ def building_to_dict(building):
             "position": (building.pos.x, building.pos.y),
             "level": building.level,
             "dead": building.dead,
-            "activation": building.number_of_activation
+            "activation": building.number_of_activations
         }
 
 

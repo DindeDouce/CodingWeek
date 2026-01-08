@@ -90,15 +90,29 @@ def tt(G:Dict[Any,Any]):
     return [(x, x.get_long_desc()) for x in poss]
 
 @app.post("/place_building")
-def placer(G):    
-    #Expects a dict with a "game" and "building"
-    g:Game_instance = dict_to_instance(G["game"])
-    building = G["building"]
-    for i in ALL_BUILDINGS:
-        if i.name == building:
-            g.place(i)
-    d = to_dict(g)
-    return d
+def placer(G: Dict[Any, Any]):
+    # Expects a dict with: {"game": <state>, "building": <name>, "x": int, "y": int}
+    g: Game_instance = dict_to_instance(G.get("game"))
+    building_name = G.get("building")
+    x = G.get("x")
+    y = G.get("y")
+
+    if building_name is None or x is None or y is None:
+        return to_dict(g)
+
+    chosen = None
+    for b in ALL_BUILDINGS:
+        if b.name == building_name:
+            chosen = b
+            break
+
+    if chosen is not None:
+        try:
+            g.place(chosen, Pos(x, y))
+        except Exception:
+            pass
+
+    return to_dict(g)
 
 
 app.mount("/", StaticFiles(directory="src/web/static", html=True), name="static")

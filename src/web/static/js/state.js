@@ -202,10 +202,38 @@ export function drawBuildableBuildings() {
         }
 
         // Interaction
-        item.onclick = () => {
+        item.onclick = async () => {
             const selectedName = building[0]?.name;
             console.log(`Bâtiment sélectionné : ${selectedName}`);
             state.selectedBuilding = selectedName; // On stocke le choix dans l'état global
+
+            const pos = state.selectedPos;
+            if (!pos) {
+                console.warn('No grid position selected for placement.');
+                return;
+            }
+
+            try {
+                const response = await fetch('/place_building', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        game: state,
+                        building: selectedName,
+                        x: pos.x,
+                        y: pos.y
+                    })
+                });
+
+                if (!response.ok) throw new Error(`Server Error: ${response.status}`);
+                const newData = await response.json();
+                updateGlobalState(newData);
+            } catch (error) {
+                console.error('Failed to place building:', error);
+            }
         };
 
         grid.appendChild(item);

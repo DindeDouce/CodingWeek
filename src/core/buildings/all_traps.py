@@ -11,8 +11,8 @@ class ExplosiveTrap(Trap):
         cost = [100, 1000, 2500]
         building_restriction = [TILES_TYPES.BASIC_WALL, TILES_TYPES.VOID]
         name = "Explosive Trap"
-        number_of_activation = 2
-        super().__init__(p, cost, building_restriction, name, number_of_activation)
+        number_of_activations = 2
+        super().__init__(p, cost, building_restriction, name, number_of_activations)
 
     def get_range_of_effect(self) -> int:
         return 3 + self.level
