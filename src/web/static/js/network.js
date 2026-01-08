@@ -55,6 +55,7 @@ export async function sendUpdate() {
     }
 }
 
+
 // 3. POST: Get buildings (Logs and updates global state only)
 export async function getPlaceableBuildings(x, y) {
     try {

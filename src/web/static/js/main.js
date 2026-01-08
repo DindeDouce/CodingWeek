@@ -11,7 +11,8 @@ async function init() {
     const handleLevelSelection = async (levelId) => {
         console.log(`Main.js received request to start Level ${levelId}`);
         await startGame(levelId);
-        state.time_until_next_wave = 0;
+        state.time_until_next_wave = 15;
+        state.state = 0;
     };
 
     initInput(handleLevelSelection); 

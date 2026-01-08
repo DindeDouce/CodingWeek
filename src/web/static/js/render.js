@@ -220,61 +220,7 @@ export function drawMainMenu() {
         });
     }
 }
- 
-export function drawBuildableBuildings() {
-    const grid = document.getElementById("catalog-grid");
-    if (!grid) return;
-    grid.innerHTML = "";
-    
-    placeable_buildings.forEach(type => {
-        const asset = ASSETS[type];
-        if (!asset) return; 
 
-        const item = document.createElement("div");
-        item.className = "catalog-item";
-
-        const img = document.createElement("img");
-        img.src = asset.src;
-        img.width = 32; 
-        img.height = 32;
-
-        // Informations (Prix, etc.) - Ajoute ces propriétés dans ton ASSETS si besoin
-        const price = document.createElement("div");
-        price.className = "price";
-        price.innerText = asset[0].cost[asset[0][level - 1]];
-
-        const name = document.createElement("div");
-        name.style.fontSize = "10px";
-        name.innerText = asset[0].name;
-
-        const hp = document.createElement("div");
-        name.style.fontSize = "10px";
-        hp.innerText = asset[0].hp || 0
-
-        // --- AJOUT DE LA DESCRIPTION ---
-        const description = document.createElement("div");
-        description.className = "desc";
-        // On affiche la description, ou un message par défaut si elle manque
-        description.innerText = asset[1] || "J'aime bcp les tours d'archer et les tomates\n saucisess \n awooo";
-
-        
-        // Assemblage
-        item.appendChild(img);
-        item.appendChild(name);
-        item.appendChild(price);
-        item.appendChild(description);
-        if (hp.innerText != 0){
-            item.appendChild(hp);
-        }
-
-        // Interaction
-        item.onclick = () => {
-            console.log(`Bâtiment sélectionné : ${type}`);
-            state.selectedBuilding = type; 
-        };
-        grid.appendChild(item);
-    });
-}
 
 export function drawGameInfo() {
     let infoBar = document.getElementById("info-bar");
@@ -348,5 +294,4 @@ export function draw() {
     draw_entities(state.heros);
     drawGameInfo();
     
-    drawBuildableBuildings();
 }

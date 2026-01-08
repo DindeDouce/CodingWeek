@@ -51,7 +51,7 @@ export function initInput(onStartGame) {
         // --- GAME LOGIC ---
         const gridX = Math.floor(mouseX / TILE_SIZE);
         const gridY = Math.floor(mouseY / TILE_SIZE);
-        getPlaceableBuildings(gridX, gridY);
+        getPlaceableBuildings(gridY, gridX);
     });
 
     // Hover handling
