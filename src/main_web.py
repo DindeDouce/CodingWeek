@@ -7,7 +7,7 @@ from .web.recreator import  dict_to_instance
 from .core.level import import_map, import_map_from_index
 from .core.game_instance import Game_instance, GAME_PHASE
 from .core.utils_types import Pos
-
+from .core.buildings.all_buildings import ALL_BUILDINGS
 app = FastAPI()
 
 
@@ -69,6 +69,16 @@ def tt(G:Dict[Any,Any]):
 
     return [(x, x.get_long_desc()) for x in poss]
 
+@app.post("/place_building")
+def placer(G):    
+    #Expects a dict with a "game" and "building"
+    g:Game_instance = dict_to_instance(G["game"])
+    building = G["building"]
+    for i in ALL_BUILDINGS:
+        if i.name == building:
+            g.place(i)
+    d = to_dict(g)
+    return d
 
 
 app.mount("/", StaticFiles(directory="src/web/static", html=True), name="static")
