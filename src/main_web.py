@@ -5,7 +5,8 @@ from fastapi.staticfiles import StaticFiles
 from .web.to_dict import to_dict, only_change
 from .web.recreator import  dict_to_instance
 from .core.level import import_map, import_map_from_index
-from .core.game_instance import Game_instance
+from .core.game_instance import Game_instance, GAME_PHASE
+from .core.utils_types import Pos
 
 app = FastAPI()
 
@@ -16,9 +17,13 @@ NB_GENS = 10
 def prepare_json(g: Game_instance):
     res = {"base": to_dict(g)}
     change = []
+    if g.state == GAME_PHASE.BUILDING_PHASE:
+        return res
     for i in range(NB_GENS):
         g.update()
         change.append(only_change(g))
+        if g.finished:
+            break
     res["changes"] = change
     return res
 
@@ -37,6 +42,15 @@ def get_start_game(id: int):
 def get_map_info(id: int):
     d = to_dict(Game_instance(import_map_from_index("data/maps", id)))
     return {"grid": d["grid"], "nb_waves": len(d["waves"])}
+
+
+
+#{game:gameInstance,x:<x>,y:<y>}
+@app.post("/get_building_placable")
+def tt(G:Dict[Any,Any]):
+    g:Game_instance = dict_to_instance(G["game"])
+    return g.get_placeable_buildings(Pos(G["x"],G["y"]))
+
 
 
 app.mount("/", StaticFiles(directory="src/web/static", html=True), name="static")
