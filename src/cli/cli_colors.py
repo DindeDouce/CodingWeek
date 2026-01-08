@@ -1,5 +1,5 @@
 import curses
-from core.tiles import TILES_TYPES
+from ..core.tiles import TILES_TYPES
 
 
 # Define color pairs

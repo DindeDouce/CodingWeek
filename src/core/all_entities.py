@@ -1,5 +1,5 @@
-from core.entity import Entity
-from core.utils_types import Pos
+from .entity import Entity
+from .utils_types import Pos
 
 
 class Paladin(Entity):
@@ -17,5 +17,5 @@ class Rat(Entity):
         super().__init__(Pos(0, 0), False, 1, 1, 1, name)
 
 
-ALL_ENTITYS: list[Entity] = [Paladin,
+ALL_ENTITIES: list[Entity] = [Paladin,
                              Rat]

@@ -1,4 +1,4 @@
-LOG_FILE = "../log/cli_log.txt"
+LOG_FILE = "./log/cli_log.txt"
 
 
 def clear_log() -> None:

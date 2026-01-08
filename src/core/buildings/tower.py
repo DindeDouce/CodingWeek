@@ -1,4 +1,4 @@
-from core.buildings.building import Building
+from .building import Building
 
 
 class Tower(Building):

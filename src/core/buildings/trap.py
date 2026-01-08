@@ -1,4 +1,4 @@
-from core.buildings.building import Building
+from .building import Building
 
 class Trap(Building):
     def __init__(self, p, c, b, n, noa: int):

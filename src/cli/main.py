@@ -3,16 +3,16 @@ import time
 from enum import Enum, auto
 from unittest import case
 
-from core.level import import_map_from_index
-from core.utils_types import Pos
-from core.splash_text import get_random_splash_text
-from core.consts import MAPS_PATH, X_MAX, Y_MAX
+from ..core.level import import_map_from_index
+from ..core.utils_types import Pos
+from ..core.splash_text import get_random_splash_text
+from ..core.consts import MAPS_PATH, X_MAX, Y_MAX
 
-from cli.cli_logging import clear_log
-from cli.cli_display import *
-from cli.cli_colors import init_colors
-from core.game_instance import Game_instance
-from cli.level_editor import run_level_editor
+from .cli_logging import clear_log
+from .cli_display import *
+from .cli_colors import init_colors
+from ..core.game_instance import Game_instance, GAME_PHASE
+from .level_editor import run_level_editor
 
 
 class GAME_STATES(Enum):
@@ -62,9 +62,6 @@ def main(stdscr: curses.window) -> None:
         if key == ord('q'):
             end = True
         
-        if key == ord('a') and game_state == GAME_STATES.RUNNING:
-            game_instance.time_until_next_wave -= 1
-        
         # Update and render at fixed FPS
         if elapsed_time >= FRAME_TIME or elapsed_time < 0:
             time_active += 1
@@ -113,7 +110,7 @@ def main(stdscr: curses.window) -> None:
                         flag = True
 
                     if flag:
-                        level = import_map_from_index("../data/maps", selection_index)
+                        level = import_map_from_index("./data/maps", selection_index)
 
                     if key == ord('\n'):
                         game_instance = Game_instance(level)
@@ -131,6 +128,14 @@ def main(stdscr: curses.window) -> None:
                         activated_traps = game_instance.update()
                         for trap in activated_traps:
                             area_displays.append([trap.pos, trap.get_range_of_effect(), 10])
+
+                    if time_active % (TARGET_FPS) == 0 and game_instance.state != GAME_PHASE.FIGHT_PHASE:
+                        game_instance.time_until_next_wave -= 1
+
+                    if key == ord('a') and game_instance.state != GAME_PHASE.FIGHT_PHASE:
+                        game_instance.time_until_next_wave -= 1
+                        if game_instance.time_until_next_wave < 0:
+                            game_instance.time_until_next_wave = 0
 
                     if game_instance.finished:
                         game_state = GAME_STATES.GAME_OVER

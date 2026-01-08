@@ -1,17 +1,16 @@
 from enum import Enum, auto
-from core.level import Level_template
-from core.utils_types import TasMin
-from core.buildings.building import Building
-from core.treasure import Treasure
-from core.utils_types import Pos
-from core.buildings.all_buildings import ALL_BUILDINGS
-from core.entity import Entity
-from core.tiles import TILES_TYPES
-from core.pathfinding import Astar
-from core.consts import *
-from cli.cli_logging import log_message
-from core.buildings.trap import Trap
-from core.buildings.tower import Tower
+from .level import Level_template
+from .utils_types import TasMin
+from .buildings.building import Building
+from .treasure import Treasure
+from .utils_types import Pos
+from .buildings.all_buildings import ALL_BUILDINGS
+from .entity import Entity
+from .tiles import TILES_TYPES
+from .pathfinding import Astar
+from .consts import *
+from .buildings.trap import Trap
+from .buildings.tower import Tower
 
 class GAME_PHASE(Enum):
     BUILDING_PHASE = auto()
@@ -173,7 +172,6 @@ class Game_instance():
                     break
 
     def begin_wave(self):
-        log_message(f"{self.template.waves}")
         wave_info = self.template.waves[self.current_wave]
         self.heros_left_to_spawn = list(wave_info.items())
         self.current_wave += 1

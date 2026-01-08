@@ -1,5 +1,5 @@
 import curses
-import cli.main
+from .cli.main import main
 
 if __name__ == "__main__":
-    curses.wrapper(cli.main.main)
+    curses.wrapper(main)

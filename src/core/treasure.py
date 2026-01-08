@@ -1,6 +1,6 @@
-from core.utils_types import Pos
-from core.entity import Entity
-from core.consts import NB_JEWELS
+from .utils_types import Pos
+from .entity import Entity
+from .consts import NB_JEWELS
 
 
 class Jewel():

@@ -1,5 +1,5 @@
-from core.tiles import Tile
-from core.utils_types import Pos
+from .tiles import Tile
+from .utils_types import Pos
 from queue import PriorityQueue
 
 

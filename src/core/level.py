@@ -1,10 +1,9 @@
-from core.tiles import Tile, ALL_TILES
-from core.entity import Entity
-from core.all_entities import ALL_ENTITYS
+from .tiles import Tile, ALL_TILES
+from .entity import Entity
+from .all_entities import ALL_ENTITIES
 from os import listdir
 from os.path import isfile, join
-from cli.cli_logging import log_message
-from core.utils_types import Pos
+from .utils_types import Pos
 
 
 class Level_template():
@@ -21,7 +20,8 @@ def import_map(filename):
     grid = f[1]
     x = [list(lis) for lis in grid.split("\n")]
     res = []
-    tres_pos = Pos(0, 0)
+    entrance_pos = Pos(-1, -1)
+    tres_pos = Pos(-1, -1)
     i = 0
     j = 0
     for li in x:
@@ -49,7 +49,7 @@ def import_map(filename):
             tmp = m.split("-")
             monst_ascii = tmp[0]
             num_monst = tmp[1]
-            for M in ALL_ENTITYS:
+            for M in ALL_ENTITIES:
                 if M.ascii == monst_ascii:
                     res_wave_tmp[M] = int(num_monst)
                     break
@@ -60,6 +60,7 @@ def import_map(filename):
 
 def import_map_from_index(mypath: str, index: int) -> Level_template:
     onlyfiles = [f for f in listdir(mypath) if isfile(join(mypath, f))]
+    onlyfiles.sort()
 
     if len(onlyfiles) == 0:
         raise Exception("No map files found in the specified directory.")
