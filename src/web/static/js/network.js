@@ -51,6 +51,7 @@ export async function sendUpdate() {
     }
 }
 
+// 3. POST: Get buildings (Logs and updates global state only)
 export async function getPlaceableBuildings(x, y) {
     try {
         const payload = {
@@ -72,24 +73,23 @@ export async function getPlaceableBuildings(x, y) {
 
         const buildings = await response.json();
         
-        // --- IMPROVED LOGGING ---
+        // --- LOGGING ONLY ---
         console.log(`Current Gold: ${state.gold}`);
         console.log(`Placeable at [${x},${y}]:`);
 
         if (buildings.length > 0) {
-            // Option 1: Prints a beautiful spreadsheet-like table
             console.table(buildings); 
-
-            // Option 2: Prints the raw structure as text (good if objects have deep nesting)
-            console.log(JSON.stringify(buildings, null, 2));
+            // console.log(JSON.stringify(buildings, null, 2)); // Uncomment for raw text
         } else {
             console.log("No buildings available (Array is empty).");
         }
         
+        // Update the global shared list
         update_placeable_buildings(buildings);
+
+        // No return statement needed
 
     } catch (error) {
         console.error("Failed to fetch placeable buildings:", error);
-        return []; 
     }
 }

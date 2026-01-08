@@ -191,5 +191,5 @@ export function draw() {
     draw_entities(state.heros);
 
     // A changer avec les vrais batiments constructibles 
-    drawBuildableBuildings(getPlaceableBuildings());
+    drawBuildableBuildings(placeable_buildings);
 }
