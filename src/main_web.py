@@ -1,5 +1,7 @@
 from fastapi import FastAPI
-
+from .web.to_dict import to_dict
+from .core.level import import_map
+from .core.game_instance import Game_instance
 
 app = FastAPI()
 
@@ -7,3 +9,8 @@ app = FastAPI()
 @app.get("/")
 def health_check():
     return {"Hello": "World"}
+
+
+@app.get("/game-update/{num_gens}")
+def get_update(num_gens: int):
+    return to_dict(Game_instance(import_map("data/maps/map1.map")))

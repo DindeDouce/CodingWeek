@@ -1,5 +1,5 @@
 from enum import Enum, auto
-from core.utils_types import Pos
+from .utils_types import Pos
 
 
 class STRATS(Enum):

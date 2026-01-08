@@ -3,15 +3,16 @@ import time
 from enum import Enum, auto
 from unittest import case
 
-from core.level import import_map_from_index
-from core.utils_types import Pos
-from core.splash_text import get_random_splash_text
-from core.consts import MAPS_PATH, X_MAX, Y_MAX
+from ..core.level import import_map_from_index
+from ..core.utils_types import Pos
+from ..core.splash_text import get_random_splash_text
+from ..core.consts import MAPS_PATH, X_MAX, Y_MAX
 
-from cli.cli_logging import clear_log
-from cli.cli_display import *
-from cli.cli_colors import init_colors
-from core.game_instance import Game_instance
+from .cli_logging import clear_log
+from .cli_display import *
+from .cli_colors import init_colors
+from ..core.game_instance import Game_instance
+from .level_editor import run_level_editor
 
 
 class GAME_STATES(Enum):
@@ -22,7 +23,7 @@ class GAME_STATES(Enum):
 
 # Define the target FPS
 TARGET_FPS = 30
-GAME_UPDATE_INTERVAL = 1  # Update game logic every 8 frames
+GAME_UPDATE_INTERVAL = 4  # Update game logic every 8 frames
 FRAME_TIME = 1.0 / TARGET_FPS  # Time per frame in seconds
 
 
@@ -86,6 +87,13 @@ def main(stdscr: curses.window) -> None:
                         selection_index = 0
                         level = import_map_from_index(MAPS_PATH, selection_index)
                         game_state = GAME_STATES.LEVEL_SELECTION
+                    
+                    elif key == ord('e'):
+                        # Exit curses temporarily to run level editor
+                        terminate_curses(stdscr)
+                        run_level_editor(MAPS_PATH)
+                        init_curses(stdscr)
+                        init_colors()
 
                     # Rendering
                     
@@ -105,7 +113,7 @@ def main(stdscr: curses.window) -> None:
                         flag = True
 
                     if flag:
-                        level = import_map_from_index("../data/maps", selection_index)
+                        level = import_map_from_index("./data/maps", selection_index)
 
                     if key == ord('\n'):
                         game_instance = Game_instance(level)

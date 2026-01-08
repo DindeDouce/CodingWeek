@@ -1,6 +1,6 @@
-import core.buildings.all_traps as trap
-import core.buildings.all_towers as tower
-from core.utils_types import Pos
+from .all_traps import *
+from .all_towers import *
+from ..utils_types import Pos
 
 
-ALL_BUILDINGS = [trap.ExplosiveTrap(Pos(-1,-1)), tower.ArcherTower(Pos(-1, -1))]
+ALL_BUILDINGS = [ExplosiveTrap(Pos(-1,-1)), ArcherTower(Pos(-1, -1))]

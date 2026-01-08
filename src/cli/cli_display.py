@@ -1,16 +1,16 @@
 import curses
 from typing import Tuple
-from core.tiles import Tile
-from core.buildings.building import Building
-from core.level import Level_template
-from core.game_instance import Game_instance
-from core.utils_types import Pos
-from core.consts import *
-from cli.cli_colors import *
-from core.entity import Entity
-from cli.cli_logging import log_message
-from core.buildings.trap import Trap
-from core.buildings.tower import Tower
+from ..core.tiles import Tile
+from ..core.buildings.building import Building
+from ..core.level import Level_template
+from ..core.game_instance import Game_instance
+from ..core.utils_types import Pos
+from ..core.consts import *
+from .cli_colors import *
+from ..core.entity import Entity
+from .cli_logging import log_message
+from ..core.buildings.trap import Trap
+from ..core.buildings.tower import Tower
 
 # Define constants for display
 SCREEN_WIDTH = X_MAX + 100  # Overall screen width
@@ -22,7 +22,8 @@ SELECTION_MENU_HEIGHT = 12  # Height of the selection menu
 SELECTION_MENU_ORIGIN = Pos(2, X_MAX + 5) # Origin point for the selection menu
 
 CURSOR_CHAR = "*"  # Character to represent the cursor
-BUILDING_CHAR = "#"  # Character to represent buildings
+TRAPS_CHAR = "."  # Character to represent traps
+TOWERS_CHAR = "#"  # Character to represent towers
 
 # String constants
 TITLE_TEXT = "DUUUUDE"
@@ -36,7 +37,10 @@ BUILD_TITLE_TEXT = "* Build *"
 
 def display_char(stdscr: curses.window, p: Pos, char: str, color: int = DEFAULT_COLOR, origin: Pos = GAME_ORIGIN) -> None:
     """Display a single character on the screen."""
-    stdscr.addstr(p.x + origin.x, p.y + origin.y, char, curses.color_pair(color))
+    try:
+        stdscr.addstr(p.x + origin.x, p.y + origin.y, char, curses.color_pair(color))
+    except:
+        return
 
 
 def display_tile(stdscr: curses.window, p: Pos, tile: Tile, origin: Pos = GAME_ORIGIN, char: str = ' ', color: int = -1) -> None:
@@ -48,14 +52,17 @@ def display_tile(stdscr: curses.window, p: Pos, tile: Tile, origin: Pos = GAME_O
         color = color if color != -1 else TYPE_TO_COLOR[tile.type]
         if tile.type == TILES_TYPES.TREASURE:
             char = "x"
-
-    stdscr.addstr(np.x, np.y, char, curses.color_pair(color))
-
+    try:
+        stdscr.addstr(np.x, np.y, char if char != ' ' else tile.ascii, curses.color_pair(color))
+    except:
+        return
+    
 def display_buildings(stdscr: curses.window, buildings: list[Building], game_instance: Game_instance) -> None:
     """Display all buildings on the screen."""
     for b in buildings:
         tile = game_instance.grid[b.pos.x][b.pos.y]
-        display_tile(stdscr, b.pos, tile, origin=GAME_ORIGIN, char=BUILDING_CHAR)
+        char = TRAPS_CHAR if isinstance(b, Trap) else TOWERS_CHAR
+        display_tile(stdscr, b.pos, tile, origin=GAME_ORIGIN, char=char)
 
 
 def display_area_effects(stdscr: curses.window, area_displays: list[list], game_instance: Game_instance) -> None:
@@ -176,7 +183,7 @@ def display_selection_info(stdscr: curses.window, cursor: Pos, game_instance: Ga
         if isinstance(building, Trap):
             additionnal_info = f"{building.number_of_activations} activations left"
         elif isinstance(building, Tower):
-            additionnal_info = f"HP: {building.hp}/{building.maxhp}"
+            display_hp_bar(stdscr, info_origin + Pos(6, 0), building.get_hp(), building.get_maxhp(), bar_length=20)
 
         stdscr.addstr(info_origin.x + 5, info_origin.y, additionnal_info)
 
@@ -188,12 +195,26 @@ def display_selection_info(stdscr: curses.window, cursor: Pos, game_instance: Ga
 
     else:
         info_text = "Press enter to build here!"
+        for b in placeable_buildings:
+            name = b.name
+            cost = b.get_construction_cost()
+            stdscr.addstr(info_origin.x + 2 + placeable_buildings.index(b), info_origin.y, f"{name} - {cost}$")
+
         open_menu = True
-        # TODO: add info on what can be built here
 
     display_tile(stdscr, cursor, game_instance.grid[cursor.x][cursor.y], GAME_ORIGIN, CURSOR_CHAR)
     stdscr.addstr(info_origin.x, info_origin.y, info_text)
     return selected, open_menu
+
+def display_hp_bar(stdscr: curses.window, origin: Pos, current_hp: int, max_hp: int, bar_length: int = 20) -> None:
+    """Display a health bar at the specified origin."""
+    hp_ratio = current_hp / max_hp
+    filled_length = int(bar_length * hp_ratio)
+
+    bar = "[" + "#" * filled_length + "-" * (bar_length - filled_length) + "]"
+    hp_text = f"HP: {current_hp}/{max_hp}"
+
+    stdscr.addstr(origin.x, origin.y, bar + " " + hp_text)
 
 
 def display_upgrade_menu(stdscr: curses.window, cursor: Pos, game_instance: Game_instance, tower: Building) -> None:
