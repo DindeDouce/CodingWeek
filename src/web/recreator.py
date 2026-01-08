@@ -3,10 +3,16 @@ from core.buildings.all_towers import *
 from core.buildings.all_traps import *
 from core.buildings.tower import Tower
 from core.buildings.trap import Trap
-
+from core.buildings.tiles import *
+from core.utils_types import Pos
 from core.all_entities import *
 from core.entity import Entity
-
+from core.level import import_map_from_index
+from core.utils_types import Pos
+from core.splash_text import get_random_splash_text
+from core.consts import MAPS_PATH, X_MAX, Y_MAX
+from core.game_instance import *
+from core.tiles import TILES_TYPES
 from core.treasure import Jewel
 
 from core.utils_types import Pos
@@ -51,7 +57,26 @@ def dict_to_entity(dict: dict[str][int|bool|str]) -> Entity:
 
     return new_entity
 
-def dict_to_jewel(dict: dict[str][int]) -> Jewel:
+def dict_to_jewel(dict: dict[str][int], entity_list: list[Entity]) -> Jewel:
     jewel_pose = Pos(dict["position"][0], dict["position"][1])
     new_jewel = Jewel(jewel_pose)
+    for entity in entity_list:
+        if entity.position == jewel_pose:
+            new_jewel.carried = True
+            new_jewel.carrier = entity
     return new_jewel
+
+def num_to_tile(num):
+    lookup = {
+        0: 0, # VOID
+        1: 3, # WALL
+        2: 2, # FLOOR
+        3: 1, # BUILDING
+        4: 1, # BUILDING
+        5: 4, # TREASURE
+        6: 5  # ENTRANCE
+    }
+    tile_index = lookup.get(num, 0)
+    return ALL_TILES[tile_index]
+def index_to_grid(ind):
+    return [[num_to_tile(i) for i in j]for j in ind]
