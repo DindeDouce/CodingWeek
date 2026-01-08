@@ -143,7 +143,7 @@ class Game_instance():
                     min_d = ent.position.dist(j.pos)
             return Astar(self.grid, ent.position, min_p, blocked=blocked)
         else:
-            if ent.has_jewel:
+            if ent.has_jewel or self.treasure.jewels_left == 0:
                 return Astar(self.grid, ent.position, ent.home, blocked=blocked)
             else:
                 min_p = self.treasure.pos

@@ -140,8 +140,36 @@ export function drawBuildableBuildings() {
         img.width = 32; 
         img.height = 32;
 
-        item.appendChild(img);
+        // Informations (Prix, etc.) - Ajoute ces propriétés dans ton ASSETS si besoin
+        const price = document.createElement("div");
+        price.className = "price";
+        price.innerText = asset[0].cost[asset[0][level - 1]];
+
+        const name = document.createElement("div");
+        name.style.fontSize = "10px";
+        name.innerText = asset[0].name;
+
+        const hp = document.createElement("div");
+        name.style.fontSize = "10px";
+        hp.innerText = asset[0].hp || 0
+
+        // --- AJOUT DE LA DESCRIPTION ---
+        const description = document.createElement("div");
+        description.className = "desc";
+        // On affiche la description, ou un message par défaut si elle manque
+        description.innerText = asset[1] || "J'aime bcp les tours d'archer et les tomates\n saucisess \n awooo";
+
         
+        // Assemblage
+        item.appendChild(img);
+        item.appendChild(name);
+        item.appendChild(price);
+        item.appendChild(description);
+        if (hp.innerText != 0){
+            item.appendChild(hp);
+        }
+
+        // Interaction
         item.onclick = () => {
             console.log(`Bâtiment sélectionné : ${type}`);
             state.selectedBuilding = type; 

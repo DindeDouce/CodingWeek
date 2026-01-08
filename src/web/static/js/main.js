@@ -1,15 +1,9 @@
-<<<<<<< HEAD
 import { draw, loadAssets } from './render.js';
 import { startGame } from './network.js';
 import { initInput } from './input.js'; // <--- 1. Import this
 import { state, advence_state  } from './state.js';
 
 
-=======
-import { loadAssets, draw } from './render.js';
-import { startGame } from './network.js'; // startGame is imported HERE
-import { initInput } from './input.js';
->>>>>>> origin/Tibo
 
 async function init() {
     console.log("Initializing Application...");

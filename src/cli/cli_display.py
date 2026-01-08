@@ -103,6 +103,11 @@ def display_game_instance(game_instance: Game_instance, stdscr: curses.window) -
     display_treasure(stdscr, game_instance.treasure)
     display_score(stdscr, game_instance.score)
 
+    # Display list of heroes and their health
+    for i, h in enumerate(game_instance.heros):
+        hero_text = f"{h.name} {i+1} HP: {h.get_hp()}/{h.get_max_hp()}"
+        stdscr.addstr(X_MAX - len(game_instance.heros) + i - 1, SCREEN_WIDTH - len(hero_text) - 2, hero_text)
+
 def display_score(stdscr: curses.window, score: int) -> None:
     """Display the player's current score."""
     score_text = f"Score: {score}"
@@ -119,9 +124,9 @@ def display_treasure(stdscr: curses.window, treasure) -> None:
 
 def display_heroes(stdscr: curses.window, heroes: list[Entity], game_instance: Game_instance) -> None:
     """Display all heroes on the screen."""
-    for h in heroes:
+    for i, h in enumerate(heroes):
         tile = game_instance.grid[h.position.x][h.position.y]
-        char = "G" if h.has_jewel else " "
+        char = "♦" if h.has_jewel else str((i+1)%10)
 
         display_tile(stdscr, h.position, tile, origin=GAME_ORIGIN, char=char, color=ENEMY_COLOR)
 
@@ -308,9 +313,9 @@ def display_game_over(stdscr: curses.window, game_instance: Game_instance) -> No
 
     match game_instance.won:
         case True:
-            over_text = "YOU WIN!"
+            over_text = "YOU WIN! All waves cleared! :)"
         case False:
-            over_text = "GAME OVER!"
+            over_text = "GAME OVER! All jewels stolen! :("
     
     # Game recap
     jewels_stolen = NB_JEWELS - game_instance.treasure.jewels_left

@@ -36,6 +36,9 @@ class Entity():
             self.dead = True
     def get_hp(self):
         return self.hp
+    
+    def get_max_hp(self):
+        return self.maxhp
 
     def get_speed(self) -> int:
         return self.speed
