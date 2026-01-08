@@ -1,8 +1,9 @@
 import { TILE_SIZE, ASSETS } from './config.js';
 import { state } from './state.js';
 
-const canvas = document.getElementById("gameCanvas");
-const ctx = canvas.getContext("2d");
+// 1. Change from 'const' to 'let' so we can assign them later
+let canvas;
+let ctx;
 
 function pixel(x) {
     return x * TILE_SIZE;
@@ -10,6 +11,7 @@ function pixel(x) {
 
 function draw_asset(asset, gridX, gridY) {
     if (!asset) return;
+    
     const px = pixel(gridX);
     const py = pixel(gridY);
 
@@ -33,15 +35,50 @@ function draw_entities(list) {
     });
 }
 
+// 2. Helper function to create or resize the canvas
+function setupCanvas() {
+    // If no grid exists yet, we can't calculate size
+    if (!state.grid || state.grid.length === 0) return;
+
+    const gridHeight = state.grid.length;
+    const gridWidth = state.grid[0].length;
+    
+    // Calculate required pixel size
+    const requiredWidth = gridWidth * TILE_SIZE;
+    const requiredHeight = gridHeight * TILE_SIZE;
+
+    // Create canvas if it doesn't exist
+    if (!canvas) {
+        canvas = document.createElement("canvas");
+        document.body.appendChild(canvas); // Inject into HTML
+        ctx = canvas.getContext("2d");
+        console.log("Canvas created dynamically");
+    }
+
+    // Resize only if dimensions changed (prevents flickering)
+    if (canvas.width !== requiredWidth || canvas.height !== requiredHeight) {
+        canvas.width = requiredWidth;
+        canvas.height = requiredHeight;
+        console.log(`Canvas resized to: ${requiredWidth}x${requiredHeight}`);
+    }
+}
+
 // The main draw function exported to the rest of the app
 export function draw() {
+    // 3. Setup/Resize canvas before drawing
+    setupCanvas();
+
+    // Safety check: if canvas failed to create (e.g. no grid yet), stop
+    if (!ctx) return; 
+
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+    // console.log("Started drawing");
 
     // Draw Map
-    if (state.gridData) {
-        for (let y = 0; y < state.gridData.length; y++) {
-            for (let x = 0; x < state.gridData[y].length; x++) {
-                const tileId = state.gridData[y][x];
+    if (state.grid) {
+        for (let y = 0; y < state.grid.length; y++) {
+            for (let x = 0; x < state.grid[y].length; x++) {
+                const tileId = state.grid[y][x];
                 draw_asset(ASSETS[tileId], x, y);
             }
         }
