@@ -12,6 +12,7 @@ from cli.cli_logging import clear_log
 from cli.cli_display import *
 from cli.cli_colors import init_colors
 from core.game_instance import Game_instance
+from cli.level_editor import run_level_editor
 
 
 class GAME_STATES(Enum):
@@ -86,6 +87,13 @@ def main(stdscr: curses.window) -> None:
                         selection_index = 0
                         level = import_map_from_index(MAPS_PATH, selection_index)
                         game_state = GAME_STATES.LEVEL_SELECTION
+                    
+                    elif key == ord('e'):
+                        # Exit curses temporarily to run level editor
+                        terminate_curses(stdscr)
+                        run_level_editor(MAPS_PATH)
+                        init_curses(stdscr)
+                        init_colors()
 
                     # Rendering
                     
