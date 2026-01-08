@@ -10,7 +10,6 @@ export function transform_mat(m){
 
     let new_m = Array(m.length).fill(null).map(() => Array(m[0].length).fill(0));
 
-    console.log("test, c'est ici :3")
     for(let i = 0; i <m.length; i++){
         for(let j = 0; j < m[i].length; j++){
 
@@ -41,10 +40,6 @@ export function transform_mat(m){
                         new_m[i][j] = new_m[i][j].concat("E");
                     }
                 }
-            
-            if (new_m[i][j] == "wallBITE"){
-                console.log("MIAOUUU, LA BITE EST ICI !!! YARRR pirate")
-            }
             }
         }
 
