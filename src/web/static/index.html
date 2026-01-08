@@ -5,7 +5,19 @@
             body { background: #222; display: flex; justify-content: center; }
             canvas { background: #000; border: 2px solid #555; margin-top: 20px; }
         </style>
+        <link rel="stylesheet" href="style.css">
     </head>
     <body>
-        <script type="module" src="./js/main.js"></script>
+
+
+        <div id="game-layout">
+            <script type="module" src="./js/main.js"></script>
+            <div id="canvas-container"></div>
+
+            <div id="catalog-container">
+                <h3>Catalogue</h3>
+                <div id="catalog-grid"></div>
+            </div>
+
+        </div>
     </body>

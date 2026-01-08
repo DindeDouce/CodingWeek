@@ -1,0 +1,40 @@
+#game-layout {
+    display: flex;       /* Aligne les enfants horizontalement */
+    align-items: flex-start; /* Aligne le haut des éléments */
+    gap: 20px;           /* Espace entre le jeu et le catalogue */
+    padding: 20px;
+    background-color: #222;
+    color: #f5daa7;
+}
+
+#module {
+    border: 3px solid #555;
+    line-height: 0;      /* Évite les espaces vides sous le canvas */
+}
+
+#catalog-container {
+    width: 500px;        /* Largeur fixe pour ton catalogue */
+    background: #5d4776;
+    padding: 15px;
+    border-radius: 8px;
+    max-height: 90vh;    /* Évite que le catalogue ne dépasse de l'écran */
+    overflow-y: auto;    /* Ajoute un scroll si la liste est longue */
+}
+
+/* 2. On cible une Classe avec le symbole . */
+/* (C'est celle que tu as créée en JS avec item.className = "catalog-item") */
+.catalog-item {
+    background: #ca60ae;
+    border: 2px solid #555;
+    color: #fdfe89;
+    padding: 10px;
+    text-align: center;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+/* 3. On peut gérer le survol de la souris */
+.catalog-item:hover {
+    background: #ff5dcc;
+    border-color: #5efdf7; /* Change la bordure en jaune au survol */
+}
