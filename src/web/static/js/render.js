@@ -134,7 +134,11 @@ export function drawBuildableBuildings() {
 
         const name = document.createElement("div");
         name.style.fontSize = "10px";
-        name.innerText = type;
+        name.innerText = asset[0].name;
+
+        const hp = document.createElement("div");
+        name.style.fontSize = "10px";
+        hp.innerText = asset[0].hp || 0
 
         // --- AJOUT DE LA DESCRIPTION ---
         const description = document.createElement("div");
@@ -142,11 +146,15 @@ export function drawBuildableBuildings() {
         // On affiche la description, ou un message par défaut si elle manque
         description.innerText = asset[1] || "J'aime bcp les tours d'archer et les tomates\n saucisess \n awooo";
 
+        
         // Assemblage
         item.appendChild(img);
         item.appendChild(name);
         item.appendChild(price);
-        item.appendChild(description); // On l'insère ici
+        item.appendChild(description);
+        if (hp.innerText != 0){
+            item.appendChild(hp);
+        }
 
         // Interaction
         item.onclick = () => {
