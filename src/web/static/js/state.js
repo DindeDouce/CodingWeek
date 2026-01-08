@@ -113,14 +113,23 @@ export async function advence_state(){
 
 export function update_with_tick(st, next_i){
     console.log("UPDATE")
+    console.log("BBBBBBBBBBBBBBBBBBBBB:",st.finished)
     st.buildings =   nexts[next_i].buildings
+    console.log("BBBBBBBBBBBBBBBBBBBBB:",st.finished)
     st.heros =       nexts[next_i].heros
+    console.log("BBBBBBBBBBBBBBBBBBBBB:",st.finished)
     st.monsters =    nexts[next_i].monsters
+    console.log("BBBBBBBBBBBBBBBBBBBBB:",st.finished)
     st.treasure =    nexts[next_i].treasure
+    console.log("BBBBBBBBBBBBBBBBBBBBB:",st.finished)
     st.heros_left_to_spawn = nexts[next_i].heros_left_to_spawn
+    console.log("BBBBBBBBBBBBBBBBBBBBB:",st.finished)
     st.state = nexts[next_i].state
+    console.log("BBBBBBBBBBBBBBBBBBBBB:",st.finished)
     st.finished = nexts[next_i].finished
+    console.log("BBBBBBBBBBBBBBBBBBBBB:",st.finished)
     st.won = nexts[next_i].won
+    console.log("BBBBBBBBBBBBBBBBBBBBB:",st.finished)
     return st
 }
 export function update_placeable_buildings(newData){

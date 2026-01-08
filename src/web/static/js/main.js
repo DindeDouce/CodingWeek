@@ -28,7 +28,7 @@ async function init() {
 
     const gameLoop = async (currentTime) => {
         console.log("state.time_until_next_wave:", state.time_until_next_wave, "state.state:", state.state); 
-        if ((!state.finished) && (state.state === 1 && currentTime - lastAdvanceTime >= ADVANCE_INTERVAL) || (state.time_until_next_wave <= 0 && state.state === 0)) {
+        if ((!state.finished) && ((state.state === 1 && currentTime - lastAdvanceTime >= ADVANCE_INTERVAL) || (state.time_until_next_wave <= 0 && state.state === 0))) {
             console.log("Advancing game state...");
             await advence_state();
             state.state = 0;
