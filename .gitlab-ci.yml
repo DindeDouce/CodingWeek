@@ -15,4 +15,4 @@ build_job:
   stage: build
   script:
     - pip install -r requirements.txt
-    - make cli
+    - make check
