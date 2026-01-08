@@ -4,7 +4,7 @@ from core.buildings.all_towers import *
 from core.buildings.all_traps import *
 from core.buildings.tower import Tower
 from core.buildings.trap import Trap
-
+from core.game_instance import Game_instance, GAME_PHASE
 def to_dict(game :Game_instance):
         gold = game.gold
         score = game.score

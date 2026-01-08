@@ -7,10 +7,8 @@ from core.buildings.tiles import *
 from core.utils_types import Pos
 from core.all_entities import *
 from core.entity import Entity
-from core.level import import_map_from_index
 from core.utils_types import Pos
 from core.splash_text import get_random_splash_text
-from core.consts import MAPS_PATH, X_MAX, Y_MAX
 from core.game_instance import *
 from core.tiles import TILES_TYPES
 from core.treasure import Jewel
