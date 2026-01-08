@@ -19,7 +19,7 @@ SCREEN_HEIGHT = Y_MAX + 10  # Overall screen height
 GAME_ORIGIN = Pos(2, 2)  # Origin point for the game grid display
 
 SELECTION_MENU_HEIGHT = 12  # Height of the selection menu
-SELECTION_MENU_ORIGIN = Pos(2, X_MAX + 5) # Origin point for the selection menu
+SELECTION_MENU_ORIGIN = Pos(4, X_MAX + 5) # Origin point for the selection menu
 
 CURSOR_CHAR = "*"  # Character to represent the cursor
 TRAPS_CHAR = "."  # Character to represent traps
@@ -101,6 +101,12 @@ def display_game_instance(game_instance: Game_instance, stdscr: curses.window) -
     display_monsters(stdscr, game_instance.monsters, game_instance)
     display_timer(stdscr, game_instance.time_until_next_wave)
     display_treasure(stdscr, game_instance.treasure)
+    display_score(stdscr, game_instance.score)
+
+def display_score(stdscr: curses.window, score: int) -> None:
+    """Display the player's current score."""
+    score_text = f"Score: {score}"
+    stdscr.addstr(2, SCREEN_WIDTH - len(score_text) - 2, score_text)
 
 def display_treasure(stdscr: curses.window, treasure) -> None:
     """Display the treasure and its jewels on the screen."""
@@ -305,9 +311,14 @@ def display_game_over(stdscr: curses.window, game_instance: Game_instance) -> No
             over_text = "YOU WIN!"
         case False:
             over_text = "GAME OVER!"
+    
+    # Game recap
+    jewels_stolen = NB_JEWELS - game_instance.treasure.jewels_left
+    recap_text = f"Jewels stolen: {jewels_stolen} | Score: {game_instance.score}"
+
 
     stdscr.addstr(SCREEN_HEIGHT // 2 - 2, (SCREEN_WIDTH - len(over_text)) // 2, over_text)
-
+    stdscr.addstr(SCREEN_HEIGHT // 2, (SCREEN_WIDTH - len(recap_text)) // 2, recap_text)
 
 def render_menu(stdscr: curses.window, splash: str) -> None:
     """Render the main menu."""
