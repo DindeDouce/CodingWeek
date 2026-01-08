@@ -35,6 +35,7 @@ RESIZE_TERMINAL_HINT = "Make your terminal as big as the frame!"
 DELETE_TEXT = "Press 'd' to delete this building"
 BUILD_TITLE_TEXT = "* Build *"
 EDITOR_TEXT = "Press 'e' to open the level editor"
+ADVANCE_WAVE_TEXT = "Hold 'a' to advance the timer"
 
 def display_char(stdscr: curses.window, p: Pos, char: str, color: int = DEFAULT_COLOR, origin: Pos = GAME_ORIGIN) -> None:
     """Display a single character on the screen."""
@@ -88,6 +89,9 @@ def display_area_effects(stdscr: curses.window, area_displays: list[list], game_
 
 def display_game_instance(game_instance: Game_instance, stdscr: curses.window) -> None:
     """Display the entire game instance on the screen."""
+
+    wave_text = f"Wave {game_instance.current_wave}/{len(game_instance.template.waves)}"
+    stdscr.addstr(GAME_ORIGIN.x - 1, 2 + (X_MAX - len(wave_text)) // 2, wave_text)
     display_grid(game_instance.grid, stdscr, origin=GAME_ORIGIN)
 
     display_buildings(stdscr, game_instance.buildings, game_instance)
@@ -126,7 +130,13 @@ def display_monsters(stdscr: curses.window, monsters: list[Entity], game_instanc
 
 def display_timer(stdscr: curses.window, time_left: int) -> None:
     """Display the timer for the next wave."""
-    timer_text = f"Next wave in: {time_left}s"
+    if time_left <= 0:
+        timer_text = "Wave in progress..."
+    else:
+        timer_text = f"Next wave in: {time_left}s"
+
+        stdscr.addstr(Y_MAX + 3, 2 + (X_MAX - len(ADVANCE_WAVE_TEXT)) // 2, ADVANCE_WAVE_TEXT)
+
     stdscr.addstr(Y_MAX + 2, 2 + (X_MAX - len(timer_text)) // 2, timer_text)
 
 def display_grid(grid: list[list[Tile]], stdscr: curses.window, origin: Pos = GAME_ORIGIN) -> None:

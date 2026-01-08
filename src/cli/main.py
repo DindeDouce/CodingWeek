@@ -62,9 +62,6 @@ def main(stdscr: curses.window) -> None:
         if key == ord('q'):
             end = True
         
-        if key == ord('a') and game_state == GAME_STATES.RUNNING:
-            game_instance.time_until_next_wave -= 1
-        
         # Update and render at fixed FPS
         if elapsed_time >= FRAME_TIME or elapsed_time < 0:
             time_active += 1
@@ -134,6 +131,11 @@ def main(stdscr: curses.window) -> None:
 
                     if time_active % (TARGET_FPS) == 0 and game_instance.state != GAME_PHASE.FIGHT_PHASE:
                         game_instance.time_until_next_wave -= 1
+
+                    if key == ord('a') and game_instance.state != GAME_PHASE.FIGHT_PHASE:
+                        game_instance.time_until_next_wave -= 1
+                        if game_instance.time_until_next_wave < 0:
+                            game_instance.time_until_next_wave = 0
 
                     if game_instance.finished:
                         game_state = GAME_STATES.GAME_OVER
