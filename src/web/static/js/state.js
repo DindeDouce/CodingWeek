@@ -194,8 +194,9 @@ export function drawBuildableBuildings() {
 
         // Interaction
         item.onclick = () => {
-            console.log(`Bâtiment sélectionné : ${type}`);
-            state.selectedBuilding = type; // On stocke le choix dans l'état global
+            const selectedName = building[0]?.name;
+            console.log(`Bâtiment sélectionné : ${selectedName}`);
+            state.selectedBuilding = selectedName; // On stocke le choix dans l'état global
         };
 
         grid.appendChild(item);

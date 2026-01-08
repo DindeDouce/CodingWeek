@@ -1,6 +1,6 @@
 import { TILE_SIZE } from './config.js';
 import { getPlaceableBuildings } from './network.js'; 
-import { inMenu } from './state.js'; 
+import { inMenu, state } from './state.js'; 
 import { getMenuCards, MENU_CONFIG, setHoveredStaticButton } from './render.js'; 
 
 // We accept a callback function: onStartGame
@@ -15,6 +15,13 @@ export function initInput(onStartGame) {
         const rect = canvas.getBoundingClientRect();
         const scaleX = canvas.width / rect.width;
         const scaleY = canvas.height / rect.height;
+        // Ignore clicks outside the canvas (e.g., on the catalog)
+        const insideCanvas = (
+            event.clientX >= rect.left && event.clientX <= rect.right &&
+            event.clientY >= rect.top  && event.clientY <= rect.bottom
+        );
+        if (!insideCanvas) return;
+
         const mouseX = (event.clientX - rect.left) * scaleX;
         const mouseY = (event.clientY - rect.top) * scaleY;
         // Debug: verify scaling
@@ -51,6 +58,10 @@ export function initInput(onStartGame) {
         // --- GAME LOGIC ---
         const gridX = Math.floor(mouseX / TILE_SIZE);
         const gridY = Math.floor(mouseY / TILE_SIZE);
+        // Guard against out-of-grid clicks
+        const gridH = Array.isArray(state.grid) ? state.grid.length : 0;
+        const gridW = gridH > 0 && Array.isArray(state.grid[0]) ? state.grid[0].length : 0;
+        if (gridX < 0 || gridY < 0 || gridX >= gridW || gridY >= gridH) return;
         getPlaceableBuildings(gridY, gridX);
     });
 
