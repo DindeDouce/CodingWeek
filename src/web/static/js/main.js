@@ -24,14 +24,14 @@ async function init() {
     
     startGame(1);
 
-    //while (true){
-//
-//
-    //    if (state.state === 1){
-    //        await advence_state()
-    //    }
-    //    draw()
-    //}
+    while (true){
+        console.log("HAAAAAAAAAAAAAAA")
+
+        if (state.state === 1){
+            await advence_state()
+        }
+        draw()
+    }
 
     // 3. Draw the menu
     draw(); 

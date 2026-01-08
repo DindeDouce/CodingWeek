@@ -14,13 +14,11 @@ export const state = {
     won: false,
 };
 
-<<<<<<< HEAD
 const nexts = []
 const next_nexts = []
 export let nextTick
 export let HasChanged = false
 // Updates state with whatever data the server sent
-=======
 // Controls if we are in the Menu or the Game
 // Must be 'let' so we can change it, and 'true' so we start on the menu.
 export let inMenu = true; 
@@ -31,12 +29,10 @@ export function setInMenu(value) {
 
 export const placeable_buildings = [];
 
->>>>>>> origin/Tibo
 export function updateGlobalState(newData) {
    Object.assign(state, newData);
 }
 
-<<<<<<< HEAD
 async function add_to_nexts(){
     let state_copy =  structuredClone(state)
     state_copy = update_with_tick(state_copy,nexts[nexts.length-1])
@@ -92,11 +88,10 @@ export function update_with_tick(st,next_i){
     st.finished = nexts[next_i].finished
     st.won = nexts[next_i].won
     return st
-=======
+}
 export function update_placeable_buildings(newData){
     placeable_buildings.length = 0;
     if (Array.isArray(newData)) {
         placeable_buildings.push(...newData);
     }
->>>>>>> origin/Tibo
 }
