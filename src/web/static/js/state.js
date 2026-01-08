@@ -38,10 +38,12 @@ async function add_to_nexts(){
     let state_copy =  structuredClone(state)
 
     if (nexts.length != 0){
-        state_copy = update_with_tick(state_copy,nexts[nexts.length-1])
+        state_copy = update_with_tick(state_copy, nexts.length - 1)
     }
 
-    const reponse = await fetch("http://127.0.0.1:8000/game-update",{
+    console.log("BBBBBBBBBBBBBBBBBBBBB:", state_copy.buildings)
+
+    const response = await fetch("http://127.0.0.1:8000/game-update", {
         method: 'POST',
         headers: {
         'Content-Type': 'application/json'
@@ -50,10 +52,11 @@ async function add_to_nexts(){
     })
 
 
-    if (!reponse.ok){
+    if (!response.ok){
         throw new Error(`Response status: ${response.status}`);
     }
-    const res = await reponse.json()
+    const res = await response.json()
+    console.log("Received from server:", res)
     next_nexts.splice(0,next_nexts.length,...res.changes)
 }
 
@@ -64,6 +67,7 @@ function switch_nexts(){
 export async function advence_state(){
 
     console.log("HIIII")
+    console.log("Number of heroes left to spawn:", state.heros.length)
 
     if (HasChanged){
         nexts.length = 0
@@ -75,25 +79,38 @@ export async function advence_state(){
     if (state.finished === true){
         return
     }
-    if (nextTick === (nexts.length - 10)){
-        add_to_nexts()
-    }
-
-    if (nextTick == nexts.length){
-
+    
+    // Check if we need to reset and fetch more ticks
+    if (nextTick >= nexts.length){
         if (next_nexts.length == 0){
             await add_to_nexts()
         }
         switch_nexts()
         nextTick = 0
     }
-    if (nexts.length === 0){
-        throw new Error(`Response status: ${response.status}`);
+    
+    // Prefetch if running low on ticks
+    if (nextTick === (nexts.length - 10)){
+        await add_to_nexts()
     }
-    update_with_tick(state,nextTick)
+    
+    if (nexts.length === 0){
+        throw new Error(`No tick data available`);
+    }
+    
+    if (nextTick >= nexts.length){
+        throw new Error(`nextTick (${nextTick}) out of bounds for nexts (length ${nexts.length})`);
+    }
+    
+    update_with_tick(state, nextTick)
+    nextTick++
 }
 
-export function update_with_tick(st,next_i){
+export function update_with_tick(st, next_i){
+    if (next_i < 0 || next_i >= nexts.length || !nexts[next_i]) {
+        console.warn(`Invalid tick index: ${next_i}, nexts length: ${nexts.length}`);
+        return st;
+    }
     st.buildings =   nexts[next_i].buildings
     st.heros =       nexts[next_i].heros
     st.monsters =    nexts[next_i].monsters

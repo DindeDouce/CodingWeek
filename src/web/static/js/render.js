@@ -208,5 +208,11 @@ export function draw() {
     draw_entities(state.monsters);  
     draw_entities(state.heros);
     
+    // Draw wave timer
+    ctx.fillStyle = "white";
+    ctx.font = "20px Arial";
+    ctx.textAlign = "left";
+    ctx.fillText(`Next Wave: ${state.time_until_next_wave}s`, 10, 30);
+    
     drawBuildableBuildings();
 }

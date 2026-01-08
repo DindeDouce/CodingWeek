@@ -17,10 +17,12 @@ NB_GENS = 20
 def prepare_json(g: Game_instance):
     res = {"base": to_dict(g)}
     change = []
-    if g.state == GAME_PHASE.BUILDING_PHASE:
-        return res
-    for i in range(NB_GENS):
+    
+    for _ in range(NB_GENS):
         g.update()
+        if g.state == GAME_PHASE.BUILDING_PHASE:
+            res["changes"] = change
+            return res 
         change.append(only_change(g))
         if g.finished:
             break
@@ -30,6 +32,7 @@ def prepare_json(g: Game_instance):
 
 @app.post("/game-update")
 def get_update(Game:Dict[Any,Any]):
+    print(Game)
     return prepare_json(dict_to_instance(Game))
 
 
