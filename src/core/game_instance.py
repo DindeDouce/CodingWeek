@@ -9,7 +9,6 @@ from .entity import Entity
 from .tiles import TILES_TYPES
 from .pathfinding import Astar
 from .consts import *
-from ..cli.cli_logging import log_message
 from .buildings.trap import Trap
 from .buildings.tower import Tower
 
@@ -173,7 +172,6 @@ class Game_instance():
                     break
 
     def begin_wave(self):
-        log_message(f"{self.template.waves}")
         wave_info = self.template.waves[self.current_wave]
         self.heros_left_to_spawn = list(wave_info.items())
         self.current_wave += 1

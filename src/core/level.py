@@ -1,10 +1,9 @@
-from .tiles import Tile, ALL_TILES
-from .entity import Entity
-from .all_entities import ALL_ENTITYS
+from core.tiles import Tile, ALL_TILES
+from core.entity import Entity
+from core.all_entities import ALL_ENTITYS
 from os import listdir
 from os.path import isfile, join
-from ..cli.cli_logging import log_message
-from .utils_types import Pos
+from core.utils_types import Pos
 
 
 class Level_template():
