@@ -3,13 +3,29 @@ export const TILE_SIZE = 36;
 // 1. Keep your original keys ("void", "wall"...)
 export const ASSETS = {
   "void":    { type: "empty",    src: "./assets/tiles/void.png",     img: null, color: "lightgray" },
-  "wall":    { type: "wall",     src: "./assets/tiles/wallD.png",     img: null, color: "#333" },
+  "wall":    { type: "wall",     src: "./assets/tiles/void.png",     img: null, color: "#333" },
   "floor":   { type: "floor",    src: "./assets/tiles/floor.png",    img: null, color: "yellow" },
-  "treasure":{ type: "treasure", src: "./assets/tiles/wallDUR.png",    img: null, color: "brown" },
+  "treasure":{ type: "treasure", src: "./assets/entities/fish-01.png",    img: null, color: "brown" },
   "entrance":{type: "entrance",  src: "./assets/tiles/floor.png",       img: null, color: "brown"},
   "hero":    { type: "hero",     src: "./assets/tiles/hero.png",     img: null, color: "blue" },
   "monster": { type: "monster",  src: "./assets/tiles/monster.png",  img: null, color: "red" },
-  "building":{ type: "building", src: "./assets/tiles/building.png", img: null, color: "green" }
+  "building":{ type: "building", src: "./assets/tiles/building.png", img: null, color: "green" },
+
+  "wallB":    {type: "wall", src: "./assets/tiles/wallB.png",    img: null, color: "yellow"},
+  "wallI":    {type: "wall", src: "./assets/tiles/wallI.png",    img: null, color: "yellow"},
+  "wallT":    {type: "wall", src: "./assets/tiles/wallT.png",    img: null, color: "yellow"},
+  "wallE":    {type: "wall", src: "./assets/tiles/wallE.png",    img: null, color: "yellow"},
+  "wallBI":   {type: "wall", src: "./assets/tiles/wallBI.png",   img: null, color: "yellow"},
+  "wallBT":   {type: "wall", src: "./assets/tiles/wallBT.png",   img: null, color: "yellow"},
+  "wallBE":   {type: "wall", src: "./assets/tiles/wallBE.png",   img: null, color: "yellow"},
+  "wallIT":   {type: "wall", src: "./assets/tiles/wallIT.png",   img: null, color: "yellow"},
+  "wallIE":   {type: "wall", src: "./assets/tiles/wallIE.png",   img: null, color: "yellow"},
+  "wallTE":   {type: "wall", src: "./assets/tiles/wallTE.png",   img: null, color: "yellow"},
+  "wallBIT":  {type: "wall", src: "./assets/tiles/wallBIT.png",  img: null, color: "yellow"},
+  "wallBIE":  {type: "wall", src: "./assets/tiles/wallBIE.png",  img: null, color: "yellow"},
+  "wallBTE":  {type: "wall", src: "./assets/tiles/wallBTE.png",  img: null, color: "yellow"},
+  "wallITE":  {type: "wall", src: "./assets/tiles/wallITE.png",  img: null, color: "yellow"},
+  "wallBITE": {type: "wall", src: "./assets/tiles/wallBITE.png", img: null, color: "yellow"}
 };
 
 // Pre-load images logic

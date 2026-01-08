@@ -1,5 +1,6 @@
 import { TILE_SIZE, ASSETS } from './config.js';
 import { state } from './state.js';
+import { transform_mat } from './transform_mat.js';
 
 let canvas;
 let ctx;
@@ -106,6 +107,7 @@ export function draw() {
 
     // Draw Map
     if (state.grid) {
+        state.grid = transform_mat(state.grid); 
         for (let y = 0; y < state.grid.length; y++) {
             for (let x = 0; x < state.grid[y].length; x++) {
                 const tileKey = state.grid[y][x]; 
@@ -125,6 +127,6 @@ export function draw() {
     // Draw Entities
     draw_entities(state.buildings);
     draw_entities(state.treasure);
-    draw_entities(state.monsters);
+    draw_entities(state.monsters);  
     draw_entities(state.heros);
 }
