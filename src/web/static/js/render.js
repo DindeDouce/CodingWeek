@@ -1,5 +1,5 @@
 import { TILE_SIZE, ASSETS } from './config.js';
-import { placeable_buildings, state, inMenu } from './state.js'; // Import inMenu
+import { placeable_buildings, state, inMenu, onTitleScreen } from './state.js';
 import { transform_mat } from './transform_mat.js';
 
 let canvas;
@@ -123,7 +123,10 @@ function setupCanvas() {
     let w, h;
 
     // Determine size based on state
-    if (inMenu) {
+    if (onTitleScreen) {
+        w = 800;
+        h = 800;
+    } else if (inMenu) {
         const cardsPerRow = 3;
         const cardW = 220;
         const cardH = 200;
@@ -158,7 +161,82 @@ function setupCanvas() {
     }
 }
 
+export function drawTitleScreen() {
+    // Hide catalogue on title screen
+    const catalogue = document.getElementById("catalog-container");
+    if (catalogue) catalogue.style.display = "none";
+
+    setupCanvas();
+    if (!ctx) return;
+
+    // Draw background
+    ctx.fillStyle = "#000000";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Draw title image - fit entire image within canvas (contain mode)
+    const titleAsset = ASSETS["title"];
+    if (titleAsset && titleAsset.img && titleAsset.img.complete) {
+        const imgWidth = titleAsset.img.width;
+        const imgHeight = titleAsset.img.height;
+        const canvasRatio = canvas.width / canvas.height;
+        const imgRatio = imgWidth / imgHeight;
+        
+        let drawWidth, drawHeight, drawX, drawY;
+        
+        // Scale to fit entirely within the canvas (contain mode - shows full image)
+        if (canvasRatio > imgRatio) {
+            // Canvas is wider - fit to height
+            drawHeight = canvas.height;
+            drawWidth = canvas.height * imgRatio;
+            drawX = (canvas.width - drawWidth) / 2;
+            drawY = 0;
+        } else {
+            // Canvas is taller - fit to width
+            drawWidth = canvas.width;
+            drawHeight = canvas.width / imgRatio;
+            drawX = 0;
+            drawY = (canvas.height - drawHeight) / 2;
+        }
+        
+        ctx.drawImage(titleAsset.img, drawX, drawY, drawWidth, drawHeight);
+    }
+
+    // Create or update text element under canvas
+    let titleText = document.getElementById("title-text");
+    if (!titleText) {
+        titleText = document.createElement("div");
+        titleText.id = "title-text";
+        titleText.style.position = "fixed";
+        titleText.style.color = "#ecf0f1";
+        titleText.style.fontSize = "24px";
+        titleText.style.fontFamily = "Arial, sans-serif";
+        titleText.style.textAlign = "center";
+        titleText.style.width = "100%";
+        titleText.style.marginTop = "20px";
+        titleText.innerText = "Click anywhere to start";
+        
+        const container = document.getElementById("canvas-container");
+        if (container) {
+            container.appendChild(titleText);
+        } else {
+            document.body.appendChild(titleText);
+        }
+    }
+    titleText.style.display = "block";
+}
+
 export function drawMainMenu() {
+    // Hide title text when leaving title screen
+    const titleText = document.getElementById("title-text");
+    if (titleText) {
+        titleText.style.display = "none";
+    }
+
+    // Hide catalogue on menu screen
+    const catalogue = document.getElementById("catalog-container");
+    if (catalogue) catalogue.style.display = "none";
+    
+    setupCanvas();
     setupCanvas(); 
     if (!ctx) return;
 
@@ -170,7 +248,7 @@ export function drawMainMenu() {
     ctx.fillStyle = "#ecf0f1";
     ctx.font = "40px Arial";
     ctx.textAlign = "center";
-    ctx.fillText("TOWER DEFENSE", canvas.width / 2, 80);
+    ctx.fillText("SUNKEN TREASURE CHEST", canvas.width / 2, 80);
 
     // If dynamic map list is available, render cards; otherwise fallback to static buttons
     if (MAP_LIST && MAP_LIST.length > 0) {
@@ -303,13 +381,23 @@ export function draw_gems(treasure, treasure_pos) {
 
 // --- MAIN DRAW FUNCTION ---
 export function draw() {
-    // 1. Check if we are in the Menu
+    // 1. Check if we are on the title screen
+    if (onTitleScreen) {
+        drawTitleScreen();
+        return;
+    }
+
+    // 2. Check if we are in the Menu
     if (inMenu) {
         drawMainMenu();
         return;
     }
 
-    // 2. Otherwise, draw the Game
+    // 3. Otherwise, draw the Game
+    // Show catalogue during game
+    const catalogue = document.getElementById("catalog-container");
+    if (catalogue) catalogue.style.display = "block";
+
     setupCanvas();
     if (!ctx) return; 
 

@@ -27,9 +27,13 @@ export function setHasChanged(value) {
 }
 
 // Updates state with whatever data the server sent
-// Controls if we are in the Menu or the Game
-// Must be 'let' so we can change it, and 'true' so we start on the menu.
-export let inMenu = true; 
+// Controls if we are on Title Screen, Menu, or the Game
+export let onTitleScreen = true;
+export let inMenu = false; 
+
+export function setOnTitleScreen(value) {
+    onTitleScreen = value;
+}
 
 export function setInMenu(value) {
     inMenu = value;

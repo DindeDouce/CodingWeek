@@ -41,7 +41,8 @@ export const ASSETS = {
   "Fih": { type: "Fih", src: "./assets/entities/fish-01.png", img: null, color : "orange"},
   "Turtle": { type: "Turtle", src: "./assets/entities/turtle-01.png", img: null, color: "green"},
 
-  "jewel": { type: "jewel", src: "./assets/gem2.png", img: null, color: "pink" }
+  "jewel": { type: "jewel", src: "./assets/gem2.png", img: null, color: "pink" },
+  "title": { type: "title", src: "./assets/Title.png", img: null, color: "black" }
 };
 
 // Pre-load images logic

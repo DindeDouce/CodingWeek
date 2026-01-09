@@ -1,6 +1,6 @@
 import { TILE_SIZE } from './config.js';
 import { getPlaceableBuildings } from './network.js'; 
-import { inMenu, state } from './state.js'; 
+import { inMenu, onTitleScreen, setOnTitleScreen, setInMenu, state } from './state.js'; 
 import { getMenuCards, MENU_CONFIG, setHoveredStaticButton } from './render.js'; 
 
 // We accept a callback function: onStartGame
@@ -26,6 +26,14 @@ export function initInput(onStartGame) {
         const mouseY = (event.clientY - rect.top) * scaleY;
         // Debug: verify scaling
         //console.debug('Canvas sizes', { css: { w: rect.width, h: rect.height }, pixel: { w: canvas.width, h: canvas.height }, scaleX, scaleY, mouseX, mouseY });
+
+        // --- TITLE SCREEN LOGIC ---
+        if (onTitleScreen) {
+            console.log("Title screen clicked - transitioning to menu");
+            setOnTitleScreen(false);
+            setInMenu(true);
+            return;
+        }
 
         // --- MENU LOGIC ---
         if (inMenu) {
@@ -75,6 +83,8 @@ export function initInput(onStartGame) {
         const scaleY = canvas.height / rect.height;
         const mouseX = (event.clientX - rect.left) * scaleX;
         const mouseY = (event.clientY - rect.top) * scaleY;
+
+        if (onTitleScreen || !inMenu) return;
 
         if (inMenu) {
             const cards = getMenuCards();
