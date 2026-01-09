@@ -1,5 +1,6 @@
 from .entity import Entity, STRATS
 from .utils_types import Pos
+from random import randint
 
 
 #Classes utilisées pour les tests
@@ -47,6 +48,13 @@ class Clod(Entity):
         name = "Clod"
         speed = 5
         super().__init__(p, ally, maxhp, strength, name, speed)
+
+    def set_ai(self, ai):
+        seed = randint(0,100)
+        if seed <= 40:
+            self.ai = STRATS.ATTACK
+        else:
+            self.ai = STRATS.SMARTER
 
 class Seal(Entity):
     ascii = "s"

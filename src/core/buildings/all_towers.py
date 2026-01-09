@@ -19,7 +19,7 @@ class ArcherTower(Tower):
         return 0
     
     def damage(self, e: Entity):
-        inflicted_damage = 6 + (self.level - 1) * 8
+        inflicted_damage = 5 + (self.level - 1) * 8
         e.take_damage(inflicted_damage)
 
     def upgrade(self):
@@ -73,7 +73,7 @@ class ElectricTower(Tower):
         return 1 + self.level
     
     def damage(self, e: Entity):
-        inflicted_damage = 13 + 2 * self.level
+        inflicted_damage = 5 + (8 * self.level)
         e.take_damage(inflicted_damage)
 
     def upgrade(self):
