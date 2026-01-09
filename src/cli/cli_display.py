@@ -108,7 +108,7 @@ def display_game_instance(game_instance: Game_instance, stdscr: curses.window) -
         if i >= 9:
             break
         hero_text = f"{h.name} {i+1} HP: {h.get_hp()}/{h.get_max_hp()}"
-        stdscr.addstr(X_MAX - len(game_instance.heros) + i - 1, SCREEN_WIDTH - len(hero_text) - 2, hero_text)
+        stdscr.addstr(X_MAX - 9 + i - 1, SCREEN_WIDTH - len(hero_text) - 2, hero_text)
 
 def display_score(stdscr: curses.window, score: int) -> None:
     """Display the player's current score."""
