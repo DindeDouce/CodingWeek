@@ -5,7 +5,7 @@ export const ASSETS = {
   "void":    { type: "empty",    src: "./assets/tiles/void.png",     img: null, color: "lightgray" },
   "wall":    { type: "wall",     src: "./assets/tiles/void.png",     img: null, color: "#333" },
   "floor":   { type: "floor",    src: "./assets/tiles/floor.png",    img: null, color: "yellow" },
-  "treasure":{ type: "treasure", src: "./assets/entities/fish-01.png",    img: null, color: "brown" },
+  "treasure":{ type: "treasure", src: "./assets/tiles/treasure.png",    img: null, color: "brown" },
   "entrance":{type: "entrance",  src: "./assets/tiles/floor.png",       img: null, color: "brown"},
 
   "Paladin": { type: "paladin",  src: "./assets/entities/eel-01.png",     img: null, color: "blue" },
@@ -39,7 +39,9 @@ export const ASSETS = {
   "Clod": { type:"Clod", src: "./assets/entities/clod-01.png", img: null, color: "brown"},
   "Seal": {type: "Seal", src: "./assets/entities/seal-01.png", img: null, color: "lightblue"},
   "Fih": { type: "Fih", src: "./assets/entities/fish-01.png", img: null, color : "orange"},
-  "Turtle": { type: "Turtle", src: "./assets/entities/turtle-01.png", img: null, color: "green"}
+  "Turtle": { type: "Turtle", src: "./assets/entities/turtle-01.png", img: null, color: "green"},
+
+  "jewel": { type: "jewel", src: "./assets/gem2.png", img: null, color: "pink" }
 };
 
 // Pre-load images logic

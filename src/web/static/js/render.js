@@ -290,6 +290,17 @@ export function drawGameInfo() {
     `;
 }
 
+export function draw_gems(treasure, treasure_pos) {
+    if (!treasure) return;
+    treasure.forEach(jewel => {
+        if (jewel.position[0] == treasure_pos[0] && jewel.position[1] == treasure_pos[1]) return;
+        const asset = ASSETS["jewel"];
+        if (!asset) return;
+        console.log("Drawing jewel at", jewel.position);
+        draw_asset(asset, jewel.position[1], jewel.position[0]);
+    });
+}
+
 // --- MAIN DRAW FUNCTION ---
 export function draw() {
     // 1. Check if we are in the Menu
@@ -304,6 +315,7 @@ export function draw() {
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
+    var treasure_pos = [0, 0];
     if (state.grid) {
         const to_draw = transform_mat(state.grid); 
         for (let y = 0; y < to_draw.length; y++) {
@@ -311,14 +323,19 @@ export function draw() {
                 const tileKey = to_draw[y][x]; 
                 const asset = ASSETS[tileKey];
                 if (asset) draw_asset(asset, x, y);
+
+                if (tileKey === "treasure") {
+                    treasure_pos = [y, x];
+                }
             }
         }
     }
 
     draw_entities(state.buildings);
-    draw_entities(state.treasure);
+    draw_gems(state.treasure, treasure_pos);
     draw_entities(state.monsters);  
     draw_entities(state.heros);
+    
     drawGameInfo();
     // Highlight selected tile when catalog is open
     if (state.selectedPos && Array.isArray(placeable_buildings) && placeable_buildings.length > 0) {
