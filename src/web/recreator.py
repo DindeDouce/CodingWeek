@@ -72,6 +72,11 @@ def dict_to_building(dict) -> Building:
         new_tower.hp = dict["hp"]
         new_tower.maxhp = dict["maxhp"]
 
+    elif dict["name"] == "Placeable Wall":
+        new_tower = PlaceableWall(building_pos)
+        new_tower.hp = dict["hp"]
+        new_tower.maxhp = dict["maxhp"]
+
     else:
         raise Exception(
             "Batiment non existant. \n Il n'a peut-être pas été ajouté à web/recreator.py :3")
@@ -83,10 +88,18 @@ def dict_to_building(dict) -> Building:
 
 
 def dict_to_constr_ent(d) -> Entity:
+    """
+    Returns the constructor entity of a dictonary
+
+    :param d: Dictionnary of the constructor
+    :return: Constructor of the entity
+    :rtype: Entity
+    """
     if d["name"] == "Rat":
         return Rat
     if d["name"] == "Paladin":
         return Paladin
+    
 
 
 def dict_to_entity(dict) -> Entity:

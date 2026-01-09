@@ -19,7 +19,7 @@ class ArcherTower(Tower):
         return 0
     
     def damage(self, e: Entity):
-        inflicted_damage = 5 + self.level
+        inflicted_damage = 3 + self.level
         e.take_damage(inflicted_damage)
 
     def upgrade(self):
@@ -109,3 +109,40 @@ class ElectricTower(Tower):
 
         return has_attacked
     
+
+class PlaceableWall(Tower):
+    def __init__(self, p):
+        cost = [200, 300, 400]
+        building_restriction = [TILES_TYPES.BASIC_BUILDING, TILES_TYPES.VOID]
+        name = "Placeable Wall"
+        base_range = 0
+        hp = 300
+        super().__init__(p, cost, building_restriction, name, base_range, hp)
+
+    def get_range(self) -> int:
+        return self.base_range
+    
+    def get_range_of_effect(self) -> int:
+        return 0
+    
+    def damage(self, e: Entity):
+        inflicted_damage = 0 
+        e.take_damage(inflicted_damage)
+
+    def upgrade(self):
+        self.maxhp += 200 
+        self.hp = self.maxhp
+        super().upgrade()
+    
+    def get_hp(self) -> int:
+        return self.hp 
+    
+    def get_maxhp(self) -> int:
+        return self.maxhp
+    
+    def place_to(self, p) -> Tower:
+        cloned = PlaceableWall(p)
+        return cloned
+    
+    def attack(self, enemies) -> bool:
+        return False
