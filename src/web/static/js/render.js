@@ -439,6 +439,66 @@ export function drawGameInfo() {
         <div style="font-size: 20px; line-height: 1.2; color: #3498db; font-weight: bold;">Score: ${state.score}</div>
         <div style="font-size: 16px; line-height: 1.2; color: #f39c12;">Gold: ${state.gold}</div>
     `;
+
+    // Top-left: Menu Buttons
+    let menuButtonsBar = document.getElementById("menu-buttons-bar");
+    if (!menuButtonsBar) {
+        menuButtonsBar = document.createElement("div");
+        menuButtonsBar.id = "menu-buttons-bar";
+        menuButtonsBar.style.position = "fixed";
+        menuButtonsBar.style.top = "12px";
+        menuButtonsBar.style.left = "12px";
+        menuButtonsBar.style.padding = "16px 20px";
+        menuButtonsBar.style.background = "#2c3e50";
+        menuButtonsBar.style.color = "#ecf0f1";
+        menuButtonsBar.style.fontFamily = `${FONT_NAME}, cursive`; 
+        menuButtonsBar.style.border = "4px solid #34495e"; 
+        menuButtonsBar.style.boxShadow = "inset 0 0 0 4px #ecf0f1";
+        menuButtonsBar.style.display = "flex";
+        menuButtonsBar.style.flexDirection = "column";
+        menuButtonsBar.style.gap = "12px";
+        menuButtonsBar.style.zIndex = "999";
+        menuButtonsBar.style.imageRendering = "pixelated";
+        document.body.appendChild(menuButtonsBar);
+    }
+
+    menuButtonsBar.innerHTML = `
+        <button id="back-menu-btn" style="padding: 8px 12px; fontFamily: ${FONT_NAME}; font-size: 10px; color: #2c3e50; background: #e74c3c; border: 3px solid #c0392b; border-radius: 6px; cursor: pointer; transition: transform 120ms ease, box-shadow 120ms ease; box-shadow: 0 4px 0 #a93226; font-weight: bold; text-transform: uppercase;">Back to Menu</button>
+        <button id="save-game-btn" style="padding: 8px 12px; fontFamily: ${FONT_NAME}; font-size: 10px; color: #2c3e50; background: #3498db; border: 3px solid #2980b9; border-radius: 6px; cursor: pointer; transition: transform 120ms ease, box-shadow 120ms ease; box-shadow: 0 4px 0 #1f618d; font-weight: bold; text-transform: uppercase;">Save Game</button>
+    `;
+
+    // Attach event listeners
+    const backBtn = document.getElementById("back-menu-btn");
+    const saveBtn = document.getElementById("save-game-btn");
+
+    if (backBtn) {
+        backBtn.onmouseenter = () => {
+            backBtn.style.transform = "translateY(-2px)";
+            backBtn.style.boxShadow = "0 6px 0 #a93226";
+        };
+        backBtn.onmouseleave = () => {
+            backBtn.style.transform = "translateY(0)";
+            backBtn.style.boxShadow = "0 4px 0 #a93226";
+        };
+        backBtn.onclick = () => {
+            window.location.reload();
+        };
+    }
+
+    if (saveBtn) {
+        saveBtn.onmouseenter = () => {
+            saveBtn.style.transform = "translateY(-2px)";
+            saveBtn.style.boxShadow = "0 6px 0 #1f618d";
+        };
+        saveBtn.onmouseleave = () => {
+            saveBtn.style.transform = "translateY(0)";
+            saveBtn.style.boxShadow = "0 4px 0 #1f618d";
+        };
+        saveBtn.onclick = () => {
+            console.log("Save game - functionality to be implemented");
+            // TODO: Implement save game functionality
+        };
+    }
 }
 
 export function draw_gems(treasure, treasure_pos) {
