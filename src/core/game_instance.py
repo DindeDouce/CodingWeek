@@ -150,9 +150,9 @@ class Game_instance():
                     min_d = ent.position.dist(j.pos)
             return Astar(self.grid, ent.position, min_p, blocked=blocked)
         else:
-            if ent.has_jewel or self.treasure.jewels_left == 0:
+            if ent.has_jewel:
                 return Astar(self.grid, ent.position, ent.home, blocked=blocked)
-            if ent.get_ai() == STRATS.ATTACK:
+            if ent.get_ai() == STRATS.ATTACK or self.treasure.jewels_left == 0:
                 if len(all_tow) != 0:
                     min_p = ent.position
                     min_d = 9999
