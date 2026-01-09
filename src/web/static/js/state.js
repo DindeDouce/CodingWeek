@@ -1,5 +1,5 @@
 import { ASSETS } from './config.js';
-
+import { playSound } from './sound.js';
 // The single source of truth for the game data
 export const state = {
     grid: [],         
@@ -230,6 +230,7 @@ export function drawBuildableBuildings() {
                         const newData = await response.json();
                         updateGlobalState(newData);
                         setHasChanged(true);
+                        playSound("./assets/sound/buybuilding.waw",0.5)
                         state.selectedPos = null;
                         placeable_buildings.length = 0;
                         drawBuildableBuildings();
@@ -292,6 +293,7 @@ export function drawBuildableBuildings() {
 
                     if (!response.ok) throw new Error(`Server Error: ${response.status}`);
                     const newData = await response.json();
+                    playSound("./assets/sound/buybuilding.waw",0.5)
                     updateGlobalState(newData);
                     setHasChanged(true);
                     state.selectedPos = null;
