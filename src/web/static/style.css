@@ -23,10 +23,12 @@ body {
     width: 500px;        /* Largeur fixe pour ton catalogue */
     background: #5d4776;
     padding: 15px;
-    border-radius: 8px;
+    border-radius: 0;
+    border: 4px solid #3d244b;
     max-height: 90vh;    /* Évite que le catalogue ne dépasse de l'écran */
     overflow-y: auto;    /* Ajoute un scroll si la liste est longue */
     font-family: "Press Start 2P", "Courier New", monospace;
+    box-shadow: 0 8px 0 #2a1636;
 }
 
 #catalog-container h3 {
@@ -43,14 +45,35 @@ body {
 /* (C'est celle que tu as créée en JS avec item.className = "catalog-item") */
 .catalog-item {
     background: #c45fb3;
-    border: 2px solid #59366d;
+    border: 4px solid #59366d;
     color: #fdf2a7;
     padding: 16px 14px 14px;
     text-align: center;
-    border-radius: 10px;
+    border-radius: 0;
     cursor: pointer;
     box-shadow: 0 6px 0 #3d244b;
     transition: transform 120ms ease, box-shadow 120ms ease, background 120ms ease;
+    position: relative;
+}
+
+/* Blocky corners effect */
+.catalog-item::before,
+.catalog-item::after {
+    content: '';
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    background: #59366d;
+}
+
+.catalog-item::before {
+    top: -4px;
+    left: -4px;
+}
+
+.catalog-item::after {
+    bottom: -4px;
+    right: -4px;
 }
 
 /* 3. On peut gérer le survol de la souris */
@@ -59,6 +82,11 @@ body {
     border-color: #66ffe4; /* Change la bordure en jaune au survol */
     transform: translateY(-2px);
     box-shadow: 0 8px 0 #2a1636;
+}
+
+.catalog-item:hover::before,
+.catalog-item:hover::after {
+    background: #66ffe4;
 }
 
 .catalog-item__img {
@@ -100,8 +128,8 @@ body {
 .catalog-btn {
     flex: 1;
     padding: 8px;
-    border: none;
-    border-radius: 6px;
+    border: 3px solid;
+    border-radius: 0;
     color: #fff;
     font-family: "Press Start 2P", "Courier New", monospace;
     font-size: 10px;
@@ -116,6 +144,7 @@ body {
 
 .catalog-btn--upgrade {
     background: #27ae60;
+    border-color: #1f8a4c;
     box-shadow: 0 4px 0 #1f8a4c;
 }
 
@@ -126,6 +155,7 @@ body {
 
 .catalog-btn--delete {
     background: #e74c3c;
+    border-color: #b53a30;
     box-shadow: 0 4px 0 #b53a30;
 }
 
@@ -137,8 +167,8 @@ body {
 /* Menu Buttons Styling */
 .menu-btn {
     padding: 10px 14px;
-    border: none;
-    border-radius: 6px;
+    border: 3px solid;
+    border-radius: 0;
     color: #fff;
     font-family: "Press Start 2P", "Courier New", monospace;
     font-size: 10px;
@@ -148,6 +178,7 @@ body {
 
 .menu-btn--back {
     background: #e74c3c;
+    border-color: #b53a30;
     box-shadow: 0 4px 0 #b53a30;
 }
 
@@ -158,6 +189,7 @@ body {
 
 .menu-btn--save {
     background: #27ae60;
+    border-color: #1f8a4c;
     box-shadow: 0 4px 0 #1f8a4c;
 }
 
@@ -168,6 +200,7 @@ body {
 
 .menu-btn--load {
     background: #2980b9;
+    border-color: #1857a0;
     box-shadow: 0 4px 0 #1857a0;
 }
 
@@ -178,6 +211,7 @@ body {
 
 .menu-btn--skip {
     background: #f39c12;
+    border-color: #d68910;
     box-shadow: 0 4px 0 #d68910;
 }
 
