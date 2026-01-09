@@ -189,7 +189,7 @@ export function drawBuildableBuildings() {
                 const upgradeCost = data.cost?.[currentLevel] || "Max";
                 return upgradeCost !== "Max" ? `Upgrade: ${upgradeCost}` : "Max Level";
             })()
-            : `price: ${data.cost[data.level - 1]}`;
+            : `$${data.cost[data.level - 1]}`;
         const price = makeEl("div", "catalog-price", priceValue);
 
         const description = makeEl("div", "catalog-desc", descriptionText || "No description available");
