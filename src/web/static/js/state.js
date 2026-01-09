@@ -29,9 +29,10 @@ export function setHasChanged(value) {
 }
 
 // Updates state with whatever data the server sent
-// Controls if we are on Title Screen, Menu, or the Game
+// Controls if we are on Title Screen, Menu, Cutscene, or the Game
 export let onTitleScreen = true;
-export let inMenu = false; 
+export let inMenu = false;
+export let inCutscene = false;
 
 export function setOnTitleScreen(value) {
     onTitleScreen = value;
@@ -39,6 +40,10 @@ export function setOnTitleScreen(value) {
 
 export function setInMenu(value) {
     inMenu = value;
+}
+
+export function setInCutscene(value) {
+    inCutscene = value;
 }
 
 export const placeable_buildings = [];

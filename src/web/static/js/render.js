@@ -1,5 +1,5 @@
 import { TILE_SIZE, ASSETS } from './config.js';
-import { placeable_buildings, state, inMenu, onTitleScreen } from './state.js';
+import { placeable_buildings, state, inMenu, onTitleScreen, inCutscene } from './state.js';
 import { transform_mat } from './transform_mat.js';
 
 let canvas;
@@ -426,6 +426,134 @@ export function draw_gems(treasure, treasure_pos) {
     });
 }
 
+function updateEndOverlay() {
+    const existing = document.getElementById("end-overlay");
+    if (!state.finished) {
+        if (existing) existing.remove();
+        return;
+    }
+
+    const title = state.won ? "YOU WON!" : "GAME OVER";
+    const jewelsLeft = state.treasure ? state.treasure.length : 0;
+    const subtitle = state.won 
+        ? `Treasure secured. ${jewelsLeft} jewel${jewelsLeft !== 1 ? 's' : ''} remaining.`
+        : "Try again to protect the treasure.";
+
+    if (!existing) {
+        const overlay = document.createElement("div");
+        overlay.id = "end-overlay";
+        overlay.style.position = "fixed";
+        overlay.style.top = "0";
+        overlay.style.left = "0";
+        overlay.style.width = "100vw";
+        overlay.style.height = "100vh";
+        overlay.style.display = "flex";
+        overlay.style.alignItems = "center";
+        overlay.style.justifyContent = "center";
+        overlay.style.background = "rgba(0,0,0,0.75)";
+        overlay.style.zIndex = "2000";
+        overlay.style.backdropFilter = "blur(2px)";
+
+        const panel = document.createElement("div");
+        panel.style.background = "#2c3e50";
+        panel.style.border = "4px solid #f1c40f";
+        panel.style.boxShadow = "0 8px 0 #1a252f";
+        panel.style.padding = "24px 28px";
+        panel.style.borderRadius = "10px";
+        panel.style.textAlign = "center";
+        panel.style.color = "#ecf0f1";
+        panel.style.fontFamily = FONT_NAME;
+        panel.style.minWidth = "320px";
+
+        const titleEl = document.createElement("div");
+        titleEl.id = "end-overlay-title";
+        titleEl.style.fontSize = "22px";
+        titleEl.style.marginBottom = "10px";
+
+        const subEl = document.createElement("div");
+        subEl.id = "end-overlay-sub";
+        subEl.style.fontSize = "12px";
+        subEl.style.marginBottom = "16px";
+
+        const btn = document.createElement("button");
+        btn.id = "end-overlay-btn";
+        btn.innerText = "Back to Menu";
+        btn.style.padding = "10px 16px";
+        btn.style.fontFamily = FONT_NAME;
+        btn.style.fontSize = "10px";
+        btn.style.color = "#2c3e50";
+        btn.style.background = "#f1c40f";
+        btn.style.border = "3px solid #d4a00d";
+        btn.style.borderRadius = "6px";
+        btn.style.cursor = "pointer";
+        btn.style.transition = "transform 120ms ease, box-shadow 120ms ease";
+        btn.style.boxShadow = "0 4px 0 #a67c0a";
+        btn.onmouseenter = () => {
+            btn.style.transform = "translateY(-2px)";
+            btn.style.boxShadow = "0 6px 0 #a67c0a";
+        };
+        btn.onmouseleave = () => {
+            btn.style.transform = "translateY(0)";
+            btn.style.boxShadow = "0 4px 0 #a67c0a";
+        };
+        btn.onclick = () => {
+            window.location.reload();
+        };
+
+        panel.appendChild(titleEl);
+        panel.appendChild(subEl);
+        panel.appendChild(btn);
+        overlay.appendChild(panel);
+        document.body.appendChild(overlay);
+    }
+
+    const titleEl = document.getElementById("end-overlay-title");
+    const subEl = document.getElementById("end-overlay-sub");
+    if (titleEl) titleEl.innerText = title;
+    if (subEl) subEl.innerText = subtitle;
+}
+
+export function drawCutscene() {
+    setupCanvas();
+    if (!ctx) return;
+
+    // Draw background
+    ctx.fillStyle = "#000000";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Draw cutscene GIF centered
+    const cutsceneAsset = ASSETS["cutscene"];
+    if (cutsceneAsset && cutsceneAsset.img && cutsceneAsset.img.complete) {
+        const imgWidth = cutsceneAsset.img.width;
+        const imgHeight = cutsceneAsset.img.height;
+        const canvasRatio = canvas.width / canvas.height;
+        const imgRatio = imgWidth / imgHeight;
+        
+        let drawWidth, drawHeight, drawX, drawY;
+        
+        // Scale to fit entirely within the canvas
+        if (canvasRatio > imgRatio) {
+            drawHeight = canvas.height;
+            drawWidth = canvas.height * imgRatio;
+            drawX = (canvas.width - drawWidth) / 2;
+            drawY = 0;
+        } else {
+            drawWidth = canvas.width;
+            drawHeight = canvas.width / imgRatio;
+            drawX = 0;
+            drawY = (canvas.height - drawHeight) / 2;
+        }
+        
+        ctx.drawImage(cutsceneAsset.img, drawX, drawY, drawWidth, drawHeight);
+    }
+
+    // Draw "Click to skip" text
+    ctx.fillStyle = "#ecf0f1";
+    ctx.font = `12px ${FONT_NAME}`;
+    ctx.textAlign = "center";
+    ctx.fillText("Click to skip", canvas.width / 2, canvas.height - 30);
+}
+
 export function draw() {
     // 1. Check if we are on the title screen
     if (onTitleScreen) {
@@ -433,13 +561,19 @@ export function draw() {
         return;
     }
 
-    // 2. Check if we are in the Menu
+    // 2. Check if we are showing cutscene
+    if (inCutscene) {
+        drawCutscene();
+        return;
+    }
+
+    // 3. Check if we are in the Menu
     if (inMenu) {
         drawMainMenu();
         return;
     }
 
-    // 3. Otherwise, draw the Game
+    // 4. Otherwise, draw the Game
     // Show catalogue during game
     const catalogue = document.getElementById("catalog-container");
     if (catalogue) catalogue.style.display = "block";
@@ -487,6 +621,7 @@ export function draw() {
     draw_entities(state.heros);
     
     drawGameInfo();
+    updateEndOverlay();
 
     if (state.selectedPos && Array.isArray(placeable_buildings) && placeable_buildings.length > 0) {
         const { x, y } = state.selectedPos;

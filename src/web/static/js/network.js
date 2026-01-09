@@ -1,5 +1,7 @@
-import { updateGlobalState, state, update_placeable_buildings, setInMenu } from './state.js';
+import { updateGlobalState, state, update_placeable_buildings, setInMenu, setInCutscene } from './state.js';
 import { draw, loadAssets } from './render.js';
+
+let pendingMapData = null;
 
 export async function startGame(mapId) {
     try {
@@ -15,10 +17,11 @@ export async function startGame(mapId) {
         if (!response.ok) throw new Error(`Server Error: ${response.status}`);
 
         const data = await response.json();
-        updateGlobalState(data);
+        pendingMapData = data;
 
-        // --- IMPORTANT: Tell state we are no longer in menu ---
-        setInMenu(false); 
+        // --- Show cutscene before game starts ---
+        setInMenu(false);
+        setInCutscene(true);
         // -----------------------------------------------------
 
         draw();
@@ -28,6 +31,16 @@ export async function startGame(mapId) {
     } catch (error) {
         console.error("Failed to start game:", error);
     }
+}
+
+export function completeCutsceneAndStartGame() {
+    if (pendingMapData) {
+        updateGlobalState(pendingMapData);
+        pendingMapData = null;
+    }
+    setInCutscene(false);
+    state.state = 0; // Ensure countdown starts
+    draw();
 }
 
 // 2. POST: Send the current state back to the server
