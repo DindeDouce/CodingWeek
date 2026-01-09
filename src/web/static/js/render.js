@@ -447,6 +447,7 @@ export function draw_gems(treasure, treasure_pos) {
         if (jewel.position[0] == treasure_pos[0] && jewel.position[1] == treasure_pos[1]) return;
         const asset = ASSETS["jewel"];
         if (!asset) return;
+        playSound("./assets/sound/gemonscreen.waw",0.5)
         draw_asset(asset, jewel.position[1], jewel.position[0]);
     });
 }
