@@ -11,18 +11,17 @@ class Entity():
 
     ascii = " "
 
-    def __init__(self, p: Pos, ally: bool, maxhp: int, speed: int, strength: int, name: str):
+    def __init__(self, p: Pos, ally: bool, maxhp: int, strength: int, name: str, speed: int):
         self.name = name
         self.dead = False
         self.position = p
         self.is_ally = ally
         self.maxhp = maxhp
         self.hp = maxhp
-        self.speed = speed
         self.strength = strength
-        self.clock = speed
         self.has_jewel = False
         self.home = p
+        self.speed = speed
 
     def action(self):
         pass
@@ -34,17 +33,12 @@ class Entity():
         self.hp -= n
         if self.hp <= 0:
             self.dead = True
-    def get_hp(self):
+
+    def get_hp(self) -> int:
         return self.hp
     
-    def get_max_hp(self):
+    def get_max_hp(self) -> int:
         return self.maxhp
 
     def get_speed(self) -> int:
         return self.speed
-    
-    def __lt__(self, other):
-        return self.clock < other.clock
-
-    def __gt__(self, other):
-        return self.clock > other.clock
