@@ -435,6 +435,7 @@ export function drawGameInfo() {
         };
         skipBtn.onclick = () => {
             state.time_until_next_wave = 0;
+            playSound("./assets/sound/alarm.mp3",0.5)
             console.log("Skipping to next wave");
         };
         

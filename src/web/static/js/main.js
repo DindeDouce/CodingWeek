@@ -1,6 +1,7 @@
 import { draw, loadAssets, loadMapList } from './render.js';
 import { startGame } from './network.js';
-import { initInput } from './input.js'; // <--- 1. Import this
+import { initInput } from './input.js'; 
+import { playSound } from './sound.js';
 import { state, advence_state, setHasChanged, inCutscene, onTitleScreen, inMenu } from './state.js';
 
 
@@ -41,6 +42,9 @@ async function init() {
         if (!state.finished && state.state === 0) {
             if (currentTime - lastCountdownTime >= COUNTDOWN_INTERVAL) {
                 if (typeof state.time_until_next_wave === 'number' && state.time_until_next_wave > 0) {
+                    if (state.time_until_next_wave === 1) {
+                        playSound("./assets/sound/alert.mp3",0.5)
+                    }
                     state.time_until_next_wave -= 1;
                     setHasChanged(true)
                 }
