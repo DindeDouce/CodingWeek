@@ -58,6 +58,7 @@ def only_change(game: Game_instance):
                            for (x, y) in game.heros_left_to_spawn]
     building = [building_to_dict(b) for b in game.buildings]
     return {
+        "gold": game.gold,
         "monsters": monsters,
         "heros": heros,
         "monsters": monsters,

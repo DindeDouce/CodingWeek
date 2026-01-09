@@ -7,5 +7,8 @@ MAX_MAP_NAME_LEN = 20
 MAPS_PATH = "./data/maps"
 NB_JEWELS = 5
 
-BUILDING_TIME = 15  # in seconds
+BUILDING_TIME = 30  # in seconds
 WAVE_CLOCK = 5 # in amount of updates
+
+BASE_GOLD = 2500
+MONEY_PER_WAVE = 1000

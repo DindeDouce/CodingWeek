@@ -8,7 +8,7 @@ class ExplosiveTrap(Trap):
     A trap with huge AOE damages but few utilisations
     """
     def __init__(self, p):
-        cost = [100, 1000, 2500]
+        cost = [100, 100, 250]
         building_restriction = [TILES_TYPES.BASIC_WALL, TILES_TYPES.VOID]
         name = "Explosive Trap"
         number_of_activations = 2
@@ -18,7 +18,7 @@ class ExplosiveTrap(Trap):
         return 3 + self.level
 
     def damage(self, e: Entity):
-        inflicted_damage = 20 * self.level
+        inflicted_damage = 800 * self.level
         e.take_damage(inflicted_damage)
 
     def place_to(self, p) -> Trap:

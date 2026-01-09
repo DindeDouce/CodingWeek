@@ -138,6 +138,7 @@ export function update_with_tick(st, next_i){
     st.won = nexts[next_i].won
     st.time_until_next_wave = nexts[next_i].time_until_next_wave
     st.current_wave = nexts[next_i].current_wave
+    st.gold = nexts[next_i].gold
     return st
 }
 
@@ -179,7 +180,7 @@ export function drawBuildableBuildings() {
         const item = makeEl("div", "catalog-item");
 
         const img = document.createElement("img");
-        const buildingAsset = ASSETS[data.name];
+        const buildingAsset = ASSETS[data.name + data.level] || ASSETS[data.name];
         if (buildingAsset?.src) {
             img.src = buildingAsset.src;
             img.alt = data.name;
@@ -230,7 +231,7 @@ export function drawBuildableBuildings() {
                         const newData = await response.json();
                         updateGlobalState(newData);
                         setHasChanged(true);
-                        playSound("./assets/sound/buybuilding.waw",0.5)
+                        playSound("./assets/sound/buybuilding.wav",0.5)
                         state.selectedPos = null;
                         placeable_buildings.length = 0;
                         drawBuildableBuildings();
@@ -293,7 +294,7 @@ export function drawBuildableBuildings() {
 
                     if (!response.ok) throw new Error(`Server Error: ${response.status}`);
                     const newData = await response.json();
-                    playSound("./assets/sound/buybuilding.waw",0.5)
+                    playSound("./assets/sound/buybuilding.wav",0.5)
                     updateGlobalState(newData);
                     setHasChanged(true);
                     state.selectedPos = null;

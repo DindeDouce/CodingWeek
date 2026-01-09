@@ -31,8 +31,16 @@ export const ASSETS = {
 
   "Explosive Trap": { type: "trap", src: "./assets/towers/explosive_trap.png", img: null, color: "orange" },
   "Pitfall": {type: "trap", src: "./assets/towers/pitfall.png", img: null, color: "lime"},
-  "Archer Tower":  { type: "tower", src: "./assets/towers/archer_tower.png",    img: null, color: "purple" },
-  "Electric Tower": {type: "tower", src: "./assets/towers/electric_tower.png", img: null, color: "lime"},
+  "Archer Tower":  { type: "tower", src: "./assets/towers/archer_tower_1.png",    img: null, color: "purple" },
+  "Archer Tower1":  { type: "tower", src: "./assets/towers/archer_tower_1.png",    img: null, color: "purple" },
+  "Archer Tower2":  { type: "tower", src: "./assets/towers/archer_tower_2.png",    img: null, color: "purple" },
+  "Archer Tower3":  { type: "tower", src: "./assets/towers/archer_tower_3.png",    img: null, color: "purple" },
+  "Archer Tower4":  { type: "tower", src: "./assets/towers/archer_tower_4.png",    img: null, color: "purple" },
+  "Archer Tower5":  { type: "tower", src: "./assets/towers/archer_tower_5.png",    img: null, color: "purple" },
+  "Electric Tower": {type: "tower", src: "./assets/towers/electric_tower_1.png", img: null, color: "lime"},
+  "Electric Tower1": {type: "tower", src: "./assets/towers/electric_tower_1.png", img: null, color: "lime"},
+  "Electric Tower2": {type: "tower", src: "./assets/towers/electric_tower_2.png", img: null, color: "lime"},
+  "Electric Tower3": {type: "tower", src: "./assets/towers/electric_tower_3.png", img: null, color: "lime"},
   "Placeable Wall" : {type: "tower", src: "./assets/towers/placed_wall_UD.png", img: null, color: "#333"},
 
   "Eel": { type: "Eel", src: "./assets/entities/eel-01.png", img: null, color: "blue"},
@@ -41,10 +49,48 @@ export const ASSETS = {
   "Fih": { type: "Fih", src: "./assets/entities/fish-01.png", img: null, color : "orange"},
   "Turtle": { type: "Turtle", src: "./assets/entities/turtle-01.png", img: null, color: "green"},
 
+  "Liar1": { type: "Liar", src: "./assets/entities/boss1.png", img: null, color: "pink"},
+  "Liar2": { type: "Liar", src: "./assets/entities/boss2.png", img: null, color: "pink"},
+
   "jewel": { type: "jewel", src: "./assets/gem2.png", img: null, color: "pink" },
   "title": { type: "title", src: "./assets/Title.png", img: null, color: "black" },
   "cutscene": { type: "cutscene", src: "./assets/cutscene.gif", img: null, color: "black" },
-  "gameover": { type: "gameover", src: "./assets/gameover.gif", img: null, color: "black" }
+  "gameover": { type: "gameover", src: "./assets/gameover.gif", img: null, color: "black" },
+  "credits": { type: "credits", src: "./assets/credits.png", img: null, color: "black" }
+};
+
+// Bestiary - Enemy descriptions and stats
+export const BESTIARY = {
+  "Eel": {
+    name: "Eel",
+    description: "Swift underwater predator. Fast but fragile.",
+    stats: { hp: "Low", speed: "Fast", damage: "Medium" }
+  },
+  "Clod": {
+    name: "Clod",
+    description: "Lumbering earth golem. Slow but resilient.",
+    stats: { hp: "High", speed: "Slow", damage: "Medium" }
+  },
+  "Seal": {
+    name: "Seal",
+    description: "Playful yet deadly marine beast. Balanced.",
+    stats: { hp: "Medium", speed: "Medium", damage: "Medium" }
+  },
+  "Fih": {
+    name: "Fih",
+    description: "Aggressive fish swarm. Quick strikers.",
+    stats: { hp: "Low", speed: "Fast", damage: "Low" }
+  },
+  "Turtle": {
+    name: "Turtle",
+    description: "Armored shell-bearer. Tank-like defense.",
+    stats: { hp: "Very High", speed: "Very Slow", damage: "Low" }
+  },
+  "Liar": {
+    name: "Liar",
+    description: "Deceptive boss entity. Unpredictable.",
+    stats: { hp: "Boss", speed: "Variable", damage: "High" }
+  }
 };
 
 // Pre-load images logic

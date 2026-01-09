@@ -1,8 +1,9 @@
-import { TILE_SIZE, ASSETS } from './config.js';
+import { TILE_SIZE, ASSETS, BESTIARY } from './config.js';
 import { placeable_buildings, state, inMenu, onTitleScreen, inCutscene } from './state.js';
 import { transform_mat } from './transform_mat.js';
 import { completeCutsceneAndStartGame } from './network.js';
 import { playSound } from './sound.js';
+import { save_state, load_state } from './save.js';
 
 let canvas;
 let ctx;
@@ -148,6 +149,7 @@ function draw_asset(asset, gridX, gridY) {
     const py = pixel(gridY);
     const isImageValid = asset.img && asset.img.complete && asset.img.naturalWidth > 0;
 
+
     if (isImageValid) {
         ctx.drawImage(asset.img, px, py, TILE_SIZE, TILE_SIZE);
     } else {
@@ -160,15 +162,27 @@ function draw_asset(asset, gridX, gridY) {
 function draw_entities(list) {
     if (!list) return;
     list.forEach(entity => {
-        const asset = ASSETS[entity?.name] || (entity && Object.prototype.hasOwnProperty.call(entity, 'level') ? ASSETS['building'] : null);
+        var asset = "";
+        if (entity.name == "Archer Tower" || entity.name == "Electric Tower") {
+            asset = ASSETS[entity.name + entity.level];
+        } else if (entity.name == "Liar"){
+            if (entity.speed == 2) {
+                asset = ASSETS["Liar2"]
+            } else {
+                asset = ASSETS["Liar1"]
+            }
+        } else {
+            asset = ASSETS[entity?.name] || (entity && Object.prototype.hasOwnProperty.call(entity, 'level') ? ASSETS['building'] : null);
+        }
         if (!asset) return;
+
         draw_asset(asset, entity.position[1], entity.position[0]);
 
         if (entity.hp !== undefined && entity.maxhp !== undefined) {
             const hpPercent = Math.max(0, Math.min(1, entity.hp / entity.maxhp));
             draw_hp_bar(
                 pixel(entity.position[1]) + 2, 
-                pixel(entity.position[0]) + TILE_SIZE - 8, 
+                pixel(entity.position[0]) + TILE_SIZE, 
                 TILE_SIZE - 4, 6, hpPercent
             );
         }
@@ -185,6 +199,99 @@ function draw_hp_bar(x, y, width, height, percent) {
     ctx.strokeStyle = '#000000';
     ctx.lineWidth = 2;
     ctx.strokeRect(x, y, width, height);
+}
+
+function drawBestiary() {
+    let bestiaryPanel = document.getElementById("bestiary-panel");
+    if (!bestiaryPanel) {
+        bestiaryPanel = document.createElement("div");
+        bestiaryPanel.id = "bestiary-panel";
+        bestiaryPanel.style.position = "fixed";
+        bestiaryPanel.style.right = "20px";
+        bestiaryPanel.style.top = "140px";
+        bestiaryPanel.style.width = "380px";
+        bestiaryPanel.style.maxHeight = "calc(100vh - 160px)";
+        bestiaryPanel.style.overflowY = "auto";
+        bestiaryPanel.style.background = "#34495e";
+        bestiaryPanel.style.border = "4px solid #f1c40f";
+        bestiaryPanel.style.borderRadius = "8px";
+        bestiaryPanel.style.boxShadow = "0 8px 0 #1a252f";
+        bestiaryPanel.style.padding = "20px";
+        bestiaryPanel.style.zIndex = "100";
+        bestiaryPanel.style.fontFamily = FONT_NAME;
+        
+        // Title
+        const title = document.createElement("div");
+        title.style.fontSize = "20px";
+        title.style.color = "#f1c40f";
+        title.style.textAlign = "center";
+        title.style.marginBottom = "20px";
+        title.style.fontWeight = "bold";
+        title.innerText = "BESTIARY";
+        bestiaryPanel.appendChild(title);
+        
+        // Add enemy entries
+        const enemies = Object.values(BESTIARY).filter(e => e.name !== "Liar");
+        enemies.forEach((enemy, idx) => {
+            const entry = document.createElement("div");
+            entry.style.background = "#2c3e50";
+            entry.style.border = "2px solid #7f8c8d";
+            entry.style.borderRadius = "6px";
+            entry.style.padding = "12px";
+            entry.style.marginBottom = "12px";
+            entry.style.display = "flex";
+            entry.style.gap = "12px";
+            
+            // Enemy sprite
+            const asset = ASSETS[enemy.name];
+            if (asset && asset.img) {
+                const sprite = document.createElement("img");
+                sprite.src = asset.src;
+                sprite.style.width = "60px";
+                sprite.style.height = "60px";
+                sprite.style.imageRendering = "pixelated";
+                sprite.style.flexShrink = "0";
+                entry.appendChild(sprite);
+            }
+            
+            // Info container
+            const info = document.createElement("div");
+            info.style.flex = "1";
+            
+            // Name
+            const name = document.createElement("div");
+            name.style.fontSize = "14px";
+            name.style.color = "#ecf0f1";
+            name.style.fontWeight = "bold";
+            name.style.marginBottom = "6px";
+            name.innerText = enemy.name;
+            info.appendChild(name);
+            
+            // Description
+            const desc = document.createElement("div");
+            desc.style.fontSize = "10px";
+            desc.style.color = "#bdc3c7";
+            desc.style.marginBottom = "8px";
+            desc.style.lineHeight = "1.4";
+            desc.innerText = enemy.description;
+            info.appendChild(desc);
+            
+            // Stats
+            const stats = document.createElement("div");
+            stats.style.fontSize = "9px";
+            stats.style.color = "#f39c12";
+            stats.style.display = "flex";
+            stats.style.gap = "12px";
+            stats.innerHTML = `<span>HP: ${enemy.stats.hp}</span><span>SPD: ${enemy.stats.speed}</span><span>DMG: ${enemy.stats.damage}</span>`;
+            info.appendChild(stats);
+            
+            entry.appendChild(info);
+            bestiaryPanel.appendChild(entry);
+        });
+        
+        document.body.appendChild(bestiaryPanel);
+    }
+    bestiaryPanel.style.display = "block";
 }
 
 function setupCanvas() {
@@ -227,6 +334,10 @@ export function drawTitleScreen() {
     // Hide catalogue on title screen
     const catalogue = document.getElementById("catalog-container");
     if (catalogue) catalogue.style.display = "none";
+    
+    // Hide bestiary on title screen
+    const bestiary = document.getElementById("bestiary-panel");
+    if (bestiary) bestiary.style.display = "none";
 
     setupCanvas();
     if (!ctx) return;
@@ -372,6 +483,9 @@ export function drawMainMenu() {
             drawPixelButton(ctx, btn.x, btn.y, btn.w, btn.h, isHover, btn.label);
         });
     }
+
+    // Draw Bestiary on top
+    drawBestiary();
 }
 
 export function drawGameInfo() {
@@ -395,9 +509,49 @@ export function drawGameInfo() {
         timerBar.style.zIndex = "999";
         timerBar.style.imageRendering = "pixelated";
         timerBar.style.textAlign = "center";
+        
+        // Create static structure
+        const timerDiv = document.createElement("div");
+        timerDiv.id = "timer-text";
+        timerDiv.style.fontSize = "28px";
+        timerDiv.style.lineHeight = "1.2";
+        timerDiv.style.color = "#f1c40f";
+        timerDiv.style.fontWeight = "bold";
+        
+        const waveDiv = document.createElement("div");
+        waveDiv.id = "wave-text";
+        waveDiv.style.fontSize = "14px";
+        waveDiv.style.lineHeight = "1.2";
+        waveDiv.style.textTransform = "uppercase";
+        
+        const skipBtn = document.createElement("button");
+        skipBtn.id = "skip-wave-btn";
+        skipBtn.className = "menu-btn menu-btn--skip";
+        skipBtn.style.marginTop = "8px";
+        skipBtn.innerText = "Advance to Wave";
+        
+        // Add event listeners
+        skipBtn.onmouseenter = () => {
+            skipBtn.style.transform = "translateY(-1px)";
+            skipBtn.style.boxShadow = "0 5px 0 #d68910";
+        };
+        skipBtn.onmouseleave = () => {
+            skipBtn.style.transform = "translateY(0)";
+            skipBtn.style.boxShadow = "0 4px 0 #d68910";
+        };
+        skipBtn.onclick = () => {
+            state.time_until_next_wave = 0;
+            playSound("./assets/sound/alert.mp3",0.5)
+            console.log("Skipping to next wave");
+        };
+        
+        timerBar.appendChild(timerDiv);
+        timerBar.appendChild(waveDiv);
+        timerBar.appendChild(skipBtn);
         document.body.appendChild(timerBar);
     }
     
+    // Update dynamic content
     const rawSeconds = Math.max(0, Math.ceil(state.time_until_next_wave ?? 0));
     const seconds = rawSeconds;
     const mm = String(Math.floor(seconds / 60)).padStart(2, "0");
@@ -407,10 +561,17 @@ export function drawGameInfo() {
     const currentWaveIndex = typeof state.current_wave === "number" ? state.current_wave : 0;
     const waveLabel = totalWaves !== null ? `WAVE ${currentWaveIndex}/${totalWaves}` : "WAVE: N/A";
 
-    timerBar.innerHTML = `
-        <div style="font-size: 28px; line-height: 1.2; color: #f1c40f; font-weight: bold;">${timerText}</div>
-        <div style="font-size: 14px; line-height: 1.2; text-transform: uppercase;">${waveLabel}</div>
-    `;
+    const timerTextEl = document.getElementById("timer-text");
+    const waveTextEl = document.getElementById("wave-text");
+    const skipWaveBtn = document.getElementById("skip-wave-btn");
+    
+    if (timerTextEl) timerTextEl.innerText = timerText;
+    if (waveTextEl) waveTextEl.innerText = waveLabel;
+    
+    // Hide skip button during fighting phase (when timer is 0)
+    if (skipWaveBtn) {
+        skipWaveBtn.style.display = seconds === 0 ? "none" : "block";
+    }
 
     // Bottom-right: Score and Gold Info
     let scoreBar = document.getElementById("score-bar");
@@ -439,15 +600,91 @@ export function drawGameInfo() {
         <div style="font-size: 20px; line-height: 1.2; color: #3498db; font-weight: bold;">Score: ${state.score}</div>
         <div style="font-size: 16px; line-height: 1.2; color: #f39c12;">Gold: ${state.gold}</div>
     `;
+
+    // Top-left: Menu Buttons
+    let menuButtonsBar = document.getElementById("menu-buttons-bar");
+    if (!menuButtonsBar) {
+        menuButtonsBar = document.createElement("div");
+        menuButtonsBar.id = "menu-buttons-bar";
+        menuButtonsBar.style.position = "fixed";
+        menuButtonsBar.style.top = "12px";
+        menuButtonsBar.style.left = "12px";
+        menuButtonsBar.style.padding = "16px 20px";
+        menuButtonsBar.style.background = "#2c3e50";
+        menuButtonsBar.style.color = "#ecf0f1";
+        menuButtonsBar.style.fontFamily = `${FONT_NAME}, cursive`; 
+        menuButtonsBar.style.border = "4px solid #34495e"; 
+        menuButtonsBar.style.boxShadow = "inset 0 0 0 4px #ecf0f1";
+        menuButtonsBar.style.display = "flex";
+        menuButtonsBar.style.flexDirection = "column";
+        menuButtonsBar.style.gap = "12px";
+        menuButtonsBar.style.zIndex = "999";
+        menuButtonsBar.style.imageRendering = "pixelated";
+        
+        menuButtonsBar.innerHTML = `
+            <button id="back-menu-btn" class="menu-btn menu-btn--back">Back Menu</button>
+            <button id="save-game-btn" class="menu-btn menu-btn--save">Save Game</button>
+            <button id="load-game-btn" class="menu-btn menu-btn--load">Load Game</button>
+        `;
+
+        // Attach event listeners only once
+        const backBtn = menuButtonsBar.querySelector("#back-menu-btn");
+        const saveBtn = menuButtonsBar.querySelector("#save-game-btn");
+        const loadBtn = menuButtonsBar.querySelector("#load-game-btn");
+
+        if (backBtn) {
+            backBtn.onmouseenter = () => {
+                backBtn.style.transform = "translateY(-1px)";
+                backBtn.style.boxShadow = "0 5px 0 #8f2d28";
+            };
+            backBtn.onmouseleave = () => {
+                backBtn.style.transform = "translateY(0)";
+                backBtn.style.boxShadow = "0 4px 0 #b53a30";
+            };
+            backBtn.onclick = () => {
+                window.location.reload();
+            };
+        }
+
+        if (saveBtn) {
+            saveBtn.onmouseenter = () => {
+                saveBtn.style.transform = "translateY(-1px)";
+                saveBtn.style.boxShadow = "0 5px 0 #1b6f3f";
+            };
+            saveBtn.onmouseleave = () => {
+                saveBtn.style.transform = "translateY(0)";
+                saveBtn.style.boxShadow = "0 4px 0 #1f8a4c";
+            };
+            saveBtn.onclick = () => {
+                save_state();
+            };
+        }
+
+        if (loadBtn) {
+            loadBtn.onmouseenter = () => {
+                loadBtn.style.transform = "translateY(-1px)";
+                loadBtn.style.boxShadow = "0 5px 0 #1857a0";
+            };
+            loadBtn.onmouseleave = () => {
+                loadBtn.style.transform = "translateY(0)";
+                loadBtn.style.boxShadow = "0 4px 0 #2980b9";
+            };
+            loadBtn.onclick = () => {
+                load_state();
+            };
+        }
+
+        document.body.appendChild(menuButtonsBar);
+    }
 }
 
 export function draw_gems(treasure, treasure_pos) {
     if (!treasure) return;
     treasure.forEach(jewel => {
         if (jewel.position[0] == treasure_pos[0] && jewel.position[1] == treasure_pos[1]) return;
+        if (jewel.present === false) return;
         const asset = ASSETS["jewel"];
         if (!asset) return;
-        playSound("./assets/sound/gemonscreen.waw",0.5)
         draw_asset(asset, jewel.position[1], jewel.position[0]);
     });
 }
@@ -514,7 +751,10 @@ function updateEndOverlay() {
     }
 
     const title = state.won ? "YOU WON!" : "GAME OVER";
-    const jewelsLeft = state.treasure ? state.treasure.length : 0;
+    let jewelsLeft = 0;
+    for (const jewel of state.treasure) {
+        if (jewel.present) jewelsLeft++;
+    }
     const subtitle = state.won 
         ? `Treasure secured. ${jewelsLeft} jewel${jewelsLeft !== 1 ? 's' : ''} remaining.`
         : "Try again to protect the treasure.";
@@ -595,6 +835,8 @@ function updateEndOverlay() {
         overlay.style.background = "rgba(0,0,0,0.75)";
         overlay.style.zIndex = "2000";
         overlay.style.backdropFilter = "blur(2px)";
+        overlay.style.flexDirection = "row";
+        overlay.style.gap = "24px";
 
         const panel = document.createElement("div");
         panel.style.background = "#2c3e50";
@@ -621,6 +863,21 @@ function updateEndOverlay() {
         scoreEl.id = "end-overlay-score";
         scoreEl.style.fontSize = "12px";
         scoreEl.style.marginBottom = "16px";
+
+        const creditsImg = document.createElement("img");
+        creditsImg.id = "end-overlay-credits";
+        creditsImg.style.width = "360px";
+        creditsImg.style.maxWidth = "40vw";
+        creditsImg.style.maxHeight = "70vh";
+        creditsImg.style.objectFit = "contain";
+        creditsImg.style.border = "4px solid #f1c40f";
+        creditsImg.style.borderRadius = "12px";
+        creditsImg.style.boxShadow = "0 8px 0 #1a252f";
+        creditsImg.style.display = "none"; // Only shown on victory
+        const creditsAsset = ASSETS["credits"];
+        if (creditsAsset && creditsAsset.src) {
+            creditsImg.src = creditsAsset.src;
+        }
 
         const btn = document.createElement("button");
         btn.id = "end-overlay-btn";
@@ -652,15 +909,23 @@ function updateEndOverlay() {
         panel.appendChild(scoreEl);
         panel.appendChild(btn);
         overlay.appendChild(panel);
+        overlay.appendChild(creditsImg);
         document.body.appendChild(overlay);
     }
 
     const titleEl = document.getElementById("end-overlay-title");
     const subEl = document.getElementById("end-overlay-sub");
     const scoreEl = document.getElementById("end-overlay-score");
+    const creditsImg = document.getElementById("end-overlay-credits");
+    const overlay = document.getElementById("end-overlay");
     if (titleEl) titleEl.innerText = title;
     if (subEl) subEl.innerText = subtitle;
     if (scoreEl) scoreEl.innerText = `Score: ${state.score}`;
+    if (overlay) {
+        overlay.style.flexDirection = "row";
+        overlay.style.gap = "24px";
+    }
+    if (creditsImg) creditsImg.style.display = state.won ? "block" : "none";
 }
 
 export function drawCutscene() {
@@ -756,6 +1021,10 @@ export function draw() {
     // Show catalogue during game
     const catalogue = document.getElementById("catalog-container");
     if (catalogue) catalogue.style.display = "block";
+    
+    // Hide bestiary during game
+    const bestiary = document.getElementById("bestiary-panel");
+    if (bestiary) bestiary.style.display = "none";
 
     setupCanvas();
     if (!ctx) return; 
@@ -795,9 +1064,9 @@ export function draw() {
     }
 
     draw_entities(state.buildings);
-    draw_gems(state.treasure, treasure_pos);
     draw_entities(state.monsters);  
     draw_entities(state.heros);
+    draw_gems(state.treasure, treasure_pos);
     
     drawGameInfo();
     updateEndOverlay();

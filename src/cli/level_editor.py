@@ -6,6 +6,7 @@ from ..core.tiles import Tile, TILES_TYPES, MAP_TILE_LOOKUP
 from ..core.all_entities import ALL_ENTITIES
 from .cli_display import GAME_ORIGIN, display_tile, display_char, SCREEN_WIDTH
 from .cli_colors import init_colors, CURSOR_VALID_COLOR
+from .main import init_curses
 from .cli_logging import log_message
 from ..core.consts import X_MAX, Y_MAX, MAX_MAP_NAME_LEN
 from ..core.level import Level_template, import_map
@@ -568,9 +569,8 @@ def run_level_editor(maps_path: str) -> None:
     """Run the level editor in a curses window."""
     def editor_main(stdscr: curses.window):
         init_colors()
+        init_curses(stdscr)
         stdscr.clear()
-        stdscr.nodelay(1)
-        stdscr.timeout(0)
         editor = LevelEditor(maps_path)
 
         filename_input = ""

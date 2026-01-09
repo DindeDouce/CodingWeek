@@ -24,7 +24,7 @@ class GAME_PHASE(Enum):
 class Game_instance():
     def __init__(self, template: Level_template):
         self.template = template
-        self.gold = 100000
+        self.gold = BASE_GOLD
         self.grid = None
         if template.grid is not None:
             self.grid = [[x for x in y] for y in template.grid]
@@ -154,15 +154,14 @@ class Game_instance():
         else:
             if ent.has_jewel:
                 return Astar(self.grid, ent.position, ent.home, blocked=blocked)
-            if ent.get_ai() == STRATS.ATTACK or self.treasure.jewels_left == 0:
-                if len(all_tow) != 0:
-                    min_p = ent.position
-                    min_d = 9999
-                    for t in all_tow:
-                        if min_d > ent.position.dist(t):
-                            min_p = t
-                            min_d = ent.position.dist(t)
-                    return Astar(self.grid, ent.position, min_p, blocked=blocked)
+            if (len(all_tow) != 0) and (ent.get_ai() == STRATS.ATTACK or self.treasure.jewels_left == 0):
+                min_p = ent.position
+                min_d = 9999
+                for t in all_tow:
+                    if min_d > ent.position.dist(t):
+                        min_p = t
+                        min_d = ent.position.dist(t)
+                return Astar(self.grid, ent.position, min_p, blocked=blocked)
 
             else:
                 min_p = self.treasure.pos
@@ -234,7 +233,7 @@ class Game_instance():
                     else:
                         self.state = GAME_PHASE.BUILDING_PHASE
                         self.time_until_next_wave = BUILDING_TIME
-                        self.gold += 1000
+                        self.gold += MONEY_PER_WAVE
 
                 if self.treasure.game_lost():
                     self.finished = True
