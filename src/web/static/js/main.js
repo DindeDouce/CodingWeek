@@ -60,5 +60,6 @@ async function init() {
     requestAnimationFrame(gameLoop); 
 }
 
+
 // Start the app
 init();

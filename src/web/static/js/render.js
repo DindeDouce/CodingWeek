@@ -3,6 +3,7 @@ import { placeable_buildings, state, inMenu, onTitleScreen, inCutscene } from '.
 import { transform_mat } from './transform_mat.js';
 import { completeCutsceneAndStartGame } from './network.js';
 import { playSound } from './sound.js';
+import { save_state } from './save.js';
 
 let canvas;
 let ctx;
@@ -395,9 +396,48 @@ export function drawGameInfo() {
         timerBar.style.zIndex = "999";
         timerBar.style.imageRendering = "pixelated";
         timerBar.style.textAlign = "center";
+        
+        // Create static structure
+        const timerDiv = document.createElement("div");
+        timerDiv.id = "timer-text";
+        timerDiv.style.fontSize = "28px";
+        timerDiv.style.lineHeight = "1.2";
+        timerDiv.style.color = "#f1c40f";
+        timerDiv.style.fontWeight = "bold";
+        
+        const waveDiv = document.createElement("div");
+        waveDiv.id = "wave-text";
+        waveDiv.style.fontSize = "14px";
+        waveDiv.style.lineHeight = "1.2";
+        waveDiv.style.textTransform = "uppercase";
+        
+        const skipBtn = document.createElement("button");
+        skipBtn.id = "skip-wave-btn";
+        skipBtn.className = "menu-btn menu-btn--skip";
+        skipBtn.style.marginTop = "8px";
+        skipBtn.innerText = "Advance to Wave";
+        
+        // Add event listeners
+        skipBtn.onmouseenter = () => {
+            skipBtn.style.transform = "translateY(-1px)";
+            skipBtn.style.boxShadow = "0 5px 0 #d68910";
+        };
+        skipBtn.onmouseleave = () => {
+            skipBtn.style.transform = "translateY(0)";
+            skipBtn.style.boxShadow = "0 4px 0 #d68910";
+        };
+        skipBtn.onclick = () => {
+            state.time_until_next_wave = 0;
+            console.log("Skipping to next wave");
+        };
+        
+        timerBar.appendChild(timerDiv);
+        timerBar.appendChild(waveDiv);
+        timerBar.appendChild(skipBtn);
         document.body.appendChild(timerBar);
     }
     
+    // Update dynamic content
     const rawSeconds = Math.max(0, Math.ceil(state.time_until_next_wave ?? 0));
     const seconds = rawSeconds;
     const mm = String(Math.floor(seconds / 60)).padStart(2, "0");
@@ -407,10 +447,17 @@ export function drawGameInfo() {
     const currentWaveIndex = typeof state.current_wave === "number" ? state.current_wave : 0;
     const waveLabel = totalWaves !== null ? `WAVE ${currentWaveIndex}/${totalWaves}` : "WAVE: N/A";
 
-    timerBar.innerHTML = `
-        <div style="font-size: 28px; line-height: 1.2; color: #f1c40f; font-weight: bold;">${timerText}</div>
-        <div style="font-size: 14px; line-height: 1.2; text-transform: uppercase;">${waveLabel}</div>
-    `;
+    const timerTextEl = document.getElementById("timer-text");
+    const waveTextEl = document.getElementById("wave-text");
+    const skipWaveBtn = document.getElementById("skip-wave-btn");
+    
+    if (timerTextEl) timerTextEl.innerText = timerText;
+    if (waveTextEl) waveTextEl.innerText = waveLabel;
+    
+    // Hide skip button during fighting phase (when timer is 0)
+    if (skipWaveBtn) {
+        skipWaveBtn.style.display = seconds === 0 ? "none" : "block";
+    }
 
     // Bottom-right: Score and Gold Info
     let scoreBar = document.getElementById("score-bar");
@@ -459,45 +506,61 @@ export function drawGameInfo() {
         menuButtonsBar.style.gap = "12px";
         menuButtonsBar.style.zIndex = "999";
         menuButtonsBar.style.imageRendering = "pixelated";
+        
+        menuButtonsBar.innerHTML = `
+            <button id="back-menu-btn" class="menu-btn menu-btn--back">Back Menu</button>
+            <button id="save-game-btn" class="menu-btn menu-btn--save">Save Game</button>
+            <button id="load-game-btn" class="menu-btn menu-btn--load">Load Game</button>
+        `;
+
+        // Attach event listeners only once
+        const backBtn = menuButtonsBar.querySelector("#back-menu-btn");
+        const saveBtn = menuButtonsBar.querySelector("#save-game-btn");
+        const loadBtn = menuButtonsBar.querySelector("#load-game-btn");
+
+        if (backBtn) {
+            backBtn.onmouseenter = () => {
+                backBtn.style.transform = "translateY(-1px)";
+                backBtn.style.boxShadow = "0 5px 0 #8f2d28";
+            };
+            backBtn.onmouseleave = () => {
+                backBtn.style.transform = "translateY(0)";
+                backBtn.style.boxShadow = "0 4px 0 #b53a30";
+            };
+            backBtn.onclick = () => {
+                window.location.reload();
+            };
+        }
+
+        if (saveBtn) {
+            saveBtn.onmouseenter = () => {
+                saveBtn.style.transform = "translateY(-1px)";
+                saveBtn.style.boxShadow = "0 5px 0 #1b6f3f";
+            };
+            saveBtn.onmouseleave = () => {
+                saveBtn.style.transform = "translateY(0)";
+                saveBtn.style.boxShadow = "0 4px 0 #1f8a4c";
+            };
+            saveBtn.onclick = () => {
+                save_state();
+            };
+        }
+
+        if (loadBtn) {
+            loadBtn.onmouseenter = () => {
+                loadBtn.style.transform = "translateY(-1px)";
+                loadBtn.style.boxShadow = "0 5px 0 #1857a0";
+            };
+            loadBtn.onmouseleave = () => {
+                loadBtn.style.transform = "translateY(0)";
+                loadBtn.style.boxShadow = "0 4px 0 #2980b9";
+            };
+            loadBtn.onclick = () => {
+                load_state();
+            };
+        }
+
         document.body.appendChild(menuButtonsBar);
-    }
-
-    menuButtonsBar.innerHTML = `
-        <button id="back-menu-btn" style="padding: 8px 12px; fontFamily: ${FONT_NAME}; font-size: 10px; color: #2c3e50; background: #e74c3c; border: 3px solid #c0392b; border-radius: 6px; cursor: pointer; transition: transform 120ms ease, box-shadow 120ms ease; box-shadow: 0 4px 0 #a93226; font-weight: bold; text-transform: uppercase;">Back to Menu</button>
-        <button id="save-game-btn" style="padding: 8px 12px; fontFamily: ${FONT_NAME}; font-size: 10px; color: #2c3e50; background: #3498db; border: 3px solid #2980b9; border-radius: 6px; cursor: pointer; transition: transform 120ms ease, box-shadow 120ms ease; box-shadow: 0 4px 0 #1f618d; font-weight: bold; text-transform: uppercase;">Save Game</button>
-    `;
-
-    // Attach event listeners
-    const backBtn = document.getElementById("back-menu-btn");
-    const saveBtn = document.getElementById("save-game-btn");
-
-    if (backBtn) {
-        backBtn.onmouseenter = () => {
-            backBtn.style.transform = "translateY(-2px)";
-            backBtn.style.boxShadow = "0 6px 0 #a93226";
-        };
-        backBtn.onmouseleave = () => {
-            backBtn.style.transform = "translateY(0)";
-            backBtn.style.boxShadow = "0 4px 0 #a93226";
-        };
-        backBtn.onclick = () => {
-            window.location.reload();
-        };
-    }
-
-    if (saveBtn) {
-        saveBtn.onmouseenter = () => {
-            saveBtn.style.transform = "translateY(-2px)";
-            saveBtn.style.boxShadow = "0 6px 0 #1f618d";
-        };
-        saveBtn.onmouseleave = () => {
-            saveBtn.style.transform = "translateY(0)";
-            saveBtn.style.boxShadow = "0 4px 0 #1f618d";
-        };
-        saveBtn.onclick = () => {
-            console.log("Save game - functionality to be implemented");
-            // TODO: Implement save game functionality
-        };
     }
 }
 
@@ -505,6 +568,7 @@ export function draw_gems(treasure, treasure_pos) {
     if (!treasure) return;
     treasure.forEach(jewel => {
         if (jewel.position[0] == treasure_pos[0] && jewel.position[1] == treasure_pos[1]) return;
+        if (jewel.present === false) return;
         const asset = ASSETS["jewel"];
         if (!asset) return;
         draw_asset(asset, jewel.position[1], jewel.position[0]);
@@ -854,9 +918,9 @@ export function draw() {
     }
 
     draw_entities(state.buildings);
-    draw_gems(state.treasure, treasure_pos);
     draw_entities(state.monsters);  
     draw_entities(state.heros);
+    draw_gems(state.treasure, treasure_pos);
     
     drawGameInfo();
     updateEndOverlay();

@@ -133,3 +133,55 @@ body {
     transform: translateY(-1px);
     box-shadow: 0 5px 0 #8f2d28;
 }
+
+/* Menu Buttons Styling */
+.menu-btn {
+    padding: 10px 14px;
+    border: none;
+    border-radius: 6px;
+    color: #fff;
+    font-family: "Press Start 2P", "Courier New", monospace;
+    font-size: 10px;
+    cursor: pointer;
+    transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+.menu-btn--back {
+    background: #e74c3c;
+    box-shadow: 0 4px 0 #b53a30;
+}
+
+.menu-btn--back:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 5px 0 #8f2d28;
+}
+
+.menu-btn--save {
+    background: #27ae60;
+    box-shadow: 0 4px 0 #1f8a4c;
+}
+
+.menu-btn--save:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 5px 0 #1b6f3f;
+}
+
+.menu-btn--load {
+    background: #2980b9;
+    box-shadow: 0 4px 0 #1857a0;
+}
+
+.menu-btn--load:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 5px 0 #1857a0;
+}
+
+.menu-btn--skip {
+    background: #f39c12;
+    box-shadow: 0 4px 0 #d68910;
+}
+
+.menu-btn--skip:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 5px 0 #d68910;
+}
