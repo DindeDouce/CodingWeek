@@ -269,7 +269,7 @@ export function drawTitleScreen() {
         titleText.style.position = "fixed";
         titleText.style.color = "#ecf0f1";
         titleText.style.fontSize = "24px";
-        titleText.style.fontFamily = "Arial, sans-serif";
+        titleText.style.fontFamily = FONT_NAME;
         titleText.style.textAlign = "center";
         titleText.style.width = "100%";
         titleText.style.marginTop = "20px";

@@ -22,6 +22,8 @@ const next_nexts = []
 export let nextTick = 0
 export let HasChanged = false
 
+const FONT_NAME = '"Press Start 2P", "Courier New", monospace';
+
 export function setHasChanged(value) {
     HasChanged = value;
 }
@@ -159,125 +161,79 @@ export function drawBuildableBuildings() {
     // On vide le catalogue actuel avant de le redessiner
     grid.innerHTML = "";
 
-    placeable_buildings.forEach((building) => {
-        const isExisting = building[0]?.isExisting === true;
+    const makeEl = (tag, className, text) => {
+        const el = document.createElement(tag);
+        if (className) el.className = className;
+        if (text !== undefined) el.innerText = text;
+        return el;
+    };
 
-        // Création de l'élément conteneur
-        const item = document.createElement("div");
-        item.className = "catalog-item";
+    placeable_buildings.forEach(([data, descriptionText]) => {
+        const isExisting = data?.isExisting === true;
+        const item = makeEl("div", "catalog-item");
 
-        // Image du sprite (on utilise src car img peut ne pas être encore chargé)
         const img = document.createElement("img");
-        const buildingAsset = ASSETS[building[0].name];
-        if (buildingAsset && buildingAsset.src) {
+        const buildingAsset = ASSETS[data.name];
+        if (buildingAsset?.src) {
             img.src = buildingAsset.src;
-            img.alt = building[0].name;
-            img.style.width = "64px";
-            img.style.height = "64px";
-            img.style.imageRendering = "pixelated";
-            img.style.marginBottom = "8px";
+            img.alt = data.name;
+            img.className = "catalog-item__img";
         }
 
-        // Informations (Prix, etc.) - Ajoute ces propriétés dans ton ASSETS si besoin
-        const price = document.createElement("div");
-        price.className = "price";
-        
-        if (isExisting) {
-            // Show upgrade cost for existing buildings
-            const currentLevel = building[0].level || 1;
-            const upgradeCost = building[0].cost?.[currentLevel] || "Max";
-            price.innerText = upgradeCost !== "Max" ? "Upgrade: " + upgradeCost : "Max Level";
-        } else {
-            price.innerText = "price: " + building[0].cost[building[0].level - 1];
-        }
+        const nameText = data.name + (isExisting ? ` (Lvl ${data.level || 1})` : "");
+        const name = makeEl("div", "catalog-name", nameText);
 
-        const name = document.createElement("div");
-        name.style.fontSize = "10px";
-        name.innerText = building[0].name + (isExisting ? " (Lvl " + (building[0].level || 1) + ")" : "");
+        const priceValue = isExisting
+            ? (() => {
+                const currentLevel = data.level || 1;
+                const upgradeCost = data.cost?.[currentLevel] || "Max";
+                return upgradeCost !== "Max" ? `Upgrade: ${upgradeCost}` : "Max Level";
+            })()
+            : `price: ${data.cost[data.level - 1]}`;
+        const price = makeEl("div", "catalog-price", priceValue);
 
-        
-        const hp = document.createElement("div");
-        name.style.fontSize = "10px";
-        hp.innerText = ("hp: " + building[0].hp);
+        const description = makeEl("div", "catalog-desc", descriptionText || "No description available");
 
-        // --- AJOUT DE LA DESCRIPTION ---
-        const description = document.createElement("div");
-        description.className = "desc";
-        // On affiche la description, ou un message par défaut si elle manque
-        description.innerText = building[1] || "J'aime bcp les tours d'archer et les tomates\n saucisess \n awooo";
+        const hp = Number.isFinite(data.hp) ? makeEl("div", "catalog-hp", `hp: ${data.hp}`) : null;
 
-        
-        // Assemblage
         item.appendChild(img);
         item.appendChild(name);
         item.appendChild(price);
         item.appendChild(description);
-        if (hp.innerText != "hp: undefined"){
-            item.appendChild(hp);
-        }
+        if (hp) item.appendChild(hp);
 
-        // Interaction
         if (isExisting) {
-            // For existing buildings, show upgrade and delete buttons
-            const buttonContainer = document.createElement("div");
-            buttonContainer.style.display = "flex";
-            buttonContainer.style.gap = "8px";
-            buttonContainer.style.marginTop = "8px";
+            const buttonContainer = makeEl("div", "catalog-buttons");
 
-            const currentLevel = building[0].level || 1;
-            const isMaxLevel = building[0].cost?.[currentLevel] === undefined;
+            const currentLevel = data.level || 1;
+            const isMaxLevel = data.cost?.[currentLevel] === undefined;
 
-            const upgradeBtn = document.createElement("button");
-            upgradeBtn.innerText = isMaxLevel ? "MAX" : "Upgrade";
-            upgradeBtn.style.flex = "1";
-            upgradeBtn.style.padding = "6px";
-            upgradeBtn.style.backgroundColor = isMaxLevel ? "#95a5a6" : "#27ae60";
-            upgradeBtn.style.color = "white";
-            upgradeBtn.style.border = "none";
-            upgradeBtn.style.borderRadius = "4px";
-            upgradeBtn.style.cursor = isMaxLevel ? "not-allowed" : "pointer";
-            upgradeBtn.style.transition = "background-color 0.2s";
+            const upgradeBtn = makeEl("button", "catalog-btn catalog-btn--upgrade", isMaxLevel ? "MAX" : "Upgrade");
             upgradeBtn.disabled = isMaxLevel;
-            
             if (!isMaxLevel) {
-                upgradeBtn.onmouseenter = () => { upgradeBtn.style.backgroundColor = "#229954"; };
-                upgradeBtn.onmouseleave = () => { upgradeBtn.style.backgroundColor = "#27ae60"; };
+                upgradeBtn.onclick = async () => {
+                    const pos = state.selectedPos;
+                    if (!pos) return;
+                    try {
+                        const response = await fetch('/upgrade_building', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                            body: JSON.stringify({ game: state, x: pos.x, y: pos.y })
+                        });
+                        if (!response.ok) throw new Error(`Server Error: ${response.status}`);
+                        const newData = await response.json();
+                        updateGlobalState(newData);
+                        setHasChanged(true);
+                        state.selectedPos = null;
+                        placeable_buildings.length = 0;
+                        drawBuildableBuildings();
+                    } catch (error) {
+                        console.error('Failed to upgrade building:', error);
+                    }
+                };
             }
-            
-            upgradeBtn.onclick = async () => {
-                if (isMaxLevel) return;
-                const pos = state.selectedPos;
-                if (!pos) return;
-                try {
-                    const response = await fetch('/upgrade_building', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-                        body: JSON.stringify({ game: state, x: pos.x, y: pos.y })
-                    });
-                    if (!response.ok) throw new Error(`Server Error: ${response.status}`);
-                    const newData = await response.json();
-                    updateGlobalState(newData);
-                    setHasChanged(true);
-                    state.selectedPos = null;
-                    placeable_buildings.length = 0;
-                    drawBuildableBuildings();
-                } catch (error) {
-                    console.error('Failed to upgrade building:', error);
-                }
-            };
 
-            const deleteBtn = document.createElement("button");
-            deleteBtn.innerText = "Delete";
-            deleteBtn.style.flex = "1";
-            deleteBtn.style.padding = "6px";
-            deleteBtn.style.backgroundColor = "#e74c3c";
-            deleteBtn.style.color = "white";
-            deleteBtn.style.border = "none";
-            deleteBtn.style.borderRadius = "4px";
-            deleteBtn.style.cursor = "pointer";
-            deleteBtn.style.transition = "background-color 0.2s";
-            deleteBtn.onmouseenter = () => { deleteBtn.style.backgroundColor = "#c0392b"; };
-            deleteBtn.onmouseleave = () => { deleteBtn.style.backgroundColor = "#e74c3c"; };
+            const deleteBtn = makeEl("button", "catalog-btn catalog-btn--delete", "Delete");
             deleteBtn.onclick = async () => {
                 const pos = state.selectedPos;
                 if (!pos) return;
@@ -303,10 +259,8 @@ export function drawBuildableBuildings() {
             buttonContainer.appendChild(deleteBtn);
             item.appendChild(buttonContainer);
         } else {
-            // For new buildings, keep the click-to-place behavior
             item.onclick = async () => {
-                const selectedName = building[0]?.name;
-                console.log(`Bâtiment sélectionné : ${selectedName}`);
+                const selectedName = data?.name;
                 state.selectedBuilding = selectedName;
 
                 const pos = state.selectedPos;
