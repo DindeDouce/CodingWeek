@@ -108,6 +108,8 @@ def dict_to_constr_ent(d) -> Entity:
         return Fih
     if d["name"] == "Turtle":
         return Turtle
+    if d["name"] == "Liar":
+        return Liar
 
 
 def dict_to_entity(dict) -> Entity:
