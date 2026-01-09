@@ -1,4 +1,4 @@
-export const TILE_SIZE = 36;
+export const TILE_SIZE = 50;
 
 // 1. Keep your original keys ("void", "wall"...)
 export const ASSETS = {

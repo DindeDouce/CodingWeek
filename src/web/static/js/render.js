@@ -331,6 +331,23 @@ export function draw() {
         }
     }
 
+    // Show the number of gems left under treasure
+    if (state.treasure) {
+        ctx.fillStyle = "white";
+        ctx.font = "16px Arial";
+        ctx.textAlign = "center";
+        const textX = pixel(treasure_pos[1]) + TILE_SIZE / 2;
+        const textY = pixel(treasure_pos[0]) + TILE_SIZE / 2 + 6; // +6 to vertically center better
+        var n = 0;
+        for (let i = 0; i < state.treasure.length; i++) {
+            const jewel = state.treasure[i];
+            if (jewel.position[0] == treasure_pos[0] && jewel.position[1] == treasure_pos[1]) {
+                n += 1;
+            }
+        }
+        ctx.fillText(`${n}`, textX, textY);
+    }
+
     draw_entities(state.buildings);
     draw_gems(state.treasure, treasure_pos);
     draw_entities(state.monsters);  
