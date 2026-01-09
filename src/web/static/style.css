@@ -1,9 +1,16 @@
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    background: #0b0a1a url('./assets/background.png') center center / cover fixed no-repeat;
+}
+
 #game-layout {
     display: flex;       /* Aligne les enfants horizontalement */
     align-items: flex-start; /* Aligne le haut des éléments */
     gap: 20px;           /* Espace entre le jeu et le catalogue */
     padding: 20px;
-    background-color: #222;
     color: #f5daa7;
 }
 
