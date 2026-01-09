@@ -66,7 +66,9 @@ def only_change(game: Game_instance):
         "score": game.score,
         "state":  0 if game.state == GAME_PHASE.BUILDING_PHASE else 1,
         "finished": game.finished,
-        "won": game.won
+        "won": game.won,
+        "current_wave": game.current_wave,
+        "time_until_next_wave": game.time_until_next_wave
     }
 
 
@@ -123,15 +125,15 @@ def jewel_to_dict(jewel):
 
 
 def tiles_types_to_num(tile):
-  if tile == TILES_TYPES.VOID:
-    return "void"
-  if tile == TILES_TYPES.BASIC_WALL:
-    return "wall"
-  if tile == TILES_TYPES.BASIC_FLOOR:
-    return "floor"
-  if tile == TILES_TYPES.BASIC_BUILDING:
-    return "building"
-  if tile == TILES_TYPES.TREASURE:
-    return "treasure"
-  if tile == TILES_TYPES.ENTRANCE:
-    return "entrance"
+    if tile == TILES_TYPES.VOID:
+        return "void"
+    if tile == TILES_TYPES.BASIC_WALL:
+        return "wall"
+    if tile == TILES_TYPES.BASIC_FLOOR:
+        return "floor"
+    if tile == TILES_TYPES.BASIC_BUILDING:
+        return "building"
+    if tile == TILES_TYPES.TREASURE:
+        return "treasure"
+    if tile == TILES_TYPES.ENTRANCE:
+        return "entrance"

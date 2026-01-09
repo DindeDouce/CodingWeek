@@ -1,7 +1,7 @@
 import { draw, loadAssets, loadMapList } from './render.js';
 import { startGame } from './network.js';
 import { initInput } from './input.js'; // <--- 1. Import this
-import { state, advence_state  } from './state.js';
+import { state, advence_state, setHasChanged } from './state.js';
 
 
 
@@ -35,6 +35,7 @@ async function init() {
             if (currentTime - lastCountdownTime >= COUNTDOWN_INTERVAL) {
                 if (typeof state.time_until_next_wave === 'number' && state.time_until_next_wave > 0) {
                     state.time_until_next_wave -= 1;
+                    setHasChanged(true)
                 }
                 lastCountdownTime = currentTime;
             }
