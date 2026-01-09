@@ -571,8 +571,6 @@ def run_level_editor(maps_path: str) -> None:
         init_colors()
         init_curses(stdscr)
         stdscr.clear()
-        stdscr.nodelay(1)
-        stdscr.timeout(0)
         editor = LevelEditor(maps_path)
 
         filename_input = ""
