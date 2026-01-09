@@ -24,7 +24,7 @@ class GAME_PHASE(Enum):
 class Game_instance():
     def __init__(self, template: Level_template):
         self.template = template
-        self.gold = 100000
+        self.gold = BASE_GOLD
         self.grid = None
         if template.grid is not None:
             self.grid = [[x for x in y] for y in template.grid]
