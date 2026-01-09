@@ -25,17 +25,16 @@ class Eel(Entity):
     def __init__(self):
         p = Pos(0,0)
         ally = False
-        maxhp = 700
-        strength = 100
+        maxhp = 800
+        strength = 30
         name = "Eel"
         speed = 1
         super().__init__(p, ally, maxhp, strength, name, speed)
 
     def get_ai(self):
-        return STRATS.ATTACK
+        return STRATS.RUNNER
         #l'anguille veut djoufara les tours
-    
-
+        
 
 class Clod(Entity):
     ascii = "c"
@@ -43,7 +42,7 @@ class Clod(Entity):
     def __init__(self):
         p = Pos(0,0)
         ally = False
-        maxhp = 3000
+        maxhp = 2000
         strength = 30
         name = "Clod"
         speed = 5
@@ -55,7 +54,7 @@ class Seal(Entity):
     def __init__(self):
         p = Pos(0,0)
         ally = False
-        maxhp = 1500
+        maxhp = 1300
         strength = 30
         name = "Seal"
         speed = 3
@@ -67,15 +66,15 @@ class Fih(Entity):
     def __init__(self):
         p = Pos(0,0)
         ally = False
-        maxhp = 2500
-        strength = 20
+        maxhp = 1800
+        strength = 40
         name = "Fih"
         speed = 4
         super().__init__(p, ally, maxhp, strength, name, speed)
 
     def get_ai(self):
         return STRATS.SMARTER
-        
+
 
 class Turtle(Entity):
     ascii = "t"

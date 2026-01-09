@@ -9,7 +9,7 @@ class ArcherTower(Tower):
         building_restriction = [TILES_TYPES.BASIC_WALL, TILES_TYPES.BASIC_FLOOR, TILES_TYPES.VOID]
         name = "Archer Tower"
         base_range = 4
-        hp = 300
+        hp = 500
         super().__init__(p, cost, building_restriction, name, base_range, hp)
 
     def get_range(self) -> int:
@@ -23,8 +23,8 @@ class ArcherTower(Tower):
         e.take_damage(inflicted_damage)
 
     def upgrade(self):
-        self.hp += 100
-        self.maxhp += 100
+        self.hp += 150
+        self.maxhp += 150
         super().upgrade()
     
     def get_hp(self) -> int:
@@ -63,7 +63,7 @@ class ElectricTower(Tower):
         building_restriction = [TILES_TYPES.BASIC_WALL, TILES_TYPES.BASIC_FLOOR, TILES_TYPES.VOID]
         name = "Electric Tower"
         base_range = 4
-        hp = 250
+        hp = 450
         super().__init__(p, cost, building_restriction, name, base_range, hp)
 
     def get_range(self) -> int:
@@ -116,7 +116,7 @@ class PlaceableWall(Tower):
         building_restriction = [TILES_TYPES.BASIC_BUILDING, TILES_TYPES.VOID, TILES_TYPES.BASIC_WALL]
         name = "Placeable Wall"
         base_range = 0
-        hp = 300
+        hp = 400
         super().__init__(p, cost, building_restriction, name, base_range, hp)
 
     def get_range(self) -> int:
