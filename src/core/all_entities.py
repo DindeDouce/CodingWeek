@@ -51,8 +51,11 @@ class Clod(Entity):
         seed = randint(0,100)
         if seed <= 40:
             self.ai = STRATS.ATTACK
+            #clod veut djoufara les tours
+            self.strength += 20
         else:
             self.ai = STRATS.SMARTER
+            self.maxhp += 500
 
 class Seal(Entity):
     ascii = "s"
