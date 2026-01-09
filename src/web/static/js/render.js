@@ -578,7 +578,6 @@ export function draw_gems(treasure, treasure_pos) {
         if (jewel.present === false) return;
         const asset = ASSETS["jewel"];
         if (!asset) return;
-        playSound("./assets/sound/gemonscreen.wav",0.5)
         draw_asset(asset, jewel.position[1], jewel.position[0]);
     });
 }
@@ -645,7 +644,10 @@ function updateEndOverlay() {
     }
 
     const title = state.won ? "YOU WON!" : "GAME OVER";
-    const jewelsLeft = state.treasure ? state.treasure.length : 0;
+    let jewelsLeft = 0;
+    for (const jewel of state.treasure) {
+        if (jewel.present) jewelsLeft++;
+    }
     const subtitle = state.won 
         ? `Treasure secured. ${jewelsLeft} jewel${jewelsLeft !== 1 ? 's' : ''} remaining.`
         : "Try again to protect the treasure.";
@@ -726,6 +728,8 @@ function updateEndOverlay() {
         overlay.style.background = "rgba(0,0,0,0.75)";
         overlay.style.zIndex = "2000";
         overlay.style.backdropFilter = "blur(2px)";
+        overlay.style.flexDirection = "row";
+        overlay.style.gap = "24px";
 
         const panel = document.createElement("div");
         panel.style.background = "#2c3e50";
@@ -752,6 +756,21 @@ function updateEndOverlay() {
         scoreEl.id = "end-overlay-score";
         scoreEl.style.fontSize = "12px";
         scoreEl.style.marginBottom = "16px";
+
+        const creditsImg = document.createElement("img");
+        creditsImg.id = "end-overlay-credits";
+        creditsImg.style.width = "360px";
+        creditsImg.style.maxWidth = "40vw";
+        creditsImg.style.maxHeight = "70vh";
+        creditsImg.style.objectFit = "contain";
+        creditsImg.style.border = "4px solid #f1c40f";
+        creditsImg.style.borderRadius = "12px";
+        creditsImg.style.boxShadow = "0 8px 0 #1a252f";
+        creditsImg.style.display = "none"; // Only shown on victory
+        const creditsAsset = ASSETS["credits"];
+        if (creditsAsset && creditsAsset.src) {
+            creditsImg.src = creditsAsset.src;
+        }
 
         const btn = document.createElement("button");
         btn.id = "end-overlay-btn";
@@ -783,15 +802,23 @@ function updateEndOverlay() {
         panel.appendChild(scoreEl);
         panel.appendChild(btn);
         overlay.appendChild(panel);
+        overlay.appendChild(creditsImg);
         document.body.appendChild(overlay);
     }
 
     const titleEl = document.getElementById("end-overlay-title");
     const subEl = document.getElementById("end-overlay-sub");
     const scoreEl = document.getElementById("end-overlay-score");
+    const creditsImg = document.getElementById("end-overlay-credits");
+    const overlay = document.getElementById("end-overlay");
     if (titleEl) titleEl.innerText = title;
     if (subEl) subEl.innerText = subtitle;
     if (scoreEl) scoreEl.innerText = `Score: ${state.score}`;
+    if (overlay) {
+        overlay.style.flexDirection = "row";
+        overlay.style.gap = "24px";
+    }
+    if (creditsImg) creditsImg.style.display = state.won ? "block" : "none";
 }
 
 export function drawCutscene() {
