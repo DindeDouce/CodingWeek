@@ -2,7 +2,7 @@ import { TILE_SIZE } from './config.js';
 import { getPlaceableBuildings } from './network.js'; 
 import { inMenu, onTitleScreen, setOnTitleScreen, setInMenu, state } from './state.js'; 
 import { getMenuCards, MENU_CONFIG, setHoveredStaticButton } from './render.js'; 
-
+import {playSound} from './sound.js'
 // We accept a callback function: onStartGame
 export function initInput(onStartGame) {
     console.log("Input system initialized.");
@@ -46,6 +46,7 @@ export function initInput(onStartGame) {
                     if (hit) {
                         console.log("Starting level", card.id, card.name);
                         if (onStartGame) onStartGame(card.id);
+                        playSound("./assets/sound/hitHurt.wav",0.5);
                         break;
                     }
                 }
