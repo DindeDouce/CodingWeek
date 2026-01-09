@@ -37,10 +37,6 @@ class ArcherTower(Tower):
         cloned = ArcherTower(p)
         return cloned
     
-    def upgrade(self):
-        self.maxhp += 100
-        return super().upgrade()
-    
     def attack(self, enemies) -> bool:
         in_range : list[Entity] = []
         center = self.pos
@@ -61,4 +57,55 @@ class ArcherTower(Tower):
         return False
     
 
+class ElectricTower(Tower):
+    def __init__(self, p):
+        cost = [300, 300, 500]
+        building_restriction = [TILES_TYPES.BASIC_WALL, TILES_TYPES.BASIC_FLOOR, TILES_TYPES.VOID]
+        name = "Electric Tower"
+        base_range = 4
+        hp = 250
+        super().__init__(p, cost, building_restriction, name, base_range, hp)
+
+    def get_range(self) -> int:
+        return self.base_range
+    
+    def get_range_of_effect(self) -> int:
+        return 2 + self.level - 1
+    
+    def damage(self, e: Entity):
+        inflicted_damage = 5 + 2 * self.level
+        e.take_damage(inflicted_damage)
+
+    def upgrade(self):
+        self.hp += 75
+        self.maxhp += 75
+        super().upgrade()
+    
+    def get_hp(self) -> int:
+        return self.hp 
+    
+    def get_maxhp(self) -> int:
+        return self.maxhp
+    
+    def place_to(self, p) -> Tower:
+        cloned = ElectricTower(p)
+        return cloned
+    
+    def attack(self, enemies) -> bool:
+        center = self.pos
+
+        has_attacked = False
+        attacked_enemies = 0 
+
+        
+        for enemy in enemies:
+            if enemy.position.dist(center) <= self.get_range():
+                self.damage(enemy)
+                has_attacked = True
+                attacked_enemies += 1
+
+                if attacked_enemies == self.get_range_of_effect():
+                    return True
+
+        return has_attacked
     

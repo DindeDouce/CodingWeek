@@ -57,6 +57,7 @@ def dict_to_building(dict) -> Building:
     if dict["name"] == "Archer Tower":
         new_tower = ArcherTower(building_pos)
         new_tower.hp = dict["hp"]
+        new_tower.maxhp = dict["maxhp"]
 
     elif dict["name"] == "Explosive Trap":
         new_tower = ExplosiveTrap(building_pos)
@@ -65,6 +66,11 @@ def dict_to_building(dict) -> Building:
     elif dict["name"] == "Pitfall":
         new_tower = Pitfall(building_pos)
         new_tower.number_of_activations = dict["activation"]
+
+    elif dict["name"] == "Electric Tower":
+        new_tower = ElectricTower(building_pos)
+        new_tower.hp = dict["hp"]
+        new_tower.maxhp = dict["maxhp"]
 
     else:
         raise Exception(
