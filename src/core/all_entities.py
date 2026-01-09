@@ -34,7 +34,6 @@ class Eel(Entity):
 
     def get_ai(self):
         return STRATS.RUNNER
-        #l'anguille veut djoufara les tours
         
 
 class Clod(Entity):
@@ -53,8 +52,11 @@ class Clod(Entity):
         seed = randint(0,100)
         if seed <= 40:
             self.ai = STRATS.ATTACK
+            #clod veut djoufara les tours
+            self.strength += 20
         else:
             self.ai = STRATS.SMARTER
+            self.maxhp += 500
 
 class Seal(Entity):
     ascii = "s"

@@ -63,33 +63,28 @@ export const ASSETS = {
 export const BESTIARY = {
   "Eel": {
     name: "Eel",
-    description: "Swift underwater predator. Fast but fragile.",
+    description: "Swift underwater creature. Fast but fragile.",
     stats: { hp: "Low", speed: "Fast", damage: "Medium" }
   },
   "Clod": {
     name: "Clod",
-    description: "Lumbering earth golem. Slow but resilient.",
-    stats: { hp: "High", speed: "Slow", damage: "Medium" }
+    description: "A fat and friendly underwater creature. Love to eat, especially your towers :3",
+    stats: { hp: "High", speed: "Slow", damage: "High" }
   },
   "Seal": {
     name: "Seal",
-    description: "Playful yet deadly marine beast. Balanced.",
+    description: "Playful marine friend. Balanced stats.",
     stats: { hp: "Medium", speed: "Medium", damage: "Medium" }
   },
   "Fih": {
     name: "Fih",
-    description: "Aggressive fish swarm. Quick strikers.",
+    description: "Cool fish with cool shoes. They said it help them to run faster",
     stats: { hp: "Low", speed: "Fast", damage: "Low" }
   },
   "Turtle": {
     name: "Turtle",
-    description: "Armored shell-bearer. Tank-like defense.",
+    description: "Slow\n Slow\n Tanky",
     stats: { hp: "Very High", speed: "Very Slow", damage: "Low" }
-  },
-  "Liar": {
-    name: "Liar",
-    description: "Deceptive boss entity. Unpredictable.",
-    stats: { hp: "Boss", speed: "Variable", damage: "High" }
   }
 };
 
