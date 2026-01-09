@@ -33,7 +33,7 @@ export const ASSETS = {
   "Pitfall": {type: "trap", src: "./assets/towers/pitfall.png", img: null, color: "lime"},
   "Archer Tower":  { type: "tower", src: "./assets/towers/archer_tower.png",    img: null, color: "purple" },
   "Electric Tower": {type: "tower", src: "./assets/towers/electric_tower.png", img: null, color: "lime"},
-  "Placeable Wall" : {type: "tower", src: "./assets/towers/buildable_wall.png", img: null, color: "#333"},
+  "Placeable Wall" : {type: "tower", src: "./assets/towers/placed_wall_UD.png", img: null, color: "#333"},
 
   "Eel": { type: "Eel", src: "./assets/entities/eel-01.png", img: null, color: "blue"},
   "Clod": { type:"Clod", src: "./assets/entities/clod-01.png", img: null, color: "brown"},

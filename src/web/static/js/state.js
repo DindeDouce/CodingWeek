@@ -1,3 +1,5 @@
+import { ASSETS } from './config.js';
+
 // The single source of truth for the game data
 export const state = {
     grid: [],         
@@ -13,6 +15,7 @@ export const state = {
     finished: false,
     won: false,
 };
+
 
 const nexts = []
 const next_nexts = []
@@ -161,9 +164,15 @@ export function drawBuildableBuildings() {
 
         // Image du sprite (on utilise src car img peut ne pas être encore chargé)
         const img = document.createElement("img");
-        img.src = building[0].src || "";
-        img.width = 32; 
-        img.height = 32;
+        const buildingAsset = ASSETS[building[0].name];
+        if (buildingAsset && buildingAsset.src) {
+            img.src = buildingAsset.src;
+            img.alt = building[0].name;
+            img.style.width = "64px";
+            img.style.height = "64px";
+            img.style.imageRendering = "pixelated";
+            img.style.marginBottom = "8px";
+        }
 
         // Informations (Prix, etc.) - Ajoute ces propriétés dans ton ASSETS si besoin
         const price = document.createElement("div");
