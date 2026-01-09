@@ -11,7 +11,6 @@ async function init() {
     const handleLevelSelection = async (levelId) => {
         console.log(`Main.js received request to start Level ${levelId}`);
         await startGame(levelId);
-        state.time_until_next_wave = 15;
         state.state = 0;
     };
 
@@ -24,7 +23,7 @@ async function init() {
     console.log("Assets loaded. Displaying Main Menu.");
     
     let lastAdvanceTime = 0;
-    const ADVANCE_INTERVAL = 500; // 0.5 seconds in milliseconds
+    const ADVANCE_INTERVAL = 300; // 5 seconds in milliseconds
     let lastCountdownTime = 0;
     const COUNTDOWN_INTERVAL = 1000; // 1 second in milliseconds
 
@@ -40,8 +39,7 @@ async function init() {
                 lastCountdownTime = currentTime;
             }
         }
-        if ((!state.finished) && ((state.state === 1 && currentTime - lastAdvanceTime >= ADVANCE_INTERVAL) || (state.time_until_next_wave <= 0 && state.state === 0))) {
-            console.log("buildings", state.buildings);
+        if ((!state.finished) && ((state.state === 1 && currentTime - lastAdvanceTime >= ADVANCE_INTERVAL) || (state.time_until_next_wave <= 0 && state.state === 0 && currentTime - lastAdvanceTime >= ADVANCE_INTERVAL))) {
             await advence_state();
             state.state = 0;
             lastAdvanceTime = currentTime;

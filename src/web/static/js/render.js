@@ -94,7 +94,6 @@ function draw_entities(list) {
         draw_asset(asset, entity.position[1], entity.position[0]);
 
         if (entity.hp !== undefined && entity.maxhp !== undefined) {
-            console.log("Drawing HP bar for", entity.name);
             const hpPercent = Math.max(0, Math.min(1, entity.hp / entity.maxhp));
             const barWidth = TILE_SIZE - 4;
             const barHeight = 6;
