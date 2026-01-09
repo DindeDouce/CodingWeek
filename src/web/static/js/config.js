@@ -6,7 +6,7 @@ export const ASSETS = {
   "wall":    { type: "wall",     src: "./assets/tiles/void.png",     img: null, color: "#333" },
   "floor":   { type: "floor",    src: "./assets/tiles/floor.png",    img: null, color: "yellow" },
   "treasure":{ type: "treasure", src: "./assets/tiles/treasure.png",    img: null, color: "brown" },
-  "entrance":{type: "entrance",  src: "./assets/tiles/floor.png",       img: null, color: "brown"},
+  "entrance":{type: "entrance",  src: "./assets/tiles/entrance.png",       img: null, color: "brown"},
 
   "Paladin": { type: "paladin",  src: "./assets/entities/eel-01.png",     img: null, color: "blue" },
   "rat": { type: "rat",  src: "./assets/entities/fish-01.png",  img: null, color: "red" },
