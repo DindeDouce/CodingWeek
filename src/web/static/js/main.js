@@ -1,8 +1,7 @@
 import { draw, loadAssets, loadMapList } from './render.js';
 import { startGame } from './network.js';
 import { initInput } from './input.js'; // <--- 1. Import this
-import { state, advence_state, setHasChanged } from './state.js';
-import { save_state, inputFile } from './save.js';
+import { state, advence_state, setHasChanged, inCutscene, onTitleScreen, inMenu } from './state.js';
 
 
 
@@ -31,6 +30,13 @@ async function init() {
             
 
     const gameLoop = async (currentTime) => {
+        // Skip game logic during title, menu, or cutscene
+        if (onTitleScreen || inMenu || inCutscene) {
+            draw();
+            requestAnimationFrame(gameLoop);
+            return;
+        }
+
         // Decrease countdown every second during building phase
         if (!state.finished && state.state === 0) {
             if (currentTime - lastCountdownTime >= COUNTDOWN_INTERVAL) {

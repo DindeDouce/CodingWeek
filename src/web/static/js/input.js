@@ -1,8 +1,8 @@
 import { TILE_SIZE } from './config.js';
-import { getPlaceableBuildings } from './network.js'; 
-import { inMenu, onTitleScreen, setOnTitleScreen, setInMenu, state } from './state.js'; 
+import { getPlaceableBuildings, completeCutsceneAndStartGame } from './network.js'; 
+import { inMenu, onTitleScreen, inCutscene, setOnTitleScreen, setInMenu, state } from './state.js'; 
 import { getMenuCards, MENU_CONFIG, setHoveredStaticButton } from './render.js'; 
-
+import {playSound} from './sound.js'
 // We accept a callback function: onStartGame
 export function initInput(onStartGame) {
     console.log("Input system initialized.");
@@ -35,6 +35,13 @@ export function initInput(onStartGame) {
             return;
         }
 
+        // --- CUTSCENE LOGIC ---
+        if (inCutscene) {
+            console.log("Cutscene clicked - skipping to game");
+            completeCutsceneAndStartGame();
+            return;
+        }
+
         // --- MENU LOGIC ---
         if (inMenu) {
             const cards = getMenuCards();
@@ -46,6 +53,7 @@ export function initInput(onStartGame) {
                     if (hit) {
                         console.log("Starting level", card.id, card.name);
                         if (onStartGame) onStartGame(card.id);
+                        playSound("./assets/sound/hitHurt.wav",0.5);
                         break;
                     }
                 }
@@ -84,7 +92,7 @@ export function initInput(onStartGame) {
         const mouseX = (event.clientX - rect.left) * scaleX;
         const mouseY = (event.clientY - rect.top) * scaleY;
 
-        if (onTitleScreen || !inMenu) return;
+        if (onTitleScreen || inCutscene || !inMenu) return;
 
         if (inMenu) {
             const cards = getMenuCards();

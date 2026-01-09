@@ -1,4 +1,4 @@
-export const TILE_SIZE = 50;
+export const TILE_SIZE = 55;
 
 // 1. Keep your original keys ("void", "wall"...)
 export const ASSETS = {
@@ -42,7 +42,9 @@ export const ASSETS = {
   "Turtle": { type: "Turtle", src: "./assets/entities/turtle-01.png", img: null, color: "green"},
 
   "jewel": { type: "jewel", src: "./assets/gem2.png", img: null, color: "pink" },
-  "title": { type: "title", src: "./assets/Title.png", img: null, color: "black" }
+  "title": { type: "title", src: "./assets/Title.png", img: null, color: "black" },
+  "cutscene": { type: "cutscene", src: "./assets/cutscene.gif", img: null, color: "black" },
+  "gameover": { type: "gameover", src: "./assets/gameover.gif", img: null, color: "black" }
 };
 
 // Pre-load images logic
