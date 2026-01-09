@@ -19,7 +19,7 @@ class ArcherTower(Tower):
         return 0
     
     def damage(self, e: Entity):
-        inflicted_damage = 3 + self.level
+        inflicted_damage = 15 + self.level * 3
         e.take_damage(inflicted_damage)
 
     def upgrade(self):
@@ -70,10 +70,10 @@ class ElectricTower(Tower):
         return self.base_range
     
     def get_range_of_effect(self) -> int:
-        return 2 + self.level - 1
+        return 3 + self.level - 1
     
     def damage(self, e: Entity):
-        inflicted_damage = 5 + 2 * self.level
+        inflicted_damage = 15 + 2 * self.level
         e.take_damage(inflicted_damage)
 
     def upgrade(self):
@@ -112,7 +112,7 @@ class ElectricTower(Tower):
 
 class PlaceableWall(Tower):
     def __init__(self, p):
-        cost = [200, 300, 400]
+        cost = [50, 50, 100]
         building_restriction = [TILES_TYPES.BASIC_BUILDING, TILES_TYPES.VOID, TILES_TYPES.BASIC_WALL]
         name = "Placeable Wall"
         base_range = 0
