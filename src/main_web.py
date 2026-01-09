@@ -150,6 +150,7 @@ def delete_building(G: Dict[Any, Any]):
         building = tile_info["building"]
         try:
             g.buildings.remove(building)
+            g.gold += building.get_construction_cost() // 2
         except Exception as e:
             print(f"Failed to delete: {e}")
 

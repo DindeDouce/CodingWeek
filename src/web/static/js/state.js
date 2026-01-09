@@ -216,9 +216,12 @@ export function drawBuildableBuildings() {
             const isMaxLevel = data.cost?.[currentLevel] === undefined;
 
             const upgradeBtn = makeEl("button", "catalog-btn catalog-btn--upgrade", isMaxLevel ? "MAX" : "Upgrade");
-            upgradeBtn.disabled = isMaxLevel;
+            const upgradeCost = data.cost?.[currentLevel];
+            const notEnoughGold = Number.isFinite(upgradeCost) && state.gold < upgradeCost;
+            upgradeBtn.disabled = isMaxLevel || notEnoughGold;
             if (!isMaxLevel) {
                 upgradeBtn.onclick = async () => {
+                    if (notEnoughGold) return;
                     const pos = state.selectedPos;
                     if (!pos) return;
                     try {
@@ -241,7 +244,7 @@ export function drawBuildableBuildings() {
                 };
             }
 
-            const deleteBtn = makeEl("button", "catalog-btn catalog-btn--delete", "Delete");
+            const deleteBtn = makeEl("button", "catalog-btn catalog-btn--delete", "Sell");
             deleteBtn.onclick = async () => {
                 const pos = state.selectedPos;
                 if (!pos) return;
@@ -267,7 +270,13 @@ export function drawBuildableBuildings() {
             buttonContainer.appendChild(deleteBtn);
             item.appendChild(buttonContainer);
         } else {
+            const placeCost = data.cost[data.level - 1];
+            const notEnoughGold = Number.isFinite(placeCost) && state.gold < placeCost;
+            if (notEnoughGold) {
+                item.classList.add('catalog-item--disabled');
+            }
             item.onclick = async () => {
+                if (notEnoughGold) return;
                 const selectedName = data?.name;
                 state.selectedBuilding = selectedName;
 
