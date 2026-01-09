@@ -14,6 +14,7 @@ export const state = {
     heros_left_to_spawn: 0,
     finished: false,
     won: false,
+    gameoverShown: false,
 };
 
 

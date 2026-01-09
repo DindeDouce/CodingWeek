@@ -1,6 +1,8 @@
 import { TILE_SIZE, ASSETS } from './config.js';
 import { placeable_buildings, state, inMenu, onTitleScreen, inCutscene } from './state.js';
 import { transform_mat } from './transform_mat.js';
+import { completeCutsceneAndStartGame } from './network.js';
+import { playSound } from './sound.js';
 
 let canvas;
 let ctx;
@@ -430,6 +432,60 @@ function updateEndOverlay() {
     const existing = document.getElementById("end-overlay");
     if (!state.finished) {
         if (existing) existing.remove();
+        const gameoverOverlay = document.getElementById("gameover-overlay");
+        if (gameoverOverlay) gameoverOverlay.remove();
+        return;
+    }
+
+    // Show gameover.gif if lost (not won) and hasn't been shown yet
+    if (!state.won && !state.gameoverShown) {
+        const gameoverOverlay = document.getElementById("gameover-overlay");
+        if (!gameoverOverlay) {
+            state.gameoverShown = true;
+            
+            const overlay = document.createElement("div");
+            overlay.id = "gameover-overlay";
+            overlay.style.position = "fixed";
+            overlay.style.top = "0";
+            overlay.style.left = "0";
+            overlay.style.width = "100vw";
+            overlay.style.height = "100vh";
+            overlay.style.display = "flex";
+            overlay.style.alignItems = "center";
+            overlay.style.justifyContent = "center";
+            overlay.style.background = "rgba(0,0,0,0.9)";
+            overlay.style.zIndex = "1999";
+            overlay.style.cursor = "pointer";
+
+            const img = document.createElement("img");
+            img.src = ASSETS["gameover"].src;
+            img.style.maxWidth = "100vw";
+            img.style.maxHeight = "100vh";
+            img.style.width = "100%";
+            img.style.height = "100%";
+            img.style.objectFit = "contain";
+
+            const skipText = document.createElement("div");
+            skipText.style.position = "absolute";
+            skipText.style.bottom = "20px";
+            skipText.style.color = "#f1c40f";
+            skipText.style.fontFamily = FONT_NAME;
+            skipText.style.fontSize = "12px";
+            skipText.innerText = "Click to continue";
+
+            overlay.appendChild(img);
+            overlay.appendChild(skipText);
+            
+            // Add click handler to skip gameover animation
+            overlay.onclick = () => {
+                overlay.remove();
+            };
+            
+            // Play gameover music
+            playSound('./assets/sound/gameover.mp3');
+            
+            document.body.appendChild(overlay);
+        }
         return;
     }
 
@@ -438,6 +494,68 @@ function updateEndOverlay() {
     const subtitle = state.won 
         ? `Treasure secured. ${jewelsLeft} jewel${jewelsLeft !== 1 ? 's' : ''} remaining.`
         : "Try again to protect the treasure.";
+
+    if (!state.won) {
+        // For game over (loss), show a small corner panel
+        const cornerPanel = document.getElementById("gameover-corner-panel");
+        if (!cornerPanel) {
+            const panel = document.createElement("div");
+            panel.id = "gameover-corner-panel";
+            panel.style.position = "fixed";
+            panel.style.bottom = "20px";
+            panel.style.right = "20px";
+            panel.style.background = "#2c3e50";
+            panel.style.border = "4px solid #f1c40f";
+            panel.style.boxShadow = "0 8px 0 #1a252f";
+            panel.style.padding = "16px 20px";
+            panel.style.borderRadius = "10px";
+            panel.style.textAlign = "center";
+            panel.style.color = "#ecf0f1";
+            panel.style.fontFamily = FONT_NAME;
+            panel.style.minWidth = "200px";
+            panel.style.zIndex = "2001";
+
+            const titleEl = document.createElement("div");
+            titleEl.style.fontSize = "14px";
+            titleEl.style.marginBottom = "8px";
+            titleEl.innerText = "GAME OVER";
+
+            const scoreEl = document.createElement("div");
+            scoreEl.style.fontSize = "12px";
+            scoreEl.style.marginBottom = "12px";
+            scoreEl.innerText = `Score: ${state.score}`;
+
+            const btn = document.createElement("button");
+            btn.innerText = "Back to Menu";
+            btn.style.padding = "8px 12px";
+            btn.style.fontFamily = FONT_NAME;
+            btn.style.fontSize = "10px";
+            btn.style.color = "#2c3e50";
+            btn.style.background = "#f1c40f";
+            btn.style.border = "3px solid #d4a00d";
+            btn.style.borderRadius = "6px";
+            btn.style.cursor = "pointer";
+            btn.style.transition = "transform 120ms ease, box-shadow 120ms ease";
+            btn.style.boxShadow = "0 4px 0 #a67c0a";
+            btn.onmouseenter = () => {
+                btn.style.transform = "translateY(-2px)";
+                btn.style.boxShadow = "0 6px 0 #a67c0a";
+            };
+            btn.onmouseleave = () => {
+                btn.style.transform = "translateY(0)";
+                btn.style.boxShadow = "0 4px 0 #a67c0a";
+            };
+            btn.onclick = () => {
+                window.location.reload();
+            };
+
+            panel.appendChild(titleEl);
+            panel.appendChild(scoreEl);
+            panel.appendChild(btn);
+            document.body.appendChild(panel);
+        }
+        return;
+    }
 
     if (!existing) {
         const overlay = document.createElement("div");
@@ -473,7 +591,12 @@ function updateEndOverlay() {
         const subEl = document.createElement("div");
         subEl.id = "end-overlay-sub";
         subEl.style.fontSize = "12px";
-        subEl.style.marginBottom = "16px";
+        subEl.style.marginBottom = "8px";
+
+        const scoreEl = document.createElement("div");
+        scoreEl.id = "end-overlay-score";
+        scoreEl.style.fontSize = "12px";
+        scoreEl.style.marginBottom = "16px";
 
         const btn = document.createElement("button");
         btn.id = "end-overlay-btn";
@@ -502,6 +625,7 @@ function updateEndOverlay() {
 
         panel.appendChild(titleEl);
         panel.appendChild(subEl);
+        panel.appendChild(scoreEl);
         panel.appendChild(btn);
         overlay.appendChild(panel);
         document.body.appendChild(overlay);
@@ -509,49 +633,77 @@ function updateEndOverlay() {
 
     const titleEl = document.getElementById("end-overlay-title");
     const subEl = document.getElementById("end-overlay-sub");
+    const scoreEl = document.getElementById("end-overlay-score");
     if (titleEl) titleEl.innerText = title;
     if (subEl) subEl.innerText = subtitle;
+    if (scoreEl) scoreEl.innerText = `Score: ${state.score}`;
 }
 
 export function drawCutscene() {
-    setupCanvas();
-    if (!ctx) return;
+    // Hide canvas and create HTML overlay for animated GIF
+    const canvas = document.querySelector("canvas");
+    if (canvas) canvas.style.display = "none";
 
-    // Draw background
-    ctx.fillStyle = "#000000";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    let cutsceneOverlay = document.getElementById("cutscene-overlay");
+    if (!cutsceneOverlay) {
+        cutsceneOverlay = document.createElement("div");
+        cutsceneOverlay.id = "cutscene-overlay";
+        cutsceneOverlay.style.position = "fixed";
+        cutsceneOverlay.style.top = "0";
+        cutsceneOverlay.style.left = "0";
+        cutsceneOverlay.style.width = "100vw";
+        cutsceneOverlay.style.height = "100vh";
+        cutsceneOverlay.style.display = "flex";
+        cutsceneOverlay.style.flexDirection = "column";
+        cutsceneOverlay.style.alignItems = "center";
+        cutsceneOverlay.style.justifyContent = "center";
+        cutsceneOverlay.style.background = "#000000";
+        cutsceneOverlay.style.zIndex = "1500";
+        cutsceneOverlay.style.cursor = "pointer";
 
-    // Draw cutscene GIF centered
-    const cutsceneAsset = ASSETS["cutscene"];
-    if (cutsceneAsset && cutsceneAsset.img && cutsceneAsset.img.complete) {
-        const imgWidth = cutsceneAsset.img.width;
-        const imgHeight = cutsceneAsset.img.height;
-        const canvasRatio = canvas.width / canvas.height;
-        const imgRatio = imgWidth / imgHeight;
+        const img = document.createElement("img");
+        img.src = "./assets/cutscene.gif";
+        img.style.width = "100%";
+        img.style.height = "100%";
+        img.style.objectFit = "cover";
+        img.style.imageRendering = "auto";
+
+        const skipText = document.createElement("div");
+        skipText.style.position = "absolute";
+        skipText.style.bottom = "30px";
+        skipText.style.color = "#ecf0f1";
+        skipText.style.fontFamily = FONT_NAME;
+        skipText.style.fontSize = "12px";
+        skipText.innerText = "Click to skip";
+
+        cutsceneOverlay.appendChild(img);
+        cutsceneOverlay.appendChild(skipText);
         
-        let drawWidth, drawHeight, drawX, drawY;
+        // Add click handler to skip cutscene
+        cutsceneOverlay.onclick = () => {
+            completeCutsceneAndStartGame();
+        };
         
-        // Scale to fit entirely within the canvas
-        if (canvasRatio > imgRatio) {
-            drawHeight = canvas.height;
-            drawWidth = canvas.height * imgRatio;
-            drawX = (canvas.width - drawWidth) / 2;
-            drawY = 0;
-        } else {
-            drawWidth = canvas.width;
-            drawHeight = canvas.width / imgRatio;
-            drawX = 0;
-            drawY = (canvas.height - drawHeight) / 2;
-        }
+        // Play intro music and auto-advance when it ends
+        const introAudio = new Audio('./assets/sound/intro.mp3');
+        introAudio.play().catch((error) => {
+            console.error("Audio playback failed:", error);
+        });
+        introAudio.addEventListener('ended', () => {
+            completeCutsceneAndStartGame();
+        });
         
-        ctx.drawImage(cutsceneAsset.img, drawX, drawY, drawWidth, drawHeight);
+        document.body.appendChild(cutsceneOverlay);
     }
+    cutsceneOverlay.style.display = "flex";
+}
 
-    // Draw "Click to skip" text
-    ctx.fillStyle = "#ecf0f1";
-    ctx.font = `12px ${FONT_NAME}`;
-    ctx.textAlign = "center";
-    ctx.fillText("Click to skip", canvas.width / 2, canvas.height - 30);
+function hideCutscene() {
+    const cutsceneOverlay = document.getElementById("cutscene-overlay");
+    if (cutsceneOverlay) cutsceneOverlay.style.display = "none";
+    
+    const canvas = document.querySelector("canvas");
+    if (canvas) canvas.style.display = "block";
 }
 
 export function draw() {
@@ -566,6 +718,9 @@ export function draw() {
         drawCutscene();
         return;
     }
+
+    // Hide cutscene overlay if we're past cutscene
+    hideCutscene();
 
     // 3. Check if we are in the Menu
     if (inMenu) {

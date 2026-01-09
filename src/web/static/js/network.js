@@ -40,6 +40,7 @@ export function completeCutsceneAndStartGame() {
     }
     setInCutscene(false);
     state.state = 0; // Ensure countdown starts
+    state.gameoverShown = false; // Reset gameover flag for new game
     draw();
 }
 
