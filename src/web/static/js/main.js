@@ -2,6 +2,7 @@ import { draw, loadAssets, loadMapList } from './render.js';
 import { startGame } from './network.js';
 import { initInput } from './input.js'; // <--- 1. Import this
 import { state, advence_state, setHasChanged } from './state.js';
+import { save_state, inputFile } from './save.js';
 
 
 
@@ -52,6 +53,9 @@ async function init() {
     
     requestAnimationFrame(gameLoop); 
 }
+
+document.getElementById("SaveButton").onclick = save_state
+inputFile.addEventListener("change",)
 
 // Start the app
 init();
