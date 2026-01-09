@@ -375,28 +375,27 @@ export function drawMainMenu() {
 }
 
 export function drawGameInfo() {
-    let infoBar = document.getElementById("info-bar");
-    if (!infoBar) {
-        infoBar = document.createElement("div");
-        infoBar.id = "info-bar";
-        infoBar.style.position = "fixed";
-        infoBar.style.top = "12px";
-        infoBar.style.right = "12px";
-        infoBar.style.padding = "12px 16px";
-        infoBar.style.background = "#2c3e50"; // Solid color instead of rgba for pixel art feel
-        infoBar.style.color = "#ecf0f1";
-        infoBar.style.fontFamily = `${FONT_NAME}, cursive`; 
-        
-        // Pixel art style border: double border effect
-        infoBar.style.border = "4px solid #34495e"; 
-        infoBar.style.boxShadow = "inset 0 0 0 4px #ecf0f1"; // Inner white border
-        
-        infoBar.style.display = "flex";
-        infoBar.style.flexDirection = "column";
-        infoBar.style.gap = "8px";
-        infoBar.style.zIndex = "999";
-        infoBar.style.imageRendering = "pixelated"; 
-        document.body.appendChild(infoBar);
+    // Top-right: Timer and Wave Info
+    let timerBar = document.getElementById("timer-bar");
+    if (!timerBar) {
+        timerBar = document.createElement("div");
+        timerBar.id = "timer-bar";
+        timerBar.style.position = "fixed";
+        timerBar.style.top = "12px";
+        timerBar.style.right = "12px";
+        timerBar.style.padding = "16px 24px";
+        timerBar.style.background = "#2c3e50";
+        timerBar.style.color = "#ecf0f1";
+        timerBar.style.fontFamily = `${FONT_NAME}, cursive`; 
+        timerBar.style.border = "4px solid #34495e"; 
+        timerBar.style.boxShadow = "inset 0 0 0 4px #ecf0f1";
+        timerBar.style.display = "flex";
+        timerBar.style.flexDirection = "column";
+        timerBar.style.gap = "12px";
+        timerBar.style.zIndex = "999";
+        timerBar.style.imageRendering = "pixelated";
+        timerBar.style.textAlign = "center";
+        document.body.appendChild(timerBar);
     }
     
     const rawSeconds = Math.max(0, Math.ceil(state.time_until_next_wave ?? 0));
@@ -408,13 +407,37 @@ export function drawGameInfo() {
     const currentWaveIndex = typeof state.current_wave === "number" ? state.current_wave : 0;
     const waveLabel = totalWaves !== null ? `WAVE ${currentWaveIndex}/${totalWaves}` : "WAVE: N/A";
 
-    infoBar.innerHTML = `
-        <div style="font-size: 18px; line-height: 1.5; text-align: center; color: #f1c40f;">${timerText}</div>
-        <div style="display: flex; flex-direction: column; gap: 8px; font-size: 10px; line-height: 1.5; text-transform: uppercase;">
-                <span>${waveLabel}</span>
-                <span style="color: #f39c12">Gold: ${state.gold}</span>
-                <span style="color: #3498db">Score: ${state.score}</span>
-        </div>
+    timerBar.innerHTML = `
+        <div style="font-size: 28px; line-height: 1.2; color: #f1c40f; font-weight: bold;">${timerText}</div>
+        <div style="font-size: 14px; line-height: 1.2; text-transform: uppercase;">${waveLabel}</div>
+    `;
+
+    // Bottom-right: Score and Gold Info
+    let scoreBar = document.getElementById("score-bar");
+    if (!scoreBar) {
+        scoreBar = document.createElement("div");
+        scoreBar.id = "score-bar";
+        scoreBar.style.position = "fixed";
+        scoreBar.style.bottom = "12px";
+        scoreBar.style.right = "12px";
+        scoreBar.style.padding = "16px 24px";
+        scoreBar.style.background = "#2c3e50";
+        scoreBar.style.color = "#ecf0f1";
+        scoreBar.style.fontFamily = `${FONT_NAME}, cursive`; 
+        scoreBar.style.border = "4px solid #34495e"; 
+        scoreBar.style.boxShadow = "inset 0 0 0 4px #ecf0f1";
+        scoreBar.style.display = "flex";
+        scoreBar.style.flexDirection = "column";
+        scoreBar.style.gap = "12px";
+        scoreBar.style.zIndex = "999";
+        scoreBar.style.imageRendering = "pixelated";
+        scoreBar.style.textAlign = "center";
+        document.body.appendChild(scoreBar);
+    }
+
+    scoreBar.innerHTML = `
+        <div style="font-size: 20px; line-height: 1.2; color: #3498db; font-weight: bold;">Score: ${state.score}</div>
+        <div style="font-size: 16px; line-height: 1.2; color: #f39c12;">Gold: ${state.gold}</div>
     `;
 }
 
