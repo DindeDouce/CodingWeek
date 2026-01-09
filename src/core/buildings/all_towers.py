@@ -113,7 +113,7 @@ class ElectricTower(Tower):
 class PlaceableWall(Tower):
     def __init__(self, p):
         cost = [200, 300, 400]
-        building_restriction = [TILES_TYPES.BASIC_BUILDING, TILES_TYPES.VOID]
+        building_restriction = [TILES_TYPES.BASIC_BUILDING, TILES_TYPES.VOID, TILES_TYPES.BASIC_WALL]
         name = "Placeable Wall"
         base_range = 0
         hp = 300
