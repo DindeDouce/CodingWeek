@@ -35,7 +35,7 @@ RESIZE_TERMINAL_HINT = "Make your terminal as big as the frame!"
 DELETE_TEXT = "Press 'd' to delete this building"
 BUILD_TITLE_TEXT = "* Build *"
 EDITOR_TEXT = "Press 'e' to open the level editor"
-ADVANCE_WAVE_TEXT = "Hold 'a' to advance the timer"
+ADVANCE_WAVE_TEXT = "Hold 'a' to advance"
 
 def display_char(stdscr: curses.window, p: Pos, char: str, color: int = DEFAULT_COLOR, origin: Pos = GAME_ORIGIN) -> None:
     """Display a single character on the screen."""
@@ -105,6 +105,8 @@ def display_game_instance(game_instance: Game_instance, stdscr: curses.window) -
 
     # Display list of heroes and their health
     for i, h in enumerate(game_instance.heros):
+        if i >= 9:
+            break
         hero_text = f"{h.name} {i+1} HP: {h.get_hp()}/{h.get_max_hp()}"
         stdscr.addstr(X_MAX - len(game_instance.heros) + i - 1, SCREEN_WIDTH - len(hero_text) - 2, hero_text)
 
@@ -159,15 +161,19 @@ def display_grid(grid: list[list[Tile]], stdscr: curses.window, origin: Pos = GA
 
 def display_level_select(stdscr: curses.window, level: Level_template) -> None:
     """Display level selection information."""
-    stdscr.addstr(SCREEN_HEIGHT // 2, 1, "<")
-    stdscr.addstr(SCREEN_HEIGHT // 2, X_MAX + 4, ">")
-    display_grid(level.grid, stdscr, origin=Pos(3, 3))
+    origin_x = 2
+    origin_y = 8
+    origin = Pos(origin_x, origin_y)
+
+    stdscr.addstr((SCREEN_HEIGHT - origin_x) // 2, origin_y - 4, "<")
+    stdscr.addstr((SCREEN_HEIGHT - origin_x) // 2, Y_MAX + 4 + origin_y, ">")
+    display_grid(level.grid, stdscr, origin=origin)
 
     wave_text = "Number of waves: " + str(len(level.waves))
 
-    stdscr.addstr(Y_MAX + 4, 2 + (X_MAX - len(wave_text)) // 2, wave_text)
-    stdscr.addstr(Y_MAX + 6, 2 + (X_MAX - len(SELECT_TEXT)) // 2, SELECT_TEXT)
-    stdscr.addstr(2, 2 + (X_MAX - len(level.name)) // 2, level.name)
+    stdscr.addstr(X_MAX + 4, origin_y + (X_MAX - len(wave_text)) // 2, wave_text)
+    stdscr.addstr(X_MAX + 6, origin_y + (X_MAX - len(SELECT_TEXT)) // 2, SELECT_TEXT)
+    stdscr.addstr(origin_x - 1, origin_y + (X_MAX - len(level.name)) // 2, level.name)
 
 def display_selection_info(stdscr: curses.window, cursor: Pos, game_instance: Game_instance) -> Tuple[Building | None, bool]:
     """Display information about the current selection."""
