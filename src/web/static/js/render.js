@@ -165,6 +165,12 @@ function draw_entities(list) {
         var asset = "";
         if (entity.name == "Archer Tower" || entity.name == "Electric Tower") {
             asset = ASSETS[entity.name + entity.level];
+        } else if (entity.name == "Liar"){
+            if (entity.speed == 2) {
+                asset = ASSETS["Liar2"]
+            } else {
+                asset = ASSETS["Liar1"]
+            }
         } else {
             asset = ASSETS[entity?.name] || (entity && Object.prototype.hasOwnProperty.call(entity, 'level') ? ASSETS['building'] : null);
         }
@@ -435,7 +441,7 @@ export function drawGameInfo() {
         };
         skipBtn.onclick = () => {
             state.time_until_next_wave = 0;
-            playSound("./assets/sound/alarm.mp3",0.5)
+            playSound("./assets/sound/alert.mp3",0.5)
             console.log("Skipping to next wave");
         };
         
