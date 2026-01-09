@@ -29,8 +29,9 @@ export const ASSETS = {
   "wallITE":  {type: "wall", src: "./assets/tiles/wallITE.png",  img: null, color: "yellow"},
   "wallBITE": {type: "wall", src: "./assets/tiles/wallBITE.png", img: null, color: "yellow"},
 
-  "Explosive Trap": { type: "trap", src: "./assets/entities/turtle-01.png", img: null, color: "orange" },
-  "Archer Tower":  { type: "tower", src: "./assets/entities/eel-01.png",    img: null, color: "purple" },
+  "Explosive Trap": { type: "trap", src: "./assets/towers/explosive_trap.png", img: null, color: "orange" },
+  "Pitfall": {type: "trap", src: "./assets/towers/pitfall.png", img: null, color: "lime"},
+  "Archer Tower":  { type: "tower", src: "./assets/towers/archer_tower.png",    img: null, color: "purple" },
 
   "Eel": { type: "Eel", src: "./assets/entities/eel-01.png", img: null, color: "blue"},
   "Clod": { type:"Clod", src: "./assets/entities/clod-01.png", img: null, color: "brown"},
