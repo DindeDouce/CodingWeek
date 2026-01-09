@@ -41,7 +41,8 @@ async function init() {
         }
         if ((!state.finished) && ((state.state === 1 && currentTime - lastAdvanceTime >= ADVANCE_INTERVAL) || (state.time_until_next_wave <= 0 && state.state === 0 && currentTime - lastAdvanceTime >= ADVANCE_INTERVAL))) {
             await advence_state();
-            state.state = 0;
+            //console.log("enemies: ", state.heros);
+            // Don't override state.state - let the server control it
             lastAdvanceTime = currentTime;
         }
         draw();
