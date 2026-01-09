@@ -5,6 +5,7 @@ from ..core.buildings.all_traps import *
 from ..core.buildings.tower import Tower
 from ..core.buildings.trap import Trap
 from ..core.game_instance import Game_instance, GAME_PHASE
+from ..core.entity import STRATS
 
 
 def to_dict(game: Game_instance):
@@ -88,8 +89,20 @@ def entity_to_dict(entity):
         "hp": entity.hp,
         "strength": entity.strength,
         "has_jewel": entity.has_jewel,
-        "home": (entity.home.x, entity.home.y)
+        "home": (entity.home.x, entity.home.y),
+        "ai": ai_to_num(entity.get_ai())
+
     }
+
+
+def ai_to_num(ai: STRATS):
+    match ai:
+        case STRATS.RUNNER:
+            return 0
+        case STRATS.SMARTER:
+            return 1
+        case STRATS.ATTACK:
+            return 2
 
 
 def building_to_dict(building):
