@@ -3,7 +3,7 @@ import { placeable_buildings, state, inMenu, onTitleScreen, inCutscene } from '.
 import { transform_mat } from './transform_mat.js';
 import { completeCutsceneAndStartGame } from './network.js';
 import { playSound } from './sound.js';
-import { save_state } from './save.js';
+import { save_state, load_state } from './save.js';
 
 let canvas;
 let ctx;
