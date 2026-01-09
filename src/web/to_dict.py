@@ -71,8 +71,10 @@ def only_change(game: Game_instance):
 
 
 def temp_entity_to_dict(ent):
+    # Handle both entity instances and entity classes
+    name = ent.name if hasattr(ent, 'name') else (ent.__name__ if isinstance(ent, type) else str(ent))
     return {
-        "name": ent.name
+        "name": name
     }
 
 
@@ -84,6 +86,8 @@ def entity_to_dict(entity):
         "ally": entity.is_ally,
         "maxhp": entity.maxhp,
         "hp": entity.hp,
+        "speed": entity.get_speed(),
+        "clock": entity.clock,
         "strength": entity.strength,
         "has_jewel": entity.has_jewel,
         "home": (entity.home.x, entity.home.y)

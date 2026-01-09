@@ -1,4 +1,5 @@
 from enum import Enum, auto
+import random
 from .level import Level_template
 from .utils_types import TasMin
 from .buildings.building import Building
@@ -10,6 +11,7 @@ from .tiles import TILES_TYPES
 from .pathfinding import Astar
 from .consts import *
 from .buildings.trap import Trap
+from ..cli.cli_logging import log_message
 from .buildings.tower import Tower
 
 class GAME_PHASE(Enum):
@@ -165,13 +167,18 @@ class Game_instance():
             return
         if len(p) <= 1:
             return None
-        self.move_entity(ent, p[1])
+        
+        if ent.clock == 0:
+            ent.clock = ent.get_speed()
+            self.move_entity(ent, p[1])
 
-        for j in self.treasure.jewels:
-            if not j.carried:
-                if j.pos == ent.position:
-                    j.take(ent)
-                    break
+            for j in self.treasure.jewels:
+                if not j.carried:
+                    if j.pos == ent.position:
+                        j.take(ent)
+                        break
+        else:
+            ent.clock -= 1
 
     def begin_wave(self):
         wave_info = self.template.waves[self.current_wave]
@@ -215,13 +222,15 @@ class Game_instance():
                 # Hero spawning
                 if self.heros_left_to_spawn:
                     if self.wave_clock <= 0:
-                        entity_class, num_entity = self.heros_left_to_spawn[0]
+                        # Choose a random hero to spawn
+                        random_index = random.randint(0, len(self.heros_left_to_spawn) - 1)
+                        entity_class, num_entity = self.heros_left_to_spawn[random_index]
                         self.add_hero(entity_class())
                         num_entity -= 1
                         if num_entity <= 0:
-                            self.heros_left_to_spawn.pop(0)
+                            self.heros_left_to_spawn.pop(random_index)
                         else:
-                            self.heros_left_to_spawn[0] = (entity_class,
+                            self.heros_left_to_spawn[random_index] = (entity_class,
                                                            num_entity)
                         self.wave_clock = WAVE_CLOCK
                     else:

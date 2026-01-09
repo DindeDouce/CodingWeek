@@ -23,7 +23,7 @@ async function init() {
     console.log("Assets loaded. Displaying Main Menu.");
     
     let lastAdvanceTime = 0;
-    const ADVANCE_INTERVAL = 300; // 5 seconds in milliseconds
+    const ADVANCE_INTERVAL = 100; // 5 seconds in milliseconds
     let lastCountdownTime = 0;
     const COUNTDOWN_INTERVAL = 1000; // 1 second in milliseconds
 

@@ -22,6 +22,7 @@ class Entity():
         self.has_jewel = False
         self.home = p
         self.speed = speed
+        self.clock = speed
 
     def action(self):
         pass

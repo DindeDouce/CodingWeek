@@ -77,18 +77,36 @@ def dict_to_constr_ent(d) -> Entity:
         return Rat
     if d["name"] == "Paladin":
         return Paladin
+    if d["name"] == "Seal":
+        return Seal
+    if d["name"] == "Eel":
+        return Eel
+    if d["name"] == "Clod":
+        return Clod
+    if d["name"] == "Fih":
+        return Fih
+    if d["name"] == "Turtle":
+        return Turtle
 
 
 def dict_to_entity(dict) -> Entity:
     if dict["name"] == "Rat":
         new_entity = Rat()
-
-    if dict["name"] == "Paladin":
+    elif dict["name"] == "Paladin":
         new_entity = Paladin()
-
+    elif dict["name"] == "Seal":
+        new_entity = Seal()
+    elif dict["name"] == "Eel":
+        new_entity = Eel()
+    elif dict["name"] == "Clod":
+        new_entity = Clod()
+    elif dict["name"] == "Fih":
+        new_entity = Fih()
+    elif dict["name"] == "Turtle":
+        new_entity = Turtle()
     else:
         raise Exception(
-            "Entitée non existante. \n Il n'a peut-être pas été ajouté à web/recreator.py >:3")
+            f"Entitée non existante: {dict['name']}. \n Il n'a peut-être pas été ajouté à web/recreator.py >:3")
 
     new_entity.dead = dict["dead"]
     new_entity.position = Pos(dict["position"][0], dict["position"][1])
@@ -96,6 +114,8 @@ def dict_to_entity(dict) -> Entity:
     new_entity.maxhp = dict["maxhp"]
     new_entity.hp = dict["hp"]
     new_entity.strength = dict["strength"]
+    new_entity.speed = dict["speed"]
+    new_entity.clock = dict["clock"]
     new_entity.has_jewel = dict["has_jewel"]
     new_entity.home = Pos(dict["home"][0], dict["home"][1])
 

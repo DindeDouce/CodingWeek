@@ -52,9 +52,6 @@ class Building():
         :return: whether an attack was made
         :rtype: bool
         """
-
-    def get_speed(self) -> int:
-        return self.speed
         
     def upgrade(self):
         self.level += 1
