@@ -3,8 +3,9 @@ from .utils_types import Pos
 
 
 class STRATS(Enum):
-    BASIC_AI = auto()
-    SMART_AI = auto()
+    RUNNER = auto()
+    SMARTER = auto()
+    ATTACK = auto()
 
 
 class Entity():
@@ -23,6 +24,7 @@ class Entity():
         self.clock = speed
         self.has_jewel = False
         self.home = p
+        self.ai = STRATS.RUNNER
 
     def action(self):
         pass
@@ -30,19 +32,26 @@ class Entity():
     def attack(self, other):
         other.take_damage(self.strength)
 
-    def take_damage(self,n:int):
+    def set_ai(self, ai: STRATS):
+        self.ai = ai
+
+    def get_ai(self):
+        return self.ai
+
+    def take_damage(self, n: int):
         self.hp -= n
         if self.hp <= 0:
             self.dead = True
+
     def get_hp(self):
         return self.hp
-    
+
     def get_max_hp(self):
         return self.maxhp
 
     def get_speed(self) -> int:
         return self.speed
-    
+
     def __lt__(self, other):
         return self.clock < other.clock
 
