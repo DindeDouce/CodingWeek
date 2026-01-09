@@ -175,3 +175,13 @@ body {
     transform: translateY(-1px);
     box-shadow: 0 5px 0 #1857a0;
 }
+
+.menu-btn--skip {
+    background: #f39c12;
+    box-shadow: 0 4px 0 #d68910;
+}
+
+.menu-btn--skip:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 5px 0 #d68910;
+}

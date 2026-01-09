@@ -396,9 +396,48 @@ export function drawGameInfo() {
         timerBar.style.zIndex = "999";
         timerBar.style.imageRendering = "pixelated";
         timerBar.style.textAlign = "center";
+        
+        // Create static structure
+        const timerDiv = document.createElement("div");
+        timerDiv.id = "timer-text";
+        timerDiv.style.fontSize = "28px";
+        timerDiv.style.lineHeight = "1.2";
+        timerDiv.style.color = "#f1c40f";
+        timerDiv.style.fontWeight = "bold";
+        
+        const waveDiv = document.createElement("div");
+        waveDiv.id = "wave-text";
+        waveDiv.style.fontSize = "14px";
+        waveDiv.style.lineHeight = "1.2";
+        waveDiv.style.textTransform = "uppercase";
+        
+        const skipBtn = document.createElement("button");
+        skipBtn.id = "skip-wave-btn";
+        skipBtn.className = "menu-btn menu-btn--skip";
+        skipBtn.style.marginTop = "8px";
+        skipBtn.innerText = "Advance to Wave";
+        
+        // Add event listeners
+        skipBtn.onmouseenter = () => {
+            skipBtn.style.transform = "translateY(-1px)";
+            skipBtn.style.boxShadow = "0 5px 0 #d68910";
+        };
+        skipBtn.onmouseleave = () => {
+            skipBtn.style.transform = "translateY(0)";
+            skipBtn.style.boxShadow = "0 4px 0 #d68910";
+        };
+        skipBtn.onclick = () => {
+            state.time_until_next_wave = 0;
+            console.log("Skipping to next wave");
+        };
+        
+        timerBar.appendChild(timerDiv);
+        timerBar.appendChild(waveDiv);
+        timerBar.appendChild(skipBtn);
         document.body.appendChild(timerBar);
     }
     
+    // Update dynamic content
     const rawSeconds = Math.max(0, Math.ceil(state.time_until_next_wave ?? 0));
     const seconds = rawSeconds;
     const mm = String(Math.floor(seconds / 60)).padStart(2, "0");
@@ -408,10 +447,17 @@ export function drawGameInfo() {
     const currentWaveIndex = typeof state.current_wave === "number" ? state.current_wave : 0;
     const waveLabel = totalWaves !== null ? `WAVE ${currentWaveIndex}/${totalWaves}` : "WAVE: N/A";
 
-    timerBar.innerHTML = `
-        <div style="font-size: 28px; line-height: 1.2; color: #f1c40f; font-weight: bold;">${timerText}</div>
-        <div style="font-size: 14px; line-height: 1.2; text-transform: uppercase;">${waveLabel}</div>
-    `;
+    const timerTextEl = document.getElementById("timer-text");
+    const waveTextEl = document.getElementById("wave-text");
+    const skipWaveBtn = document.getElementById("skip-wave-btn");
+    
+    if (timerTextEl) timerTextEl.innerText = timerText;
+    if (waveTextEl) waveTextEl.innerText = waveLabel;
+    
+    // Hide skip button during fighting phase (when timer is 0)
+    if (skipWaveBtn) {
+        skipWaveBtn.style.display = seconds === 0 ? "none" : "block";
+    }
 
     // Bottom-right: Score and Gold Info
     let scoreBar = document.getElementById("score-bar");
@@ -522,6 +568,7 @@ export function draw_gems(treasure, treasure_pos) {
     if (!treasure) return;
     treasure.forEach(jewel => {
         if (jewel.position[0] == treasure_pos[0] && jewel.position[1] == treasure_pos[1]) return;
+        if (jewel.present === false) return;
         const asset = ASSETS["jewel"];
         if (!asset) return;
         draw_asset(asset, jewel.position[1], jewel.position[0]);
@@ -871,9 +918,9 @@ export function draw() {
     }
 
     draw_entities(state.buildings);
-    draw_gems(state.treasure, treasure_pos);
     draw_entities(state.monsters);  
     draw_entities(state.heros);
+    draw_gems(state.treasure, treasure_pos);
     
     drawGameInfo();
     updateEndOverlay();

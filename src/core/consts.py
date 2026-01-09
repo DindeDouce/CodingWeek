@@ -9,3 +9,6 @@ NB_JEWELS = 5
 
 BUILDING_TIME = 30  # in seconds
 WAVE_CLOCK = 5 # in amount of updates
+
+BASE_GOLD = 3000
+MONEY_PER_WAVE = 1000
