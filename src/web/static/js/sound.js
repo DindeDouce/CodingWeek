@@ -1,5 +1,3 @@
-// sound.js
-
 /**
  * Plays a sound file.
  * @param {string} url - The path to the audio file.

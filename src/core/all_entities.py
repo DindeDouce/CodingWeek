@@ -33,9 +33,7 @@ class Eel(Entity):
         super().__init__(p, ally, maxhp, strength, name, speed)
 
     def get_ai(self):
-        return STRATS.RUNNER
-        #l'anguille veut djoufara les tours
-        
+        return STRATS.RUNNER        
 
 class Clod(Entity):
     ascii = "c"

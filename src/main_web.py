@@ -35,7 +35,6 @@ def prepare_json(g: Game_instance):
 
 @app.post("/game-update")
 def get_update(Game:Dict[Any,Any]):
-    #print(Game)
     return prepare_json(dict_to_instance(Game))
 
 

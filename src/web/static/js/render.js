@@ -54,8 +54,8 @@ function drawPixelButton(ctx, x, y, w, h, isHover, text, subText = null) {
     ctx.fillStyle = baseColor;
     ctx.fillRect(x + 4, y + 4, w - 8, h - 8);
 
-    // 2. Borders (Simulating Bevel)
-    const b = 4; // Border thickness
+    // 2. Borders
+    const b = 4;
 
     // Top Edge (Highlight)
     ctx.fillStyle = highlight;
@@ -346,7 +346,6 @@ export function drawTitleScreen() {
     ctx.fillStyle = "#000000";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    // Draw title image - fit entire image within canvas (contain mode)
     const titleAsset = ASSETS["title"];
     if (titleAsset && titleAsset.img && titleAsset.img.complete) {
         const imgWidth = titleAsset.img.width;
@@ -358,13 +357,11 @@ export function drawTitleScreen() {
         
         // Scale to fit entirely within the canvas (contain mode - shows full image)
         if (canvasRatio > imgRatio) {
-            // Canvas is wider - fit to height
             drawHeight = canvas.height;
             drawWidth = canvas.height * imgRatio;
             drawX = (canvas.width - drawWidth) / 2;
             drawY = 0;
         } else {
-            // Canvas is taller - fit to width
             drawWidth = canvas.width;
             drawHeight = canvas.width / imgRatio;
             drawX = 0;
@@ -438,8 +435,6 @@ export function drawMainMenu() {
             const y = startY + row * (cardH + gap);
             const isHover = !!map._hover;
 
-            // Draw the beveled card background
-            // We pass the name as main text, wave count as subtext
             drawPixelButton(
                 ctx, x, y, cardW, cardH, isHover, 
                 map.name || `Level ${map.id}`, 
@@ -627,7 +622,6 @@ export function drawGameInfo() {
             <button id="load-game-btn" class="menu-btn menu-btn--load">Load Game</button>
         `;
 
-        // Attach event listeners only once
         const backBtn = menuButtonsBar.querySelector("#back-menu-btn");
         const saveBtn = menuButtonsBar.querySelector("#save-game-btn");
         const loadBtn = menuButtonsBar.querySelector("#load-game-btn");
@@ -698,7 +692,6 @@ function updateEndOverlay() {
         return;
     }
 
-    // Show gameover.gif if lost (not won) and hasn't been shown yet
     if (!state.won && !state.gameoverShown) {
         const gameoverOverlay = document.getElementById("gameover-overlay");
         if (!gameoverOverlay) {

@@ -3,19 +3,18 @@ import { getPlaceableBuildings, completeCutsceneAndStartGame } from './network.j
 import { inMenu, onTitleScreen, inCutscene, setOnTitleScreen, setInMenu, state } from './state.js'; 
 import { getMenuCards, MENU_CONFIG, setHoveredStaticButton } from './render.js'; 
 import {playSound} from './sound.js'
-// We accept a callback function: onStartGame
+
 export function initInput(onStartGame) {
     console.log("Input system initialized.");
 
     document.addEventListener("click", (event) => {
-        console.log("NEW CLICK ____ \n\n\n ____NEW CLICK")
         const canvas = document.querySelector("canvas");
             if (!canvas) return;
 
         const rect = canvas.getBoundingClientRect();
         const scaleX = canvas.width / rect.width;
         const scaleY = canvas.height / rect.height;
-        // Ignore clicks outside the canvas (e.g., on the catalog)
+
         const insideCanvas = (
             event.clientX >= rect.left && event.clientX <= rect.right &&
             event.clientY >= rect.top  && event.clientY <= rect.bottom
@@ -24,8 +23,6 @@ export function initInput(onStartGame) {
 
         const mouseX = (event.clientX - rect.left) * scaleX;
         const mouseY = (event.clientY - rect.top) * scaleY;
-        // Debug: verify scaling
-        //console.debug('Canvas sizes', { css: { w: rect.width, h: rect.height }, pixel: { w: canvas.width, h: canvas.height }, scaleX, scaleY, mouseX, mouseY });
 
         // --- TITLE SCREEN LOGIC ---
         if (onTitleScreen) {
@@ -77,12 +74,11 @@ export function initInput(onStartGame) {
         const gridH = Array.isArray(state.grid) ? state.grid.length : 0;
         const gridW = gridH > 0 && Array.isArray(state.grid[0]) ? state.grid[0].length : 0;
         if (gridX < 0 || gridY < 0 || gridX >= gridW || gridY >= gridH) return;
-        // Remember last selected position for building placement
+
         state.selectedPos = { x: gridX, y: gridY };
         getPlaceableBuildings(gridY, gridX);
     });
 
-    // Hover handling
     document.addEventListener("mousemove", (event) => {
         const canvas = document.querySelector("canvas");
         if (!canvas) return;
