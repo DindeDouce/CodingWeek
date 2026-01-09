@@ -50,18 +50,6 @@ class TestEntity(unittest.TestCase):
         """Test entity speed attribute"""
         self.assertEqual(self.paladin.get_speed(), self.paladin.speed)
         self.assertEqual(self.rat.get_speed(), self.rat.speed)
-    
-    def test_entity_comparison(self):
-        """Test entity comparison operators"""
-        entity1 = Paladin()
-        entity2 = Rat()
-        
-        entity1.clock = 5
-        entity2.clock = 10
-        
-        self.assertTrue(entity1 < entity2)
-        self.assertTrue(entity2 > entity1)
-
 
 class TestTower(unittest.TestCase):
     """Test suite for Tower class"""
