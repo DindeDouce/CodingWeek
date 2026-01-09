@@ -96,6 +96,29 @@ class Turtle(Entity):
         speed = 6
         super().__init__(p, ally, maxhp, strength, name, speed)
 
+class Liar(Entity):
+    ascii = "B"
+
+    def __init__(self):
+        p = Pos(0,0)
+        ally = False
+        maxhp = 2000
+        strength = 100
+        name = "Liar"
+        speed = 3 
+        super().__init__(p, ally, maxhp, strength, name, speed)
+
+    def take_damage(self, n:int):
+        real_damage = n//4
+        self.hp -= real_damage
+
+        if self.hp <= 0:
+            if self.speed == 2:
+                self.dead = True
+            else:
+                self.speed = 2
+                self.hp = self.maxhp
+
 
 ALL_ENTITIES: list[Entity] = [Paladin,
                              Rat, 
@@ -103,4 +126,5 @@ ALL_ENTITIES: list[Entity] = [Paladin,
                              Clod, 
                              Seal, 
                              Fih,
-                             Turtle]
+                             Turtle,
+                             Liar]

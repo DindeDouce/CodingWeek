@@ -42,6 +42,7 @@ class Entity():
         self.hp -= n
         if self.hp <= 0:
             self.dead = True
+            
     def get_hp(self):
         return self.hp
     
