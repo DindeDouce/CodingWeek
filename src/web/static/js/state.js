@@ -138,6 +138,7 @@ export function update_with_tick(st, next_i){
     st.won = nexts[next_i].won
     st.time_until_next_wave = nexts[next_i].time_until_next_wave
     st.current_wave = nexts[next_i].current_wave
+    st.gold = nexts[next_i].gold
     return st
 }
 
