@@ -3,6 +3,7 @@ import { placeable_buildings, state, inMenu, onTitleScreen, inCutscene } from '.
 import { transform_mat } from './transform_mat.js';
 import { completeCutsceneAndStartGame } from './network.js';
 import { playSound } from './sound.js';
+import { save_state } from './save.js';
 
 let canvas;
 let ctx;
@@ -459,45 +460,61 @@ export function drawGameInfo() {
         menuButtonsBar.style.gap = "12px";
         menuButtonsBar.style.zIndex = "999";
         menuButtonsBar.style.imageRendering = "pixelated";
+        
+        menuButtonsBar.innerHTML = `
+            <button id="back-menu-btn" class="menu-btn menu-btn--back">Back Menu</button>
+            <button id="save-game-btn" class="menu-btn menu-btn--save">Save Game</button>
+            <button id="load-game-btn" class="menu-btn menu-btn--load">Load Game</button>
+        `;
+
+        // Attach event listeners only once
+        const backBtn = menuButtonsBar.querySelector("#back-menu-btn");
+        const saveBtn = menuButtonsBar.querySelector("#save-game-btn");
+        const loadBtn = menuButtonsBar.querySelector("#load-game-btn");
+
+        if (backBtn) {
+            backBtn.onmouseenter = () => {
+                backBtn.style.transform = "translateY(-1px)";
+                backBtn.style.boxShadow = "0 5px 0 #8f2d28";
+            };
+            backBtn.onmouseleave = () => {
+                backBtn.style.transform = "translateY(0)";
+                backBtn.style.boxShadow = "0 4px 0 #b53a30";
+            };
+            backBtn.onclick = () => {
+                window.location.reload();
+            };
+        }
+
+        if (saveBtn) {
+            saveBtn.onmouseenter = () => {
+                saveBtn.style.transform = "translateY(-1px)";
+                saveBtn.style.boxShadow = "0 5px 0 #1b6f3f";
+            };
+            saveBtn.onmouseleave = () => {
+                saveBtn.style.transform = "translateY(0)";
+                saveBtn.style.boxShadow = "0 4px 0 #1f8a4c";
+            };
+            saveBtn.onclick = () => {
+                save_state();
+            };
+        }
+
+        if (loadBtn) {
+            loadBtn.onmouseenter = () => {
+                loadBtn.style.transform = "translateY(-1px)";
+                loadBtn.style.boxShadow = "0 5px 0 #1857a0";
+            };
+            loadBtn.onmouseleave = () => {
+                loadBtn.style.transform = "translateY(0)";
+                loadBtn.style.boxShadow = "0 4px 0 #2980b9";
+            };
+            loadBtn.onclick = () => {
+                load_state();
+            };
+        }
+
         document.body.appendChild(menuButtonsBar);
-    }
-
-    menuButtonsBar.innerHTML = `
-        <button id="back-menu-btn" style="padding: 8px 12px; fontFamily: ${FONT_NAME}; font-size: 10px; color: #2c3e50; background: #e74c3c; border: 3px solid #c0392b; border-radius: 6px; cursor: pointer; transition: transform 120ms ease, box-shadow 120ms ease; box-shadow: 0 4px 0 #a93226; font-weight: bold; text-transform: uppercase;">Back to Menu</button>
-        <button id="save-game-btn" style="padding: 8px 12px; fontFamily: ${FONT_NAME}; font-size: 10px; color: #2c3e50; background: #3498db; border: 3px solid #2980b9; border-radius: 6px; cursor: pointer; transition: transform 120ms ease, box-shadow 120ms ease; box-shadow: 0 4px 0 #1f618d; font-weight: bold; text-transform: uppercase;">Save Game</button>
-    `;
-
-    // Attach event listeners
-    const backBtn = document.getElementById("back-menu-btn");
-    const saveBtn = document.getElementById("save-game-btn");
-
-    if (backBtn) {
-        backBtn.onmouseenter = () => {
-            backBtn.style.transform = "translateY(-2px)";
-            backBtn.style.boxShadow = "0 6px 0 #a93226";
-        };
-        backBtn.onmouseleave = () => {
-            backBtn.style.transform = "translateY(0)";
-            backBtn.style.boxShadow = "0 4px 0 #a93226";
-        };
-        backBtn.onclick = () => {
-            window.location.reload();
-        };
-    }
-
-    if (saveBtn) {
-        saveBtn.onmouseenter = () => {
-            saveBtn.style.transform = "translateY(-2px)";
-            saveBtn.style.boxShadow = "0 6px 0 #1f618d";
-        };
-        saveBtn.onmouseleave = () => {
-            saveBtn.style.transform = "translateY(0)";
-            saveBtn.style.boxShadow = "0 4px 0 #1f618d";
-        };
-        saveBtn.onclick = () => {
-            console.log("Save game - functionality to be implemented");
-            // TODO: Implement save game functionality
-        };
     }
 }
 

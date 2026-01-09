@@ -60,8 +60,6 @@ async function init() {
     requestAnimationFrame(gameLoop); 
 }
 
-document.getElementById("SaveButton").onclick = save_state
-inputFile.addEventListener("change",)
 
 // Start the app
 init();
