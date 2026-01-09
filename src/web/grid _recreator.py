@@ -1,4 +1,4 @@
-from ..core.buildings.tiles import *
+from ..core.tiles import *
 from ..core.utils_types import Pos
 
 def num_to_tile(num):
