@@ -56,7 +56,7 @@ class Pitfall(Trap):
         return 0
     
     def damage(self, e: Entity):
-        inflicted_damage = e.get_max_hp
+        inflicted_damage = e.get_max_hp()
         e.take_damage(inflicted_damage)
 
     def place_to(self, p) -> Trap:
