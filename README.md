@@ -33,3 +33,11 @@ make web
 Then open your browser and navigate to `http://localhost:8000`.
 
 ![Dude](src/web/static/assets/duuude.jpg)
+
+## The AI
+
+There is three differents AI that control the monsters
+
+Runner AI: Go to the chest grab the treasure, go back to base
+Smart AI : Same as runner but will avoid traps
+Attack AI: If there is any buildings will try to destroy it
