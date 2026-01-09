@@ -282,7 +282,7 @@ export function drawGameInfo() {
 
     const totalWaves = Array.isArray(state.waves) ? state.waves.length : null;
     const currentWaveIndex = typeof state.current_wave === "number" ? state.current_wave : 0;
-    const waveLabel = totalWaves !== null ? `Wave ${currentWaveIndex + 1} / ${totalWaves}` : "Wave: N/A";
+    const waveLabel = totalWaves !== null ? `Wave ${currentWaveIndex} / ${totalWaves}` : "Wave: N/A";
 
     infoBar.innerHTML = `
         <div style="font-size: 28px; font-weight: 700; letter-spacing: 1px; text-align: center;">${timerText}</div>
