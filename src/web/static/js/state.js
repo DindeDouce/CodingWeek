@@ -68,7 +68,6 @@ function switch_nexts(){
 }
 
 export async function advence_state(){
-    console.log("Advancing state...", nextTick);
     if (HasChanged){
         nexts.length = 0
         next_nexts.length = 0
@@ -109,7 +108,6 @@ export async function advence_state(){
     if (nextTick >= nexts.length){
         throw new Error(`nextTick (${nextTick}) out of bounds for nexts (length ${nexts.length})`);
     }
-    
     update_with_tick(state, nextTick)
     nextTick++
 }
@@ -123,6 +121,8 @@ export function update_with_tick(st, next_i){
     st.state = nexts[next_i].state
     st.finished = nexts[next_i].finished
     st.won = nexts[next_i].won
+    st.time_until_next_wave = nexts[next_i].time_until_next_wave
+    st.current_wave = nexts[next_i].current_wave
     return st
 }
 

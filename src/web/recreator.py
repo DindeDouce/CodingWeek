@@ -27,11 +27,10 @@ def dict_to_instance(d):
     res.heros = [dict_to_entity(x) for x in d["heros"]]
 
     heros_left = []
-    for (ennemy,nb) in d["heros_left_to_spawn"]:
-        heros_left.append((dict_to_constr_ent(ennemy),nb))
-    
-    res.heros_left_to_spawn = heros_left
+    for (ennemy, nb) in d["heros_left_to_spawn"]:
+        heros_left.append((dict_to_constr_ent(ennemy), nb))
 
+    res.heros_left_to_spawn = heros_left
 
     res.monsters = [dict_to_entity(x) for x in d["monsters"]]
     res.score = d["score"]
