@@ -1,6 +1,5 @@
 export const TILE_SIZE = 55;
 
-// 1. Keep your original keys ("void", "wall"...)
 export const ASSETS = {
   "void":    { type: "empty",    src: "./assets/tiles/void.png",     img: null, color: "lightgray" },
   "wall":    { type: "wall",     src: "./assets/tiles/void.png",     img: null, color: "#333" },
@@ -68,7 +67,7 @@ export const BESTIARY = {
   },
   "Clod": {
     name: "Clod",
-    description: "A fat and friendly underwater creature. Love to eat, especially your towers :3",
+    description: "A fat and friendly underwater creature. Loves to eat, especially your towers :3",
     stats: { hp: "High", speed: "Slow", damage: "High" }
   },
   "Seal": {
@@ -78,7 +77,7 @@ export const BESTIARY = {
   },
   "Fih": {
     name: "Fih",
-    description: "Cool fish with cool shoes. They said it help them to run faster",
+    description: "Cool fish with cool shoes. They are said to help them to run faster",
     stats: { hp: "Low", speed: "Fast", damage: "Low" }
   },
   "Turtle": {
