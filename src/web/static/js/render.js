@@ -1,4 +1,4 @@
-import { TILE_SIZE, ASSETS } from './config.js';
+import { TILE_SIZE, ASSETS, BESTIARY } from './config.js';
 import { placeable_buildings, state, inMenu, onTitleScreen, inCutscene } from './state.js';
 import { transform_mat } from './transform_mat.js';
 import { completeCutsceneAndStartGame } from './network.js';
@@ -201,6 +201,99 @@ function draw_hp_bar(x, y, width, height, percent) {
     ctx.strokeRect(x, y, width, height);
 }
 
+function drawBestiary() {
+    let bestiaryPanel = document.getElementById("bestiary-panel");
+    if (!bestiaryPanel) {
+        bestiaryPanel = document.createElement("div");
+        bestiaryPanel.id = "bestiary-panel";
+        bestiaryPanel.style.position = "fixed";
+        bestiaryPanel.style.right = "20px";
+        bestiaryPanel.style.top = "140px";
+        bestiaryPanel.style.width = "380px";
+        bestiaryPanel.style.maxHeight = "calc(100vh - 160px)";
+        bestiaryPanel.style.overflowY = "auto";
+        bestiaryPanel.style.background = "#34495e";
+        bestiaryPanel.style.border = "4px solid #f1c40f";
+        bestiaryPanel.style.borderRadius = "8px";
+        bestiaryPanel.style.boxShadow = "0 8px 0 #1a252f";
+        bestiaryPanel.style.padding = "20px";
+        bestiaryPanel.style.zIndex = "100";
+        bestiaryPanel.style.fontFamily = FONT_NAME;
+        
+        // Title
+        const title = document.createElement("div");
+        title.style.fontSize = "20px";
+        title.style.color = "#f1c40f";
+        title.style.textAlign = "center";
+        title.style.marginBottom = "20px";
+        title.style.fontWeight = "bold";
+        title.innerText = "BESTIARY";
+        bestiaryPanel.appendChild(title);
+        
+        // Add enemy entries
+        const enemies = Object.values(BESTIARY).filter(e => e.name !== "Liar");
+        enemies.forEach((enemy, idx) => {
+            const entry = document.createElement("div");
+            entry.style.background = "#2c3e50";
+            entry.style.border = "2px solid #7f8c8d";
+            entry.style.borderRadius = "6px";
+            entry.style.padding = "12px";
+            entry.style.marginBottom = "12px";
+            entry.style.display = "flex";
+            entry.style.gap = "12px";
+            
+            // Enemy sprite
+            const asset = ASSETS[enemy.name];
+            if (asset && asset.img) {
+                const sprite = document.createElement("img");
+                sprite.src = asset.src;
+                sprite.style.width = "60px";
+                sprite.style.height = "60px";
+                sprite.style.imageRendering = "pixelated";
+                sprite.style.flexShrink = "0";
+                entry.appendChild(sprite);
+            }
+            
+            // Info container
+            const info = document.createElement("div");
+            info.style.flex = "1";
+            
+            // Name
+            const name = document.createElement("div");
+            name.style.fontSize = "14px";
+            name.style.color = "#ecf0f1";
+            name.style.fontWeight = "bold";
+            name.style.marginBottom = "6px";
+            name.innerText = enemy.name;
+            info.appendChild(name);
+            
+            // Description
+            const desc = document.createElement("div");
+            desc.style.fontSize = "10px";
+            desc.style.color = "#bdc3c7";
+            desc.style.marginBottom = "8px";
+            desc.style.lineHeight = "1.4";
+            desc.innerText = enemy.description;
+            info.appendChild(desc);
+            
+            // Stats
+            const stats = document.createElement("div");
+            stats.style.fontSize = "9px";
+            stats.style.color = "#f39c12";
+            stats.style.display = "flex";
+            stats.style.gap = "12px";
+            stats.innerHTML = `<span>HP: ${enemy.stats.hp}</span><span>SPD: ${enemy.stats.speed}</span><span>DMG: ${enemy.stats.damage}</span>`;
+            info.appendChild(stats);
+            
+            entry.appendChild(info);
+            bestiaryPanel.appendChild(entry);
+        });
+        
+        document.body.appendChild(bestiaryPanel);
+    }
+    bestiaryPanel.style.display = "block";
+}
+
 function setupCanvas() {
     let w, h;
 
@@ -241,6 +334,10 @@ export function drawTitleScreen() {
     // Hide catalogue on title screen
     const catalogue = document.getElementById("catalog-container");
     if (catalogue) catalogue.style.display = "none";
+    
+    // Hide bestiary on title screen
+    const bestiary = document.getElementById("bestiary-panel");
+    if (bestiary) bestiary.style.display = "none";
 
     setupCanvas();
     if (!ctx) return;
@@ -386,6 +483,9 @@ export function drawMainMenu() {
             drawPixelButton(ctx, btn.x, btn.y, btn.w, btn.h, isHover, btn.label);
         });
     }
+
+    // Draw Bestiary on top
+    drawBestiary();
 }
 
 export function drawGameInfo() {
@@ -921,6 +1021,10 @@ export function draw() {
     // Show catalogue during game
     const catalogue = document.getElementById("catalog-container");
     if (catalogue) catalogue.style.display = "block";
+    
+    // Hide bestiary during game
+    const bestiary = document.getElementById("bestiary-panel");
+    if (bestiary) bestiary.style.display = "none";
 
     setupCanvas();
     if (!ctx) return; 

@@ -59,6 +59,40 @@ export const ASSETS = {
   "credits": { type: "credits", src: "./assets/credits.png", img: null, color: "black" }
 };
 
+// Bestiary - Enemy descriptions and stats
+export const BESTIARY = {
+  "Eel": {
+    name: "Eel",
+    description: "Swift underwater predator. Fast but fragile.",
+    stats: { hp: "Low", speed: "Fast", damage: "Medium" }
+  },
+  "Clod": {
+    name: "Clod",
+    description: "Lumbering earth golem. Slow but resilient.",
+    stats: { hp: "High", speed: "Slow", damage: "Medium" }
+  },
+  "Seal": {
+    name: "Seal",
+    description: "Playful yet deadly marine beast. Balanced.",
+    stats: { hp: "Medium", speed: "Medium", damage: "Medium" }
+  },
+  "Fih": {
+    name: "Fih",
+    description: "Aggressive fish swarm. Quick strikers.",
+    stats: { hp: "Low", speed: "Fast", damage: "Low" }
+  },
+  "Turtle": {
+    name: "Turtle",
+    description: "Armored shell-bearer. Tank-like defense.",
+    stats: { hp: "Very High", speed: "Very Slow", damage: "Low" }
+  },
+  "Liar": {
+    name: "Liar",
+    description: "Deceptive boss entity. Unpredictable.",
+    stats: { hp: "Boss", speed: "Variable", damage: "High" }
+  }
+};
+
 // Pre-load images logic
 for (let key in ASSETS) {
   if (ASSETS[key].src) {
