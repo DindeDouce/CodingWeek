@@ -6,7 +6,7 @@ from ..core.buildings.trap import Trap
 from ..core.tiles import *
 from ..core.utils_types import Pos
 from ..core.all_entities import *
-from ..core.entity import Entity
+from ..core.entity import Entity, STRATS
 from ..core.utils_types import Pos
 from ..core.splash_text import get_random_splash_text
 from ..core.game_instance import *
@@ -127,8 +127,19 @@ def dict_to_entity(dict) -> Entity:
     new_entity.clock = dict["clock"]
     new_entity.has_jewel = dict["has_jewel"]
     new_entity.home = Pos(dict["home"][0], dict["home"][1])
+    new_entity.set_ai(num_to_ai(dict["ai"]))
 
     return new_entity
+
+
+def num_to_ai(n: int) -> STRATS:
+    match n:
+        case 0:
+            return STRATS.RUNNER
+        case 1:
+            return STRATS.SMARTER
+        case 2:
+            return STRATS.ATTACK
 
 
 def dict_to_jewel(dict, entity_list: list[Entity]) -> Jewel:
