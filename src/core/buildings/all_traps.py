@@ -22,10 +22,10 @@ class ExplosiveTrap(Trap):
         e.take_damage(inflicted_damage)
 
     def place_to(self, p) -> Trap:
-        cloned = ExplosiveTrap(p)
-        return cloned
+        placed = ExplosiveTrap(p)
+        return placed
     
-    def attack(self, enemies) -> bool:
+    def attack(self, enemies: list[Entity]) -> bool:
         in_range = []
         center = self.pos
         explose_flag = False
@@ -44,4 +44,34 @@ class ExplosiveTrap(Trap):
         
         return explose_flag
 
+class Pitfall(Trap):
+    def __init__(self, p):
+        cost = [150]
+        building_restriction = [TILES_TYPES.BASIC_WALL, TILES_TYPES.VOID]
+        name = "Pitfall"
+        number_of_activation = 1
+        super().__init__(p, cost, building_restriction, name, number_of_activation)
 
+    def get_range_of_effect(self) -> int:
+        return 0
+    
+    def damage(self, e: Entity):
+        inflicted_damage = e.get_max_hp
+        e.take_damage(inflicted_damage)
+
+    def place_to(self, p) -> Trap:
+        placed = Pitfall(p)
+        return placed
+    
+    def attack(self, enemies: list[Entity]) -> bool:
+        center = self.pos
+        was_activated = False
+
+        for enemy in enemies:
+            if enemy.position == center:
+                self.damage(enemy)
+                was_activated = True
+
+        if was_activated:
+            self.activate()
+        return was_activated
