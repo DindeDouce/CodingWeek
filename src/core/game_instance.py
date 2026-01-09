@@ -155,9 +155,10 @@ class Game_instance():
                     min_p = ent.position
                     min_d = 9999
                     for t in all_tow:
-                        if min_d < ent.position.dist(t.pos):
-                            min_p = t.pos
-                            min_d = ent.position.dist(t.pos)
+                        if min_d > ent.position.dist(t):
+                            min_p = t
+                            min_d = ent.position.dist(t)
+                    return Astar(self.grid, ent.position, min_p, blocked=blocked)
 
             if ent.has_jewel or self.treasure.jewels_left == 0:
                 return Astar(self.grid, ent.position, ent.home, blocked=blocked)
@@ -166,7 +167,7 @@ class Game_instance():
                 min_d = 9999
                 for j in self.treasure.jewels:
                     if j.present and not j.carried:
-                        if min_d < ent.position.dist(j.pos):
+                        if min_d > ent.position.dist(j.pos):
                             min_p = j.pos
                             min_d = ent.position.dist(j.pos)
 
