@@ -5,6 +5,9 @@ import { transform_mat } from './transform_mat.js';
 let canvas;
 let ctx;
 
+const FONT_NAME = '"Press Start 2P", "Courier New", monospace'; 
+const FONT_URL = 'https://fonts.gstatic.com/s/pressstart2p/v15/e3t4euO8T-267oIAQAu6jDQyK3nVivM.woff2';
+
 let MAP_LIST = [];
 const TILE_PREVIEW_COLORS = {
     void: "#2c3e50",
@@ -15,7 +18,6 @@ const TILE_PREVIEW_COLORS = {
     entrance: "#e74c3c"
 };
 
-
 export function getMenuCards() {
     return MAP_LIST;
 }
@@ -25,7 +27,6 @@ export function setHoveredStaticButton(id) {
     hoveredStaticButtonId = id;
 }
 
-// Define Menu Buttons here so we can draw them and click them
 export const MENU_CONFIG = {
     width: 800,
     height: 600,
@@ -37,6 +38,52 @@ export const MENU_CONFIG = {
 };
 
 function pixel(x) { return x * TILE_SIZE; }
+
+// --- NEW HELPER FOR PIXEL ART BUTTONS ---
+function drawPixelButton(ctx, x, y, w, h, isHover, text, subText = null) {
+    // Colors
+    const baseColor = isHover ? "#3498db" : "#2980b9"; // Light blue / Darker blue
+    const highlight = isHover ? "#5dade2" : "#5dade2"; // Top/Left highlight
+    const shadow    = isHover ? "#1f618d" : "#1a5276"; // Bottom/Right shadow
+    const textColor = "#ffffff";
+
+    // 1. Main Body
+    ctx.fillStyle = baseColor;
+    ctx.fillRect(x + 4, y + 4, w - 8, h - 8);
+
+    // 2. Borders (Simulating Bevel)
+    const b = 4; // Border thickness
+
+    // Top Edge (Highlight)
+    ctx.fillStyle = highlight;
+    ctx.fillRect(x, y, w, b); 
+    // Left Edge (Highlight)
+    ctx.fillRect(x, y, b, h);
+
+    // Bottom Edge (Shadow)
+    ctx.fillStyle = shadow;
+    ctx.fillRect(x, y + h - b, w, b);
+    // Right Edge (Shadow)
+    ctx.fillRect(x + w - b, y, b, h);
+
+    // 3. Text
+    ctx.textAlign = "center";
+    ctx.fillStyle = textColor;
+    
+    if (subText) {
+        // Title
+        ctx.font = `12px ${FONT_NAME}`;
+        ctx.fillText(text, x + w / 2, y + 30);
+        // Subtitle
+        ctx.fillStyle = "#bdc3c7"; // Greyer text for details
+        ctx.font = `8px ${FONT_NAME}`;
+        ctx.fillText(subText, x + w / 2, y + 50);
+    } else {
+        // Centered single text
+        ctx.font = `14px ${FONT_NAME}`;
+        ctx.fillText(text, x + w / 2, y + h / 2 + 5);
+    }
+}
 
 export function loadAssets() {
     const promises = [];
@@ -52,6 +99,33 @@ export function loadAssets() {
             promises.push(p);
         }
     }
+
+    // Load custom font using CSS
+    const fontPromise = (async () => {
+        try {
+            // Create a style element to inject @font-face
+            const style = document.createElement('style');
+            style.textContent = `
+                @font-face {
+                    font-family: 'Press Start 2P';
+                    src: url('${FONT_URL}') format('woff2');
+                    font-weight: normal;
+                    font-style: normal;
+                }
+            `;
+            document.head.appendChild(style);
+            
+            // Wait for font to be ready
+            await document.fonts.load('12px "Press Start 2P"');
+            console.log("Press Start 2P font loaded successfully");
+        } catch (err) {
+            console.error("Failed to load font:", err);
+            console.log("Falling back to system fonts");
+        }
+    })();
+    
+    promises.push(fontPromise);
+
     return Promise.all(promises);
 }
 
@@ -84,39 +158,31 @@ function draw_asset(asset, gridX, gridY) {
 function draw_entities(list) {
     if (!list) return;
     list.forEach(entity => {
-        // Fallback to generic building sprite if specific asset is missing
         const asset = ASSETS[entity?.name] || (entity && Object.prototype.hasOwnProperty.call(entity, 'level') ? ASSETS['building'] : null);
         if (!asset) return;
         draw_asset(asset, entity.position[1], entity.position[0]);
 
         if (entity.hp !== undefined && entity.maxhp !== undefined) {
             const hpPercent = Math.max(0, Math.min(1, entity.hp / entity.maxhp));
-            const barWidth = TILE_SIZE - 4;
-            const barHeight = 6;
-            const barX = pixel(entity.position[1]) + 2;
-            const barY = pixel(entity.position[0]) + TILE_SIZE - barHeight - 2;
-            draw_hp_bar(barX, barY, barWidth, barHeight, hpPercent);
+            draw_hp_bar(
+                pixel(entity.position[1]) + 2, 
+                pixel(entity.position[0]) + TILE_SIZE - 8, 
+                TILE_SIZE - 4, 6, hpPercent
+            );
         }
     });
 }
 
 function draw_hp_bar(x, y, width, height, percent) {
-    const barWidth = width;
-    const barHeight = height;
-    const filledWidth = Math.max(0, Math.min(barWidth, barWidth * percent));
-
-    // Background
-    ctx.fillStyle = 'red';
-    ctx.fillRect(x, y, barWidth, barHeight);
-
-    // Filled portion
-    ctx.fillStyle = 'green';
-    ctx.fillRect(x, y, filledWidth, barHeight);
-
-    // Border
-    ctx.strokeStyle = 'black';
-    ctx.lineWidth = 1;
-    ctx.strokeRect(x, y, barWidth, barHeight);
+    const filledWidth = Math.max(0, Math.min(width, width * percent));
+    ctx.fillStyle = '#c0392b'; // Darker red background
+    ctx.fillRect(x, y, width, height);
+    ctx.fillStyle = '#2ecc71'; // Pixel green
+    ctx.fillRect(x, y, filledWidth, height);
+    // Add a pixel border to the HP bar too
+    ctx.strokeStyle = '#000000';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(x, y, width, height);
 }
 
 function setupCanvas() {
@@ -128,16 +194,12 @@ function setupCanvas() {
         h = 800;
     } else if (inMenu) {
         const cardsPerRow = 3;
-        const cardW = 220;
-        const cardH = 200;
-        const startX = 80;
-        const startY = 140;
-        const gap = 30;
+        const cardW = 220; const cardH = 200;
+        const startX = 80; const startY = 140; const gap = 30;
         const rows = Math.max(1, Math.ceil(MAP_LIST.length / cardsPerRow));
         w = Math.max(MENU_CONFIG.width, startX * 2 + cardsPerRow * cardW + (cardsPerRow - 1) * gap);
         h = Math.max(MENU_CONFIG.height, startY + rows * cardH + (rows - 1) * gap + 40);
     } else {
-        // Game size
         if (!state.grid || state.grid.length === 0) return;
         h = state.grid.length * TILE_SIZE;
         w = state.grid[0].length * TILE_SIZE;
@@ -147,14 +209,12 @@ function setupCanvas() {
         canvas = document.createElement("canvas");
         document.body.appendChild(canvas);
         ctx = canvas.getContext("2d");
-        ctx.imageSmoothingEnabled = false;
-        
+        ctx.imageSmoothingEnabled = false; 
         const container = document.getElementById("canvas-container");
         if (container) container.appendChild(canvas);
         else document.body.appendChild(canvas);
     }
 
-    // Resize if needed
     if (canvas.width !== w || canvas.height !== h) {
         canvas.width = w;
         canvas.height = h;
@@ -240,17 +300,16 @@ export function drawMainMenu() {
     setupCanvas(); 
     if (!ctx) return;
 
-    // Draw Background
+    // Dark blue background
     ctx.fillStyle = "#2c3e50";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    // Draw Title
-    ctx.fillStyle = "#ecf0f1";
-    ctx.font = "40px Arial";
+    // Title
+    ctx.fillStyle = "#f1c40f"; // Gold title
+    ctx.font = `30px ${FONT_NAME}`; 
     ctx.textAlign = "center";
     ctx.fillText("SUNKEN TREASURE CHEST", canvas.width / 2, 80);
 
-    // If dynamic map list is available, render cards; otherwise fallback to static buttons
     if (MAP_LIST && MAP_LIST.length > 0) {
         const cardsPerRow = 3;
         const cardW = 220;
@@ -258,39 +317,34 @@ export function drawMainMenu() {
         const startX = 80;
         const startY = 140;
         const gap = 30;
-        ctx.font = "16px Arial";
-        ctx.textAlign = "center";
 
         MAP_LIST.forEach((map, idx) => {
             const row = Math.floor(idx / cardsPerRow);
             const col = idx % cardsPerRow;
             const x = startX + col * (cardW + gap);
             const y = startY + row * (cardH + gap);
-
-            // Card background
             const isHover = !!map._hover;
-            ctx.fillStyle = isHover ? "#3b536b" : "#34495e";
-            ctx.fillRect(x, y, cardW, cardH);
-            ctx.strokeStyle = isHover ? "#ffd166" : "#f39c12";
-            ctx.lineWidth = isHover ? 3 : 2;
-            ctx.strokeRect(x, y, cardW, cardH);
 
-            
+            // Draw the beveled card background
+            // We pass the name as main text, wave count as subtext
+            drawPixelButton(
+                ctx, x, y, cardW, cardH, isHover, 
+                map.name || `Level ${map.id}`, 
+                `Waves: ${map.nb_waves ?? 'N/A'}`
+            );
 
-            // Map name
-            ctx.fillStyle = isHover ? "#ffffff" : "#ecf0f1";
-            ctx.fillText(map.name || `Level ${map.id}`, x + cardW / 2, y + 22);
-            ctx.font = "12px Arial";
-            ctx.fillText(`Waves: ${map.nb_waves ?? 'N/A'}`, x + cardW / 2, y + 40);
-
-            // Preview grid
-            const previewSize = 140;
+            // Draw Preview Grid on top of the button
+            const previewSize = 120; // Slightly smaller to fit inside button borders
             const grid = map.grid || [];
             const rows = grid.length;
             const cols = rows > 0 ? grid[0].length : 0;
             const cellSize = rows && cols ? Math.min(previewSize / rows, previewSize / cols) : 0;
             const offsetX = x + (cardW - cellSize * cols) / 2;
-            const offsetY = y + 50;
+            const offsetY = y + 65; // Push down below text
+
+            // Draw a black background behind the preview for contrast
+            ctx.fillStyle = "#000000";
+            ctx.fillRect(offsetX - 2, offsetY - 2, (cellSize * cols) + 4, (cellSize * rows) + 4);
 
             for (let r = 0; r < rows; r++) {
                 for (let c = 0; c < cols; c++) {
@@ -301,31 +355,22 @@ export function drawMainMenu() {
                 }
             }
 
-            // Store clickable area on the card for input handling
             map._card = { x, y, w: cardW, h: cardH };
+            
             if (isHover) {
-                ctx.font = "12px Arial";
-                ctx.fillStyle = "#ecf0f1";
-                ctx.fillText("Click to start", x + cardW / 2, y + cardH - 12);
+                ctx.font = `10px ${FONT_NAME}`;
+                ctx.fillStyle = "#f1c40f"; // Gold text for CTA
+                ctx.fillText("CLICK TO START", x + cardW / 2, y + cardH - 12);
             }
         });
     } else {
-        ctx.font = "20px Arial";
-        ctx.textAlign = "center";
+        // Static Buttons Fallback
         MENU_CONFIG.buttons.forEach(btn => {
             const isHover = hoveredStaticButtonId === btn.id;
-            ctx.fillStyle = isHover ? "#f39c12" : "#e67e22";
-            ctx.fillRect(btn.x, btn.y, btn.w, btn.h);
-            ctx.strokeStyle = isHover ? "#ffd166" : "#d35400";
-            ctx.lineWidth = isHover ? 3 : 2;
-            ctx.strokeRect(btn.x, btn.y, btn.w, btn.h);
-            
-            ctx.fillStyle = "white";
-            ctx.fillText(btn.label, btn.x + btn.w / 2, btn.y + 32);
+            drawPixelButton(ctx, btn.x, btn.y, btn.w, btn.h, isHover, btn.label);
         });
     }
 }
-
 
 export function drawGameInfo() {
     let infoBar = document.getElementById("info-bar");
@@ -336,15 +381,19 @@ export function drawGameInfo() {
         infoBar.style.top = "12px";
         infoBar.style.right = "12px";
         infoBar.style.padding = "12px 16px";
-        infoBar.style.background = "rgba(0, 0, 0, 0.82)";
+        infoBar.style.background = "#2c3e50"; // Solid color instead of rgba for pixel art feel
         infoBar.style.color = "#ecf0f1";
-        infoBar.style.fontFamily = "Arial, sans-serif";
-        infoBar.style.border = "1px solid #f1c40f";
-        infoBar.style.borderRadius = "6px";
+        infoBar.style.fontFamily = `${FONT_NAME}, cursive`; 
+        
+        // Pixel art style border: double border effect
+        infoBar.style.border = "4px solid #34495e"; 
+        infoBar.style.boxShadow = "inset 0 0 0 4px #ecf0f1"; // Inner white border
+        
         infoBar.style.display = "flex";
         infoBar.style.flexDirection = "column";
         infoBar.style.gap = "8px";
         infoBar.style.zIndex = "999";
+        infoBar.style.imageRendering = "pixelated"; 
         document.body.appendChild(infoBar);
     }
     
@@ -352,18 +401,17 @@ export function drawGameInfo() {
     const seconds = rawSeconds;
     const mm = String(Math.floor(seconds / 60)).padStart(2, "0");
     const ss = String(seconds % 60).padStart(2, "0");
-    const timerText = seconds === 0 ? "Wave in progress" : `${mm}:${ss}`;
-
+    const timerText = seconds === 0 ? "IN PROGRESS" : `${mm}:${ss}`;
     const totalWaves = Array.isArray(state.waves) ? state.waves.length : null;
     const currentWaveIndex = typeof state.current_wave === "number" ? state.current_wave : 0;
-    const waveLabel = totalWaves !== null ? `Wave ${currentWaveIndex} / ${totalWaves}` : "Wave: N/A";
+    const waveLabel = totalWaves !== null ? `WAVE ${currentWaveIndex}/${totalWaves}` : "WAVE: N/A";
 
     infoBar.innerHTML = `
-        <div style="font-size: 28px; font-weight: 700; letter-spacing: 1px; text-align: center;">${timerText}</div>
-        <div style="display: flex; flex-direction: column; gap: 4px; font-size: 18px; font-weight: 600;">
+        <div style="font-size: 18px; line-height: 1.5; text-align: center; color: #f1c40f;">${timerText}</div>
+        <div style="display: flex; flex-direction: column; gap: 8px; font-size: 10px; line-height: 1.5; text-transform: uppercase;">
                 <span>${waveLabel}</span>
-                <span>Gold: ${state.gold}</span>
-                <span>Score: ${state.score}</span>
+                <span style="color: #f39c12">Gold: ${state.gold}</span>
+                <span style="color: #3498db">Score: ${state.score}</span>
         </div>
     `;
 }
@@ -374,12 +422,10 @@ export function draw_gems(treasure, treasure_pos) {
         if (jewel.position[0] == treasure_pos[0] && jewel.position[1] == treasure_pos[1]) return;
         const asset = ASSETS["jewel"];
         if (!asset) return;
-        console.log("Drawing jewel at", jewel.position);
         draw_asset(asset, jewel.position[1], jewel.position[0]);
     });
 }
 
-// --- MAIN DRAW FUNCTION ---
 export function draw() {
     // 1. Check if we are on the title screen
     if (onTitleScreen) {
@@ -419,13 +465,12 @@ export function draw() {
         }
     }
 
-    // Show the number of gems left under treasure
     if (state.treasure) {
         ctx.fillStyle = "white";
-        ctx.font = "16px Arial";
+        ctx.font = `10px ${FONT_NAME}`; 
         ctx.textAlign = "center";
         const textX = pixel(treasure_pos[1]) + TILE_SIZE / 2;
-        const textY = pixel(treasure_pos[0]) + TILE_SIZE / 2 + 6; // +6 to vertically center better
+        const textY = pixel(treasure_pos[0]) + TILE_SIZE / 2 + 5; 
         var n = 0;
         for (let i = 0; i < state.treasure.length; i++) {
             const jewel = state.treasure[i];
@@ -442,15 +487,15 @@ export function draw() {
     draw_entities(state.heros);
     
     drawGameInfo();
-    // Highlight selected tile when catalog is open
+
     if (state.selectedPos && Array.isArray(placeable_buildings) && placeable_buildings.length > 0) {
         const { x, y } = state.selectedPos;
         ctx.save();
-        ctx.strokeStyle = '#ff0000';
-        ctx.lineWidth = 3;
-        ctx.setLineDash([6, 4]);
-        ctx.strokeRect(x * TILE_SIZE + 1.5, y * TILE_SIZE + 1.5, TILE_SIZE - 3, TILE_SIZE - 3);
+        ctx.strokeStyle = '#e74c3c'; // Brighter red for cursor
+        ctx.lineWidth = 4; // Thicker cursor
+        ctx.setLineDash([0]); // Solid line for pixel art feel
+        // Draw corners only logic could go here for more style, but solid rect is fine
+        ctx.strokeRect(x * TILE_SIZE, y * TILE_SIZE, TILE_SIZE, TILE_SIZE);
         ctx.restore();
     }
-    
 }
