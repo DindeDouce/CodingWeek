@@ -580,12 +580,12 @@ def run_level_editor(maps_path: str) -> None:
             current_time = time.time()
             elapsed_time = current_time - last_time
 
-            key = stdscr.getch()
-
             # Only render at target FPS
             if elapsed_time >= FRAME_TIME:
                 last_time = current_time
                 stdscr.erase()
+
+                key = stdscr.getch()
 
                 if key == ord('q') and editor.editor_state == EDITOR_STATES.MAIN_MENU:
                     break
@@ -621,7 +621,10 @@ def run_level_editor(maps_path: str) -> None:
                         if should_exit:
                             break
 
-                stdscr.refresh()
+                try:
+                    stdscr.refresh()
+                except:
+                    pass
             else:
                 time.sleep(0.01)
 
