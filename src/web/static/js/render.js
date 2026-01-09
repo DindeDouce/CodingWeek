@@ -73,10 +73,6 @@ function draw_asset(asset, gridX, gridY) {
     const isImageValid = asset.img && asset.img.complete && asset.img.naturalWidth > 0;
 
     if (isImageValid) {
-        if (ASSETS["void"] && ASSETS["void"].color) {
-            ctx.fillStyle = ASSETS["void"].color;
-            ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
-        }
         ctx.drawImage(asset.img, px, py, TILE_SIZE, TILE_SIZE);
     } else {
         console.warn(`Asset image missing or failed to load for key: ${asset.src}`);
