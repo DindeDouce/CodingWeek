@@ -182,7 +182,7 @@ function draw_entities(list) {
             const hpPercent = Math.max(0, Math.min(1, entity.hp / entity.maxhp));
             draw_hp_bar(
                 pixel(entity.position[1]) + 2, 
-                pixel(entity.position[0]) + TILE_SIZE - 8, 
+                pixel(entity.position[0]) + TILE_SIZE, 
                 TILE_SIZE - 4, 6, hpPercent
             );
         }
