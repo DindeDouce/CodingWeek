@@ -100,7 +100,7 @@ class Liar(Entity):
     def __init__(self):
         p = Pos(0,0)
         ally = False
-        maxhp = 2000
+        maxhp = 1500
         strength = 100
         name = "Liar"
         speed = 3 
