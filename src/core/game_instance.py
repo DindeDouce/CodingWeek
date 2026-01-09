@@ -233,7 +233,7 @@ class Game_instance():
                     else:
                         self.state = GAME_PHASE.BUILDING_PHASE
                         self.time_until_next_wave = BUILDING_TIME
-                        self.gold += MONEY_PER_WAVE * self.current_wave
+                        self.gold += MONEY_PER_WAVE
 
                 if self.treasure.game_lost():
                     self.finished = True
