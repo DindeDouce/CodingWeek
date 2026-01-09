@@ -125,6 +125,8 @@ def dict_to_entity(dict) -> Entity:
         new_entity = Fih()
     elif dict["name"] == "Turtle":
         new_entity = Turtle()
+    elif dict["name"] == "Liar":
+        new_entity = Liar()
     else:
         raise Exception(
             f"Entitée non existante: {dict['name']}. \n Il n'a peut-être pas été ajouté à web/recreator.py >:3")
