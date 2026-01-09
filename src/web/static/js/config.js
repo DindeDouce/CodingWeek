@@ -31,8 +31,16 @@ export const ASSETS = {
 
   "Explosive Trap": { type: "trap", src: "./assets/towers/explosive_trap.png", img: null, color: "orange" },
   "Pitfall": {type: "trap", src: "./assets/towers/pitfall.png", img: null, color: "lime"},
-  "Archer Tower":  { type: "tower", src: "./assets/towers/archer_tower.png",    img: null, color: "purple" },
-  "Electric Tower": {type: "tower", src: "./assets/towers/electric_tower.png", img: null, color: "lime"},
+  "Archer Tower":  { type: "tower", src: "./assets/towers/archer_tower_1.png",    img: null, color: "purple" },
+  "Archer Tower1":  { type: "tower", src: "./assets/towers/archer_tower_1.png",    img: null, color: "purple" },
+  "Archer Tower2":  { type: "tower", src: "./assets/towers/archer_tower_2.png",    img: null, color: "purple" },
+  "Archer Tower3":  { type: "tower", src: "./assets/towers/archer_tower_3.png",    img: null, color: "purple" },
+  "Archer Tower4":  { type: "tower", src: "./assets/towers/archer_tower_4.png",    img: null, color: "purple" },
+  "Archer Tower5":  { type: "tower", src: "./assets/towers/archer_tower_5.png",    img: null, color: "purple" },
+  "Electric Tower": {type: "tower", src: "./assets/towers/electric_tower_1.png", img: null, color: "lime"},
+  "Electric Tower1": {type: "tower", src: "./assets/towers/electric_tower_1.png", img: null, color: "lime"},
+  "Electric Tower2": {type: "tower", src: "./assets/towers/electric_tower_2.png", img: null, color: "lime"},
+  "Electric Tower3": {type: "tower", src: "./assets/towers/electric_tower_3.png", img: null, color: "lime"},
   "Placeable Wall" : {type: "tower", src: "./assets/towers/placed_wall_UD.png", img: null, color: "#333"},
 
   "Eel": { type: "Eel", src: "./assets/entities/eel-01.png", img: null, color: "blue"},

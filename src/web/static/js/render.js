@@ -149,6 +149,7 @@ function draw_asset(asset, gridX, gridY) {
     const py = pixel(gridY);
     const isImageValid = asset.img && asset.img.complete && asset.img.naturalWidth > 0;
 
+
     if (isImageValid) {
         ctx.drawImage(asset.img, px, py, TILE_SIZE, TILE_SIZE);
     } else {
@@ -161,8 +162,14 @@ function draw_asset(asset, gridX, gridY) {
 function draw_entities(list) {
     if (!list) return;
     list.forEach(entity => {
-        const asset = ASSETS[entity?.name] || (entity && Object.prototype.hasOwnProperty.call(entity, 'level') ? ASSETS['building'] : null);
+        var asset = "";
+        if (entity.name == "Archer Tower" || entity.name == "Electric Tower") {
+            asset = ASSETS[entity.name + entity.level];
+        } else {
+            asset = ASSETS[entity?.name] || (entity && Object.prototype.hasOwnProperty.call(entity, 'level') ? ASSETS['building'] : null);
+        }
         if (!asset) return;
+
         draw_asset(asset, entity.position[1], entity.position[0]);
 
         if (entity.hp !== undefined && entity.maxhp !== undefined) {
@@ -571,7 +578,7 @@ export function draw_gems(treasure, treasure_pos) {
         if (jewel.present === false) return;
         const asset = ASSETS["jewel"];
         if (!asset) return;
-        playSound("./assets/sound/gemonscreen.waw",0.5)
+        playSound("./assets/sound/gemonscreen.wav",0.5)
         draw_asset(asset, jewel.position[1], jewel.position[0]);
     });
 }
