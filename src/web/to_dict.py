@@ -5,6 +5,7 @@ from ..core.buildings.all_traps import *
 from ..core.buildings.tower import Tower
 from ..core.buildings.trap import Trap
 from ..core.game_instance import Game_instance, GAME_PHASE
+from ..core.entity import STRATS
 
 
 def to_dict(game: Game_instance):
@@ -66,13 +67,17 @@ def only_change(game: Game_instance):
         "score": game.score,
         "state":  0 if game.state == GAME_PHASE.BUILDING_PHASE else 1,
         "finished": game.finished,
-        "won": game.won
+        "won": game.won,
+        "current_wave": game.current_wave,
+        "time_until_next_wave": game.time_until_next_wave
     }
 
 
 def temp_entity_to_dict(ent):
+    # Handle both entity instances and entity classes
+    name = ent.name if hasattr(ent, 'name') else (ent.__name__ if isinstance(ent, type) else str(ent))
     return {
-        "name": ent.name
+        "name": name
     }
 
 
@@ -84,10 +89,24 @@ def entity_to_dict(entity):
         "ally": entity.is_ally,
         "maxhp": entity.maxhp,
         "hp": entity.hp,
+        "speed": entity.get_speed(),
+        "clock": entity.clock,
         "strength": entity.strength,
         "has_jewel": entity.has_jewel,
-        "home": (entity.home.x, entity.home.y)
+        "home": (entity.home.x, entity.home.y),
+        "ai": ai_to_num(entity.get_ai())
+
     }
+
+
+def ai_to_num(ai: STRATS):
+    match ai:
+        case STRATS.RUNNER:
+            return 0
+        case STRATS.SMARTER:
+            return 1
+        case STRATS.ATTACK:
+            return 2
 
 
 def building_to_dict(building):
@@ -119,15 +138,15 @@ def jewel_to_dict(jewel):
 
 
 def tiles_types_to_num(tile):
-  if tile == TILES_TYPES.VOID:
-    return "void"
-  if tile == TILES_TYPES.BASIC_WALL:
-    return "wall"
-  if tile == TILES_TYPES.BASIC_FLOOR:
-    return "floor"
-  if tile == TILES_TYPES.BASIC_BUILDING:
-    return "building"
-  if tile == TILES_TYPES.TREASURE:
-    return "treasure"
-  if tile == TILES_TYPES.ENTRANCE:
-    return "entrance"
+    if tile == TILES_TYPES.VOID:
+        return "void"
+    if tile == TILES_TYPES.BASIC_WALL:
+        return "wall"
+    if tile == TILES_TYPES.BASIC_FLOOR:
+        return "floor"
+    if tile == TILES_TYPES.BASIC_BUILDING:
+        return "building"
+    if tile == TILES_TYPES.TREASURE:
+        return "treasure"
+    if tile == TILES_TYPES.ENTRANCE:
+        return "entrance"

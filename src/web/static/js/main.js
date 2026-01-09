@@ -1,7 +1,7 @@
 import { draw, loadAssets, loadMapList } from './render.js';
 import { startGame } from './network.js';
 import { initInput } from './input.js'; // <--- 1. Import this
-import { state, advence_state  } from './state.js';
+import { state, advence_state, setHasChanged } from './state.js';
 
 
 
@@ -11,7 +11,6 @@ async function init() {
     const handleLevelSelection = async (levelId) => {
         console.log(`Main.js received request to start Level ${levelId}`);
         await startGame(levelId);
-        state.time_until_next_wave = 15;
         state.state = 0;
     };
 
@@ -24,7 +23,7 @@ async function init() {
     console.log("Assets loaded. Displaying Main Menu.");
     
     let lastAdvanceTime = 0;
-    const ADVANCE_INTERVAL = 500; // 0.5 seconds in milliseconds
+    const ADVANCE_INTERVAL = 100; // 5 seconds in milliseconds
     let lastCountdownTime = 0;
     const COUNTDOWN_INTERVAL = 1000; // 1 second in milliseconds
 
@@ -36,14 +35,15 @@ async function init() {
             if (currentTime - lastCountdownTime >= COUNTDOWN_INTERVAL) {
                 if (typeof state.time_until_next_wave === 'number' && state.time_until_next_wave > 0) {
                     state.time_until_next_wave -= 1;
+                    setHasChanged(true)
                 }
                 lastCountdownTime = currentTime;
             }
         }
-        if ((!state.finished) && ((state.state === 1 && currentTime - lastAdvanceTime >= ADVANCE_INTERVAL) || (state.time_until_next_wave <= 0 && state.state === 0))) {
-            console.log("buildings", state.buildings);
+        if ((!state.finished) && ((state.state === 1 && currentTime - lastAdvanceTime >= ADVANCE_INTERVAL) || (state.time_until_next_wave <= 0 && state.state === 0 && currentTime - lastAdvanceTime >= ADVANCE_INTERVAL))) {
             await advence_state();
-            state.state = 0;
+            //console.log("enemies: ", state.heros);
+            // Don't override state.state - let the server control it
             lastAdvanceTime = currentTime;
         }
         draw();

@@ -73,10 +73,6 @@ function draw_asset(asset, gridX, gridY) {
     const isImageValid = asset.img && asset.img.complete && asset.img.naturalWidth > 0;
 
     if (isImageValid) {
-        if (ASSETS["void"] && ASSETS["void"].color) {
-            ctx.fillStyle = ASSETS["void"].color;
-            ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
-        }
         ctx.drawImage(asset.img, px, py, TILE_SIZE, TILE_SIZE);
     } else {
         console.warn(`Asset image missing or failed to load for key: ${asset.src}`);
@@ -94,7 +90,6 @@ function draw_entities(list) {
         draw_asset(asset, entity.position[1], entity.position[0]);
 
         if (entity.hp !== undefined && entity.maxhp !== undefined) {
-            console.log("Drawing HP bar for", entity.name);
             const hpPercent = Math.max(0, Math.min(1, entity.hp / entity.maxhp));
             const barWidth = TILE_SIZE - 4;
             const barHeight = 6;
@@ -283,7 +278,7 @@ export function drawGameInfo() {
 
     const totalWaves = Array.isArray(state.waves) ? state.waves.length : null;
     const currentWaveIndex = typeof state.current_wave === "number" ? state.current_wave : 0;
-    const waveLabel = totalWaves !== null ? `Wave ${currentWaveIndex + 1} / ${totalWaves}` : "Wave: N/A";
+    const waveLabel = totalWaves !== null ? `Wave ${currentWaveIndex} / ${totalWaves}` : "Wave: N/A";
 
     infoBar.innerHTML = `
         <div style="font-size: 28px; font-weight: 700; letter-spacing: 1px; text-align: center;">${timerText}</div>

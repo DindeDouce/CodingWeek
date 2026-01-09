@@ -8,13 +8,13 @@ class Paladin(Entity):
     ascii = "P"
     name = "Paladin"
     def __init__(self):
-        super().__init__(Pos(0, 0), False, 50, 30, 20, self.name)
+        super().__init__(Pos(0, 0), False, 50, 30, self.name, 2)
 
 class Rat(Entity):
     ascii = "r"
     name = "Rat"
     def __init__(self):
-        super().__init__(Pos(0, 0), False, 1, 1, 1, self.name)
+        super().__init__(Pos(0, 0), False, 1, 1, self.name, 2)
 
 
 #Classes réelles
@@ -55,7 +55,7 @@ class Seal(Entity):
         speed = 3
         super().__init__(p, ally, maxhp, strength, name, speed)
 
-class Fish(Entity):
+class Fih(Entity):
     ascii = "f"
 
     def __init__(self):
@@ -63,7 +63,7 @@ class Fish(Entity):
         ally = False
         maxhp = 250
         strength = 15
-        name = "Fish"
+        name = "Fih"
         speed = 4
         super().__init__(p, ally, maxhp, strength, name, speed)
 
@@ -85,5 +85,5 @@ ALL_ENTITIES: list[Entity] = [Paladin,
                              Eel, 
                              Clod, 
                              Seal, 
-                             Fish,
+                             Fih,
                              Turtle]

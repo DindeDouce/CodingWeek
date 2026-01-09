@@ -18,6 +18,11 @@ const nexts = []
 const next_nexts = []
 export let nextTick = 0
 export let HasChanged = false
+
+export function setHasChanged(value) {
+    HasChanged = value;
+}
+
 // Updates state with whatever data the server sent
 // Controls if we are in the Menu or the Game
 // Must be 'let' so we can change it, and 'true' so we start on the menu.
@@ -63,12 +68,19 @@ function switch_nexts(){
 }
 
 export async function advence_state(){
-
     if (HasChanged){
         nexts.length = 0
+        next_nexts.length = 0
+        nextTick = 0
         await add_to_nexts()
         switch_nexts()
         HasChanged = false
+        // Apply the first tick of new data immediately
+        if (nexts.length > 0) {
+            update_with_tick(state, 0)
+            nextTick = 1
+        }
+        return
     }
 
     if (state.finished === true){
@@ -96,7 +108,6 @@ export async function advence_state(){
     if (nextTick >= nexts.length){
         throw new Error(`nextTick (${nextTick}) out of bounds for nexts (length ${nexts.length})`);
     }
-    
     update_with_tick(state, nextTick)
     nextTick++
 }
@@ -110,6 +121,8 @@ export function update_with_tick(st, next_i){
     st.state = nexts[next_i].state
     st.finished = nexts[next_i].finished
     st.won = nexts[next_i].won
+    st.time_until_next_wave = nexts[next_i].time_until_next_wave
+    st.current_wave = nexts[next_i].current_wave
     return st
 }
 
@@ -231,6 +244,7 @@ export function drawBuildableBuildings() {
                     if (!response.ok) throw new Error(`Server Error: ${response.status}`);
                     const newData = await response.json();
                     updateGlobalState(newData);
+                    setHasChanged(true);
                     state.selectedPos = null;
                     placeable_buildings.length = 0;
                     drawBuildableBuildings();
@@ -263,6 +277,7 @@ export function drawBuildableBuildings() {
                     if (!response.ok) throw new Error(`Server Error: ${response.status}`);
                     const newData = await response.json();
                     updateGlobalState(newData);
+                    setHasChanged(true);
                     state.selectedPos = null;
                     placeable_buildings.length = 0;
                     drawBuildableBuildings();
@@ -305,6 +320,7 @@ export function drawBuildableBuildings() {
                     if (!response.ok) throw new Error(`Server Error: ${response.status}`);
                     const newData = await response.json();
                     updateGlobalState(newData);
+                    setHasChanged(true);
                     state.selectedPos = null;
                     placeable_buildings.length = 0;
                     drawBuildableBuildings();
