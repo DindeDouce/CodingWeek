@@ -7,8 +7,10 @@ export const ASSETS = {
   "floor":   { type: "floor",    src: "./assets/tiles/floor.png",    img: null, color: "yellow" },
   "treasure":{ type: "treasure", src: "./assets/entities/fish-01.png",    img: null, color: "brown" },
   "entrance":{type: "entrance",  src: "./assets/tiles/floor.png",       img: null, color: "brown"},
+
   "Paladin": { type: "paladin",  src: "./assets/entities/eel-01.png",     img: null, color: "blue" },
   "rat": { type: "rat",  src: "./assets/entities/fish-01.png",  img: null, color: "red" },
+
   "building":{ type: "building", src: "./assets/tiles/building.png", img: null, color: "green" },
 
   "wallB":    {type: "wall", src: "./assets/tiles/wallB.png",    img: null, color: "yellow"},
@@ -28,7 +30,13 @@ export const ASSETS = {
   "wallBITE": {type: "wall", src: "./assets/tiles/wallBITE.png", img: null, color: "yellow"},
 
   "Explosive Trap": { type: "trap", src: "./assets/entities/turtle-01.png", img: null, color: "orange" },
-  "Archer Tower":  { type: "tower", src: "./assets/entities/eel-01.png",    img: null, color: "purple" }
+  "Archer Tower":  { type: "tower", src: "./assets/entities/eel-01.png",    img: null, color: "purple" },
+
+  "Eel": { type: "Eel", src: "./assets/entities/eel-01.png", img: null, color: "blue"},
+  "Clod": { type:"Clod", src: "./assets/entities/clod-01.png", img: null, color: "brown"},
+  "Seal": {type: "Seal", src: "./assets/entities/seal-01.png", img: null, color: "lightblue"},
+  "Fih": { type: "Fih", src: "./assets/entities/fish-01.png", img: null, color : "orange"},
+  "Turtle": { type: "Turtle", src: "./assets/entities/turtle-01.png", img: null, color: "green"}
 };
 
 // Pre-load images logic
