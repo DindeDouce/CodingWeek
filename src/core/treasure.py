@@ -24,7 +24,10 @@ class Jewel():
         if self.carried:
             self.pos = self.carrier.position
             if self.pos == self.carrier.home:
-                self.carrier.dead = True
+                if self.carrier.name == "Liar":
+                    self.carrier.has_jewel = False
+                else:
+                    self.carrier.dead = True
                 self.stolen_to_base()
 
     def stolen_to_base(self):
