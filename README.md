@@ -4,7 +4,7 @@
 
 Sunken Treasure Chest Defense Ultra is a terminal and web-based game where you defend your treasure chest from waves of enemies using various weapons and strategies.
 
-Demo video: https://www.youtube.com/watch?v=dQw4w9WgXcQ
+Demo video: https://drive.google.com/file/d/1RxIgK1imLryiLu98sd1oEahxjKEaWJDA/view?usp=sharing
 
 Having Python 3.8+ installed, you can run the game in two different modes: terminal or web.
 But before that, install the required dependencies:
@@ -51,8 +51,6 @@ There are three different AIs that control the monsters:
 - Attack AI: If there are any buildings, will try to destroy them
 
 ![Bestiary](src/web/static/assets/bestiary.png)
-
-(true demo video coming soon)
 
 
 ![Credits](src/web/static/assets/credits.png)
